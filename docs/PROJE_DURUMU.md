@@ -38,8 +38,10 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       (gizli anahtar + şifre; silinmemeli, paylaşılmamalı). Şifre dosyasında Windows satır sonu (\r) olmamalı, yoksa Mac
       "passphrase not correct" der.
 - [x] Görev 49: `ANTHROPIC_API_KEY` Supabase → Edge Functions → Secrets'a eklendi (Zeyd, 30 Kasım; Claude Code görmedi / doğrulamadı).
-- [ ] Görev 49: PM `rezervasyon-oku` fonksiyonunu deploy edecek (`supabase functions deploy rezervasyon-oku`, verify_jwt açık), sonra
-      `docs/qa/gorev49/canli-deneme.md`'deki curl denemeleri. Deploy edilmeden uygulamada "Belgeden doldur" → "Belge okuma henüz hazır değil."
+- [x] Görev 49: `rezervasyon-oku` PM tarafından deploy edildi (30 Kasım, v2, verify_jwt açık; oturumsuz istek 401 veriyor).
+      Önce deploy yokken uygulama "İnternet bağlantısı gerekiyor" diyordu (CORS'suz 404 → TypeError) — Görev 50.1 bunu düzeltiyor.
+      Gerçek modelle deneme: Zeyd uygulamadan deneyecek; sorun olursa Supabase → Edge Functions → rezervasyon-oku → Logs.
+- [ ] Görev 50: belge hata metni + rehberde gri alana dokunuş sessizce ölüyor (docs/GOREV50.md).
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
