@@ -12,7 +12,7 @@ globalThis.Deno = {
   env: { get: () => undefined },
 };
 const kok = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../supabase/functions");
-const dosyalar = ["takvim-esitle/ical_test.ts", "takvim-esitle/guvenlik_test.ts", "takvim-ver/ver_test.ts"];
+const dosyalar = ["takvim-esitle/ical_test.ts", "takvim-esitle/guvenlik_test.ts", "takvim-ver/ver_test.ts", "rezervasyon-oku/oku_test.ts"];
 let gecen = 0, kalan = 0;
 for (const d of dosyalar) {
   const once = testler.length;
