@@ -89,7 +89,7 @@ const dokun = (p, sec, ops) => p.evaluate(async ([sec, o]) => {
   await p.click("#villalar button.kart >> nth=0"); await p.waitForSelector("#grid .cell"); await bekle(700); await al(p);
 
   // pencere açılınca: impact LIGHT
-  await p.evaluate(() => { const c = document.querySelector('#grid .cell[data-k="2026-11-27"]'); c.click(); });
+  await p.evaluate(() => { const c = document.querySelector('#grid .cell.full:not(.disAy)'); c.click(); });
   await bekle(500); l = await al(p);
   kontrol("alttan pencere açılınca → impact LIGHT", l.length === 1 && l[0] === "impact LIGHT", l.join(", "));
   // aşağı çekip kapatma eşiği: impact MEDIUM, bir kez

@@ -265,7 +265,7 @@
     ".rh.dar .rhKapat{order:2;min-width:3rem;padding:0;border-color:transparent}" +
     ".rhUst .rhGeri{min-height:2.75rem;padding:0 1rem;border-radius:.75rem;font:inherit;font-size:.9375rem;margin:0 0 .25rem auto;background:#fff;color:#101613;border:2px solid #5F6A64;cursor:pointer}" +
     ".rhMetin{font-size:1.125rem;line-height:1.4;margin-top:.125rem}" +
-    ".rhMetinEski{position:absolute;left:1rem;right:1rem;font-size:1.125rem;line-height:1.4;pointer-events:none}" +
+    ".rhMetinEski{position:absolute;left:1rem;right:1rem;margin-top:.125rem;font-size:1.125rem;line-height:1.4;pointer-events:none}" +
     ".rhVurgu{color:#0B5B57;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}" +
     ".rhAlt{display:flex;gap:.5rem;margin-top:.875rem}" +
     ".rhAlt .hide,.rhUst .hide{display:none}" +
@@ -274,8 +274,10 @@
     ".rhKapat{background:#fff;color:#101613;border:2px solid #5F6A64}" +
     ".rhIleri{background:#0B5B57;color:#fff;border:2px solid #0B5B57}" +
     ".rhAlt button:active,.rhUst button:active{transform:scale(.97)}" +
-    // 48.3: hedefi gösteren tombul ok (uygulamanın lime vurgusu; kırmızı değil). Baloncuk hedefin üstündeyse aşağı, altındaysa yukarı.
-    ".rhOk{position:absolute;left:0;top:100%;width:28px;height:28px;margin-top:3px;pointer-events:none;transform-origin:14px 14px}" +
+    // 51.7: zıplayan yeşil ok yerine baloncuğun hedefe bakan kenarında küçük kuyruk (konuşma balonu ucu, baloncukla aynı renk).
+    // Baloncuk hedefin üstündeyse aşağı, altındaysa yukarı bakar. Hedefin etrafında bir kez yayılıp sönen ince halka (.rhHalka).
+    ".rhOk{position:absolute;left:0;top:100%;width:22px;height:11px;margin-top:-1px;pointer-events:none;transform-origin:11px 5.5px}" +
+    ".rhHalka{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px #9FE0C9;opacity:0;pointer-events:none;will-change:transform,opacity}" +
     ".rhOk svg{display:block}" +
     ".rh.yok .rhOk,.rh.dar .rhOk,.rh.okYok .rhOk{display:none}" +
     // başarı ve soru kartı
@@ -413,21 +415,21 @@
     var o = document.createElement("div");
     o.className = "rh araniyor yok";
     o.innerHTML = '<div class="rhPerde u"></div><div class="rhPerde a"></div><div class="rhPerde y s"></div><div class="rhPerde y g"></div>' +
-      '<div class="rhDelik"></div>' +
+      '<div class="rhDelik"><div class="rhHalka"></div></div>' +
       '<div class="rhBalon" role="dialog" aria-modal="true" aria-live="polite"><div class="rhIc">' +
         '<div class="rhUst"><span class="rhSay"></span><button type="button" class="rhGeri">' + esc(cev("Geri")) + '</button></div>' +
         '<div class="rhMetin"></div>' +
         '<div class="rhAlt"><button type="button" class="rhKapat" aria-label="' + esc(cev("Rehberi kapat")) + '">' +
           '<span class="rhKapatX" aria-hidden="true">' + (ikonHTML("x", 18) || "×") + '</span><span class="rhKapatYazi">' + esc(cev("Rehberi kapat")) + '</span></button>' +
           '<button type="button" class="rhIleri"></button></div>' +
-      '</div><span class="rhOk" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28">' +
-        '<path d="M9.5 2.5h9v10.5h6L14 25.5 3.5 13h6z" fill="#9FE870" stroke="#0B3E3B" stroke-width="2" stroke-linejoin="round"/></svg></span></div>';
+      '</div><span class="rhOk" aria-hidden="true"><svg width="22" height="11" viewBox="0 0 22 11">' +
+        '<path d="M0 0H22L13.2 9.6Q11 11.6 8.8 9.6Z" fill="#fff"/></svg></span></div>';
     document.body.appendChild(o);
     olcum("rehber_basla", { konu: t.ad });
     var q = function (s) { return o.querySelector(s); };
     D = {
       t: t, o: o, i: -1, a: null, gecmis: [], raf: 0, anahtar: "", basari: null, basariAlt: null,
-      delik: q(".rhDelik"), balon: q(".rhBalon"), perde: o.querySelectorAll(".rhPerde"), bhKirli: true, okIc: q(".rhOk svg"), okD: "a", ic: q(".rhIc"), ok: q(".rhOk"), ilk: true, pay: 4,
+      delik: q(".rhDelik"), balon: q(".rhBalon"), perde: o.querySelectorAll(".rhPerde"), bhKirli: true, halka: q(".rhHalka"), okD: "a", ic: q(".rhIc"), ok: q(".rhOk"), ilk: true, pay: 4,
       say: q(".rhSay"), metin: q(".rhMetin"), alt: q(".rhAlt"), geri: q(".rhGeri"), ileri: q(".rhIleri"), ust: q(".rhUst"),
       a_gizli: function () { return !!(this.a && this.a.gizli); }
     };
@@ -523,11 +525,13 @@
     if (gecis && !azH() && D.metin.innerHTML && D.metin.animate) {
       var eski = document.createElement("div");
       eski.className = "rhMetinEski"; eski.setAttribute("aria-hidden", "true");
-      eski.innerHTML = D.metin.innerHTML; eski.style.top = D.metin.offsetTop + "px";
-      D.ic.appendChild(eski);
-      eski.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "linear", fill: "forwards" })
+      // 51.8: konum okunmaz (zorunlu yerleşim yok): mutlak konumlu kopya yeni metnin hemen önüne konur, top:auto ile aynı yerde durur
+      eski.innerHTML = D.metin.innerHTML;
+      D.ic.insertBefore(eski, D.metin);
+      // 51.7: sırayla: eski 100 ms'de tamamen söner, yeni ondan sonra 130 ms'de gelir (toplam 230 ms; ikisi aynı anda okunmaz)
+      eski.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: "linear", fill: "forwards" })
         .finished.then(function () { eski.remove(); }, function () { eski.remove(); });
-      D.metin.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "linear" });
+      D.metin.animate([{ opacity: 0 }, { opacity: 0, offset: 0.435 }, { opacity: 1 }], { duration: 230, easing: "linear" });
     }
     // adım sayacı ●●○○: geçilen + şimdiki + atlanmayacak sonrakiler
     var top = 0, sira = 0;
@@ -780,7 +784,12 @@
     var ov = el.closest && el.closest(".overlay");
     var ust = g.ust + (ov ? 0 : (k.ust || 0)), alt = g.alt - (ov ? 0 : (k.alt || 0));
     // panel klavyenin üstünde biter (alt kenarı --klavye ile 250 ms'de iner / çıkar): hat panelin içinde kalır
-    if (ov) { var orr = ov.getBoundingClientRect(); ust = Math.max(ust, orr.top); alt = Math.min(alt, orr.bottom); }
+    if (ov) {
+      var orr = ov.getBoundingClientRect(), sb = ov.querySelector(".sheetBas");
+      // 51.1: pencerenin üst kenarlığı (güvenli alan) ve yapışkan başlık çubuğu görünen alandan sayılmaz
+      var bh = sb && !sb.contains(el) && getComputedStyle(sb).position === "sticky" ? sb.offsetHeight : 0;
+      ust = Math.max(ust, orr.top + ov.clientTop + bh); alt = Math.min(alt, orr.bottom);
+    }
     return { ust: ust, alt: alt, W: g.W, ov: ov };
   }
   // hedefin alt kenarının durduğu hat (ekran koordinatı)
@@ -817,15 +826,18 @@
   }
   // 48.3: ok gösterilir mi (hedef var, klavyede kısa biçim değil) ve baloncukla hedef arasındaki boşluk
   function okVar() { return !!(D.a && D.a.hedef) && !D.o.classList.contains("dar") && !D.o.classList.contains("yok"); }
-  function bosluk8() { return okVar() ? 34 : 8; }
+  function bosluk8() { return okVar() ? 16 : 8; }
+  // 51.7: hedef bulununca etrafında ince halka bir kez yavaşça yayılıp söner (sonra durur; hareket azaltma açıksa yok).
+  // Yalnız transform + opacity; ölçek hedefin boyuna göre (küçük düğmede de büyük takvimde de ≈ 10 px dışarı)
   function okSalla() {
     clearTimeout(D.okT);
-    if (azH() || !D.okIc || !D.okIc.animate) return;
-    var ok = D.okIc;
+    if (azH() || !D.halka || !D.halka.animate) return;
+    var h = D.halka;
     D.okT = setTimeout(function () {
-      try { ok.animate([{ transform: "translateY(0)" }, { transform: "translateY(6px)" }, { transform: "translateY(0)" }],
-        { duration: 560, iterations: 3, easing: "ease-in-out" }); } catch (e) {}
-    }, 440);
+      var d = D && D.delikEkran; if (!d || !(d.w > 0) || !(d.h > 0)) return;
+      try { h.animate([{ opacity: 0.95, transform: "scale(1)" }, { opacity: 0, transform: "scale(" + (1 + 20 / d.w).toFixed(4) + "," + (1 + 20 / d.h).toFixed(4) + ")" }],
+        { duration: 900, easing: "cubic-bezier(.2,.7,.3,1)" }); } catch (e) {}
+    }, 260);
   }
   function ciz(d, b) {
     var o = D.o.getBoundingClientRect(), ox = o.left, oy = o.top, pay = D.pay;
@@ -844,15 +856,15 @@
       if (d.t + d.h - pay + G + bh <= g.alt - 4) { bt = d.t + d.h - pay + G; yon = "u"; } else { bt = g.ust + 4; yon = ""; }
     }
     // ok: hedefin ortasına, baloncuğun içinde kalacak şekilde; yalnız transform
-    var okGiz = G < 34 || !yon;
+    var okGiz = G < 16 || !yon;
     if (okGiz !== !!D.okGiz) { D.okGiz = okGiz; D.o.classList.toggle("okYok", okGiz); }
     if (!okGiz) {
-      var ax = Math.max(20, Math.min(bw - 20, d.l + d.w / 2 - b.l)) - 14;
+      var ax = Math.max(24, Math.min(bw - 24, d.l + d.w / 2 - b.l)) - 11;
       yaz(D.ok, "transform", "translateX(" + Math.round(ax) + "px)" + (yon === "u" ? " rotate(180deg)" : ""));
       if (yon !== D.okD) {
         D.okD = yon;
         D.ok.style.top = yon === "u" ? "auto" : ""; D.ok.style.bottom = yon === "u" ? "100%" : "";
-        D.ok.style.marginTop = yon === "u" ? "0" : ""; D.ok.style.marginBottom = yon === "u" ? "3px" : "";
+        D.ok.style.marginTop = yon === "u" ? "0" : ""; D.ok.style.marginBottom = yon === "u" ? "-1px" : "";
       }
     }
     yaz(D.balon, "transform", "translate(" + Math.round(b.l - ox) + "px," + Math.round(bt - oy) + "px)");

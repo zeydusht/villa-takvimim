@@ -44,6 +44,11 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
 - [x] Görev 50: belge hata metni + rehberde gri alana dokunuş sessizce ölüyor (docs/GOREV50.md) — yapıldı, canlıya gönderilmedi.
 - [ ] Görev 50: Zeyd iPhone'da (TestFlight) tanıtımı ve "Belgeden doldur"u bir kez denesin: gri alana dokununca rehber kapanıp
       altta "Rehber kapandı…" yazmalı; vurgulanan yere dokununca bir sonraki adıma geçmeli.
+- [x] Görev 51: videodaki ekran / dokunuş sorunları (docs/GOREV51.md) — yapıldı, canlıya gönderilmedi.
+- [ ] Görev 51: Zeyd iPhone'da (TestFlight) denesin: Sıradaki / Yeni rezervasyon penceresi aşağı kaydırılınca başlık ve "Kapat" saatin
+      altında kalmalı; 30 Kasım gibi ay sonu girişte sonraki aya geçip çıkışı seçebilmeli; akıcılık göstergesinde Fotoğraflar'dan
+      dönünce dev sayı çıkmamalı. Titreşim: ekran kaydı alırken iPhone titreşimleri susturuyor olabilir, kayıt DIŞINDA denenmeli
+      (kodda titreşimler yerinde, bildirim kartlarına da eklendi).
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -885,6 +890,23 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       açıldıysa; yakalayıcı duraklamayı dokunuş anında da denetler. Yazı adımı da artık gri dokunuşta kapanır (48.3'teki "engellemez"
       yerine). `serbest` alanlar aynı. 50.3: `docs/qa/gorev50/rehber-dokunus-test.js` webkit 18 kontrol 0 hata; gorev48 rehber-test
       20/20, gorev49 belge-test 24/24 (bağlantı kopması beklentisi yeni metne güncellendi). sw `vt-2026-11-30-50a`.
+- [x] Görev 51 — videodaki ekran ve dokunuş sorunları · Claude Code (1 Aralık). Veritabanı / Edge Function yok, canlı yok.
+      51.1: alttan açılan bütün pencereler (perde()) tek yerden: kaydırma alanı `env(safe-area-inset-top) + 12px` altından başlar
+      (overlay'in üst kenarlığı; gri alana dokunmak yine kapatır); başlık + Kapat + tutma çizgisi `.sheetBas` yapışkan çubukta, kayınca
+      ince ayraç (IntersectionObserver, kaydırma dinleyicisi yok). Klavye ve rehber hizalaması çubuğun altını görünen alan sayar.
+      Müsaitlik (tam ekran) ve fotoğraf görücü hariç. 51.4: "Nasıl?" ve "Bu tarihler 10 dk…" çubuğun altında tek satırda (`.basAlt`).
+      51.2: ay değişince yarım seçim silinmez; takvimin ilk / son satırı komşu ayın günleriyle dolar (soluk, dokunulabilir, fiyat ve
+      doluluk görünür, seçim aynı kuralla boyanır). 51.3: ücret satırı tek satır (ad · tutar · kalem; dar yerde yalnız kalem,
+      aria-label "Değiştir"), açılınca alan + Tamam aynı satırda; ad sığmazsa kelime kelime iki satır. 51.5: seçim çubuğunda tutar
+      fosforlu kalem vurgusu, "konaklama" küçük, "Depozito ayrıca alınır" altta; eksik fiyatta uyarı rengi. 51.6: bildir() beyaz
+      kart (başarı ✓ çizilerek / uyarı amber / hata kırmızı / bilgi), alttan yaylanarak, aşağı itince kapanır; 64 çağrının türü
+      verildi; titreşim `bildir_*` (native.js'e ERROR eklendi). "Geri al" bildirimi de aynı kart. 51.7: rehberde yeşil ok yerine
+      baloncuk kuyruğu + hedefte bir kez yayılan halka (hareket azaltmada yok); adım geçişinde eski yazı söner, sonra yeni gelir
+      (230 ms). 51.8: akıcılık göstergesi gizliyken durur, 1 sn'den uzun kare (seçici açık) ölçümü sıfırlar; belge fotoğrafı
+      decode() + toBlob ile, vurgu bitince alanlar yeniden yerleşmez, "Değiştir" açılırken ölçüm yok, rehber yazı geçişi konum
+      okumaz (telefonda doğrulanmadı). 51.9: titreşimler yerinde; ekran kaydında titreşim yok, kayıt dışında denenmeli.
+      Test: `docs/qa/gorev51/ekran-test.js` webkit 33 kontrol 0 hata; gorev48/49/50 testleri geçiyor (48'de ok kontrolü kuyruğa,
+      titreşim testinde tarihe bağlı hücre ilk dolu hücreye çevrildi). sw `vt-2026-12-01-51a`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.

@@ -61,7 +61,8 @@ const balon = p => p.evaluate(() => {
   kontrol("tanıtım en fazla 4 adım", adimlar.length >= 3 && adimlar.length <= 4, adimlar.length + " adım: " + adimlar.map(a => a.metin).join(" | "));
   kontrol("tanıtımda her adımda 'Rehberi kapat' ve 'İleri/Bitir'", adimlar.every(a => a.kapat && /İleri|Bitir/.test(a.ileri)));
   kontrol("iki düğme aynı büyüklükte", adimlar.every(a => a.ayniBoy));
-  kontrol("hedefli adımda ok var, lime renk (kırmızı değil)", adimlar.filter(a => a.ok).length >= 2 && adimlar.every(a => a.okRenk === "#9FE870"));
+  // 51.7: yeşil ok yerine baloncukla aynı renkte kuyruk
+  kontrol("hedefli adımda baloncuğun kuyruğu var, baloncukla aynı renk (51.7)", adimlar.filter(a => a.ok).length >= 2 && adimlar.every(a => a.okRenk === "#fff"));
   kontrol("tanıtımda tarih seçtiren / yazı bekleyen adım yok", !adimlar.some(a => /dokunun\.$/.test(a.metin) && /güne/.test(a.metin)));
   kontrol("tanıtım bitince başka rehber başlamıyor", !(await balon(p)));
   kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));

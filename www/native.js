@@ -151,6 +151,7 @@
     try {
       if (tur === "basari") H.notification({ type: "SUCCESS" }).catch(function () {});
       else if (tur === "uyari") H.notification({ type: "WARNING" }).catch(function () {});
+      else if (tur === "hata") H.notification({ type: "ERROR" }).catch(function () {});   // 51.6: hata bildirimi
       else if (tur === "sil") H.impact({ style: "MEDIUM" }).catch(function () {});
       else if (tur === "hafif") H.impact({ style: "LIGHT" }).catch(function () {});
       else if (tur === "orta") H.impact({ style: "MEDIUM" }).catch(function () {});   // 48.2: pencere çekme eşiği
