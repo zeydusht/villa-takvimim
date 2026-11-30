@@ -150,6 +150,7 @@
     tur2: "Rezervasyon için takvimde *giriş* ve *çıkış* gününe dokunursunuz.",
     tur3: "Açılan pencerede misafiri yazıp *Kaydet*'e dokunursunuz.",
     tur4: "Villa sayfanızı buradan misafirlerinize gönderirsiniz.",
+    belgeIpucu: "Airbnb onayını ya da mesajı buradan okutabilirsiniz.",   // 49.2
     // villa ekleme sihirbazı (19.9: her adımda üstte küçük ipucu)
     villa1: "Villanızın adını ve bulunduğu yeri yazın.",
     villa2: "Kaç kişi kalabilir? − ve + ile ayarlayın.",

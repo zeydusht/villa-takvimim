@@ -128,6 +128,30 @@
     "Villalarım":"My villas", "Villa ekle":"Add villa", "Henüz villa yok.":"No villas yet.",
     "Aşağıdan ilk villanızı ekleyin.":"Add your first villa below.",
     "Yedek al":"Back up", "Geri yükle":"Restore", "Hesabım":"My account",
+    // Görev 49.2 "Belgeden doldur"
+    "Belgeden doldur":"Fill from document", "PDF, ekran görüntüsü ya da mesaj":"PDF, screenshot or message",
+    "Fotoğraf çek":"Take photo", "Galeriden seç":"Choose from library", "Dosya (PDF)":"File (PDF)", "Dosya ya da fotoğraf":"File or photo",
+    "Metni yapıştır":"Paste text", "Mesaj metni":"Message text", "Mesajı buraya yapıştırın":"Paste the message here", "Oku":"Read",
+    "Belge okunuyor…":"Reading document…", "kontrol edin":"check", "Belgede":"In document", "Kod":"Code",
+    "Belgedekini kullan":"Use the document's dates", "Tarihler burada değiştirilemez.":"Dates can't be changed here.",
+    "Formdaki bilgiler korundu. Belgedeki farklar notla gösterildi.":"Your entries were kept. Differences in the document are noted.",
+    "Belgedeki bilgiler formdakilerle aynı.":"The document matches the form.",
+    "Dosya açılamadı.":"Couldn't open the file.",
+    "Bu fotoğraf açılamadı. Ekran görüntüsü ya da JPEG deneyin.":"Couldn't open this photo. Try a screenshot or a JPEG.",
+    "Bu dosya türü okunamıyor. PDF, fotoğraf ya da metin seçin.":"This file type can't be read. Choose a PDF, photo or text.",
+    "Dosya çok büyük (en fazla 5 MB).":"The file is too large (max 5 MB).",
+    "İnternet bağlantısı gerekiyor.":"An internet connection is required.",
+    "Belge okunamadı, bilgileri elle girebilirsiniz.":"Couldn't read the document. You can enter the details yourself.",
+    "Belge okuma henüz hazır değil.":"Document reading isn't ready yet.",
+    "Bugünlük belge okuma sınırına ulaştınız (30). Yarın tekrar deneyebilirsiniz.":"You've reached today's document reading limit (30). You can try again tomorrow.",
+    "PDF en fazla 4 sayfa olabilir.":"A PDF can have at most 4 pages.",
+    "Metin çok uzun (en fazla 8.000 karakter).":"The text is too long (max 8,000 characters).",
+    "Bu özelliği kullanmak için hesabınızın onaylı olması gerekiyor.":"Your account must be approved to use this feature.",
+    "Belge okuma çok uzun sürdü. Tekrar deneyin ya da bilgileri elle girin.":"Reading took too long. Try again or enter the details yourself.",
+    "Belge okuma şu an çok yoğun. Biraz sonra tekrar deneyin.":"Document reading is busy right now. Try again shortly.",
+    "Belge boş görünüyor.":"The document looks empty.",
+    "Oturum bulunamadı. Yeniden giriş yapın.":"Session not found. Please sign in again.",
+    "Airbnb onayını ya da mesajı buradan okutabilirsiniz.":"Scan an Airbnb confirmation or a guest message here.",
     "Rehberi kapat":"Close guide", "Bu adımı geç":"Skip this step",
     "Tanıtımı baştan göster":"Show the introduction again", "Villa ekranında 4 kısa adım":"4 short steps on the villa screen",
     "Tanıtım için önce bir villa ekleyin.":"Add a villa first to see the introduction.",
@@ -1321,6 +1345,16 @@
   var GORELI = "(bugün|yarın|\\d+ gün sonra)";
 
   var K = [
+    // Görev 49.2 "Belgeden doldur" (özelden genele)
+    [/^Belgeden (\d+) bilgi alındı\. Kontrol edip Kaydet'e basın\.$/, "$1 details taken from the document. Check them and tap Save."],
+    [/^Belgedeki tarihler (.+), seçili tarihler (.+)\.$/, "Document dates: $1. Selected dates: $2."],
+    [/^Tarihler belgedekiyle değiştirildi: (.+)\.$/, "Dates changed to the document's: $1."],
+    [/^Tarihler (.+) takviminden geliyor, burada değiştirilemez\.$/, "Dates come from the $1 calendar and can't be changed here."],
+    [/^Belgede alınan ödeme (.+) yazıyor\. Ödemeler'den ekleyebilirsiniz\.$/, "The document shows $1 received. You can add it under Payments."],
+    [/^Belgede alınan ödeme (.+) yazıyor\.$/, "The document shows $1 received."],
+    [/^Belgede (.+) yazıyor\.$/, "The document says $1."],
+    [/^(\d+) bebek$/, "$1 infant(s)"],
+    [/^(\d+) evcil hayvan$/, "$1 pet(s)"],
     // Görev 19
     [/^(\d+) işlemde kapalı$/, "Off for $1 tasks"],
     // Görev 18: seçim paneli "24 → 27 Kasım · 3 gece · 9.000 ₺"

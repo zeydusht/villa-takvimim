@@ -1363,6 +1363,47 @@
   .uclu{display:grid; grid-template-columns:1fr 1fr 1fr; gap:.75rem}
   .field textarea{width:100%; font:inherit; color:inherit; outline:none; resize:vertical; min-height:6rem;
     font-family:inherit; line-height:1.6}
+  /* ===== Görev 49.2 "Belgeden doldur" ===== (sarı: Görev 49'un istediği tek ek istisna; ödeme amber'iyle aynı ton) */
+  .belgeKutu{margin:0 0 1.25rem}
+  .belgeDugme{width:100%; display:flex; align-items:center; gap:.75rem; text-align:left; padding:.75rem 1rem; min-height:var(--dokunma-yukseklik);
+    border-radius:var(--kose); border:var(--cerceve-kalinlik) solid var(--r); background:var(--r12); color:var(--ry)}
+  .belgeDugme:active{background:var(--r22)}
+  .belgeDugme:disabled{opacity:.55}
+  .belgeDugme > svg.ik{color:var(--r)}
+  .bdYazi{display:flex; flex-direction:column; min-width:0}
+  .bdBas{font-weight:600; font-size:1rem; line-height:1.3}
+  .bdAlt{font-size:.8125rem; color:var(--muted); line-height:1.35}
+  .bdSec{display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.5rem}
+  .bdSec .big{margin:0; min-height:var(--dokunma-yukseklik); font-size:.9375rem; padding:.5rem .625rem}
+  .bdMetin{margin-top:.75rem}
+  .bdMetin textarea{width:100%; min-height:7rem; padding:.75rem; border-radius:var(--kose); border:var(--cerceve-kalinlik) solid var(--cerceve);
+    font:inherit; font-size:1rem; line-height:1.5; resize:vertical; background:#fff}
+  .bdMetin .big{margin-top:.5rem}
+  .bdYukle{margin-top:.75rem; display:flex; align-items:center; gap:.75rem; flex-wrap:wrap}
+  .bdYukle > span{flex:1 1 8rem; font-size:.9375rem}
+  .bdCubuk{flex:1 0 100%; height:.25rem; border-radius:99px; background:var(--soft); overflow:hidden; position:relative}
+  /* sakin ilerleme hissi: yalnız transform (60 FPS kuralı) */
+  .bdCubuk i{position:absolute; inset:0 auto 0 0; width:40%; border-radius:99px; background:var(--ok); opacity:.55;
+    transform:translateX(-100%); animation:bdKay 1.6s cubic-bezier(.45,0,.55,1) infinite; will-change:transform}
+  @keyframes bdKay{to{transform:translateX(250%)}}
+  @media (prefers-reduced-motion: reduce){ .bdCubuk i{animation:none; transform:none; width:100%; opacity:.3} }
+  .bdOzet{margin-top:.75rem; font-size:.9375rem; line-height:1.45; display:flex; gap:.5rem; align-items:flex-start}
+  .bdOzet > svg.ik{flex:none; margin-top:.125rem; color:var(--ok)}
+  .bdHata{margin-top:.75rem; font-size:.9375rem; line-height:1.45; color:var(--uyari)}
+  .bdUyari{margin-top:.75rem; padding:.75rem .875rem; border-radius:var(--kose); background:var(--od-amber-zemin);
+    border:1px solid var(--od-amber-kenar); color:var(--od-amber-yazi); font-size:.9375rem; line-height:1.45}
+  .bdUyari .big{margin:.625rem 0 0; min-height:2.75rem; background:#fff; border-color:var(--od-amber-kenar); color:var(--od-amber-yazi)}
+  .bdUyari .sm{margin-top:.375rem}
+  .belgeFark{margin:-.5rem 0 1rem; font-size:.8125rem; line-height:1.4; color:var(--od-amber-yazi)}
+  .belgeKontrol{display:inline-block; margin-left:.375rem; padding:.0625rem .5rem; border-radius:99px; font-size:.75rem; font-weight:600;
+    letter-spacing:0; text-transform:none; background:var(--od-amber-zemin); color:var(--od-amber-yazi); border:1px solid var(--od-amber-kenar);
+    vertical-align:middle}
+  /* doldurulan alan kısa süre açık sarı: zemin ayrı katmanda, yalnız saydamlıkla söner */
+  .belgeDoldu{position:relative; isolation:isolate}
+  .belgeDoldu::after{content:""; position:absolute; inset:-.375rem -.5rem; border-radius:var(--kose); background:var(--od-amber-zemin);
+    z-index:-1; pointer-events:none; opacity:0; animation:bdSari 2.6s ease-out}
+  @keyframes bdSari{0%,45%{opacity:1} to{opacity:0}}
+  @media (prefers-reduced-motion: reduce){ .belgeDoldu::after{animation-duration:3.5s} }
   .cipler{display:flex; flex-wrap:wrap; gap:.5rem}
   .cip{padding:.4375rem .875rem; border-radius:99px; background:#fff; font-size:.875rem; color:var(--ink);
     border:var(--cerceve-kalinlik) solid var(--cerceve); min-height:2.5rem; display:inline-flex; align-items:center; gap:.375rem;
@@ -3204,6 +3245,7 @@
     sekme:"hafif",                                                   // 48.2: alt sekme değişimi (selection çok zayıftı)
     dokun:"hafif", kart:"hafif", pencere:"hafif", geri_esik:"hafif", // 48.2: ana düğme, kart, pencere açıldı, kenardan geri eşiği
     cek_esik:"orta",                                                 // 48.2: pencere aşağı çekilip kapanma eşiği geçildi
+    belge_tamam:"basari", belge_hata:"uyari",                        // 49.2: belge okundu / okunamadı
     uzun_bas:"hafif", oturdu:"hafif"                                 // uzun basma başladı, sürükleme bir yere oturdu
   };
   // 48.2: aynı titreşim 80 ms içinde iki kez çalmaz (art arda basılan düğmeler vızıldamaz). Çağrı dokunuşu bekletmez (asenkron).
@@ -7556,6 +7598,10 @@
   var rhKaydet=function(id,olay,metin){ return {hedef:rhTek(id), metin:metin||RM.kaydet, bekle:"olay", olay:olay}; };
 
   var REHBER={
+    // 49.2 "Belgeden doldur": tek ipucu (ilk "Yeni rezervasyon"da bir kez)
+    belge:function(){ return {ad:"belge", sormaz:true, adimlar:[
+      {hedef:function(){ return document.getElementById("bd-ac"); }, metin:RM.belgeIpucu, bekle:"ileri", dokunulmaz:true}
+    ]}; },
     // 19.3 Rezervasyon
     rez:function(){ return {ad:"rez", basari:"Rezervasyon kaydedildi", bitis_olayi:"kaydedildi:rez", bitince:rhNabizKaldir,
       adimlar:rhTarih(true).concat([
@@ -8826,9 +8872,10 @@
           '<div class="sm" id="f-kalanYazi" style="margin-top:-.5rem"></div>'+
         "</div>" : "";
     perde('<div class="head"><h2>'+esc(cev("Yeni rezervasyon"))+"</h2>"+kapatBtn()+"</div>"+
-      '<div class="sm muted" style="margin:.25rem 0 1rem;display:flex;align-items:center;gap:.5rem">'+
-        '<span class="dot" style="background:'+t.color+'"></span>'+
-        kisa(t.start)+" "+GIRIS+" → "+kisa(t.end)+" "+CIKIS+" · "+g+" gece</div>"+
+      '<div class="sm muted" id="f-tarihYazi" style="margin:.25rem 0 1rem;display:flex;align-items:center;gap:.5rem">'+
+        '<span class="dot" style="background:'+t.color+'"></span><span>'+
+        kisa(t.start)+" "+GIRIS+" → "+kisa(t.end)+" "+CIKIS+" · "+g+" gece</span></div>"+
+      belgeHTML()+   // 49.2
       ucret+
       '<div style="margin-top:1.25rem"></div>'+
       alan("f-guest","Ad soyad","Örn. Ahmet Yılmaz","text")+
@@ -8849,8 +8896,9 @@
 
     var kisi=2, kp=document.getElementById("f-people"), ky=document.getElementById("f-kisiYazi");
     var kisiYaz=function(){ kp.value=String(kisi); ky.textContent=String(kisi); };
-    document.getElementById("f-kisiAz").onclick=function(){ if(kisi>1){ kisi--; kisiYaz(); } };
-    document.getElementById("f-kisiCok").onclick=function(){ if(kisi<50){ kisi++; kisiYaz(); } };
+    var kisiElle=false, ucretElle=false, belgeToplam=null;   // 49.2: kullanıcı kendisi değiştirdiyse belge üstüne yazmaz
+    document.getElementById("f-kisiAz").onclick=function(){ if(kisi>1){ kisi--; kisiYaz(); kisiElle=true; } };
+    document.getElementById("f-kisiCok").onclick=function(){ if(kisi<50){ kisi++; kisiYaz(); kisiElle=true; } };
 
     var kaporaAcik=false, acik={};
     var konaklama=function(){ return Math.max(0,U.geceler+U.ek); };
@@ -8897,7 +8945,7 @@
       Array.prototype.forEach.call(el.querySelectorAll("[data-ut]"),function(bt){
         bt.onclick=function(){
           var k=bt.dataset.ut, inp=document.getElementById("f-u-"+k);
-          if(inp){ U[k]=sayi(inp.value); try{ inp.blur(); }catch(x){} }
+          if(inp){ U[k]=sayi(inp.value); try{ inp.blur(); }catch(x){} if(k==="geceler") ucretElle=true; }
           acik[k]=false; kartCiz(); kalanYaz();
         };
       });
@@ -8906,7 +8954,7 @@
         inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); var b=el.querySelector('[data-ut="'+inp.id.replace("f-u-","")+'"]'); if(b) b.click(); } });
         inp.addEventListener("input",function(){
           var k=inp.id.replace("f-u-","");
-          U[k]=sayi(inp.value);
+          U[k]=sayi(inp.value); if(k==="geceler") ucretElle=true;
           // sadece rakamları güncelle, alanı yeniden çizme (imleç kaçmasın)
           var degerler=el.querySelectorAll(".ucSatir");
           kalanYaz(); toplamTazele();
@@ -8976,7 +9024,43 @@
       if(!tekrar._olc){ tekrar._olc=1; olc("tekrar_misafir_goruldu"); }
     };
     tel0.addEventListener("input",tekrarYaz); tekrarYaz();
-    rehberAc("rez",REHBER.rez);
+    // 49.2 "Belgeden doldur" bağlantısı: boş alanları doldurur; tarih uyuşmazlığında "Belgedekini kullan" yerinde günceller
+    belgeBagla({
+      ad:isim, tel:tel0, not:document.getElementById("f-note"), kaynak:"f-kaynak",
+      kisi:{ alan:document.getElementById("f-kisiAz").closest(".field"), elle:function(){ return kisiElle; }, oku:function(){ return kisi; },
+        yaz:function(n){ kisi=Math.max(1,Math.min(50,n)); kisiYaz(); } },
+      tutar:para0 ? { alan:document.getElementById("f-ucret"), elle:function(){ return ucretElle || !!t.teklif; }, oku:konaklama,
+        yaz:function(n){ belgeToplam=n; U.geceler=Math.max(0,n-U.ek); acik.geceler=false; kartCiz(); kalanYaz(); } } : null,
+      kapora:para0 ? { alan:document.getElementById("f-kaporaSw").closest(".anahtar"), oku:function(){ return kaporaAcik ? sayi(document.getElementById("f-odenen").value) : 0; },
+        yaz:function(n){
+          kaporaAcik=true; document.getElementById("f-kaporaSw").className="svic on";
+          document.getElementById("f-kaporaAlan").classList.remove("hide");
+          document.getElementById("f-odenen").value=binlik(n);
+          document.getElementById("f-kaporaDeger").textContent=para(n);
+          document.getElementById("f-kaporaGir").classList.add("hide"); document.getElementById("f-kaporaOzet").classList.remove("hide");
+          kalanYaz(); } } : null,
+      tarih:{ giris:function(){ return t.start; }, cikis:function(){ return t.end; },
+        kilitli:!!t.dis, kilitAd:t.dis ? KANAL[t.dis.kaynak] && KANAL[t.dis.kaynak].ad : "",
+        degis:function(g1,c1){
+          var e=dogrula(parse(g1),parse(c1)); if(e) return cev(e);
+          t.start=g1; t.end=c1; g=Math.round((parse(t.end)-parse(t.start))/86400000);
+          var ty=document.querySelector("#f-tarihYazi > span:last-child");
+          if(ty) ty.textContent=kisa(t.start)+" "+GIRIS+" → "+kisa(t.end)+" "+CIKIS+" · "+g+" gece";
+          if(para0){
+            h=hesapla(v,t.start,t.end); tekFiyat=null;
+            if(!h.eksik) for(var d=parse(t.start); d<parse(t.end); d=addDays(d,1)){
+              var f=v.fiyatlar[fmt(d)]; if(tekFiyat===null) tekFiyat=f; else if(tekFiyat!==f){ tekFiyat=false; break; } }
+            U.ek=ekUcretHesap(v,g);
+            // belgeden gelen toplam korunur (konaklama = belgedeki tutar); elle yazılan tutar da
+            if(belgeToplam!=null && !ucretElle) U.geceler=Math.max(0,belgeToplam-U.ek);
+            else if(!ucretElle && !t.teklif) U.geceler=h.toplam;
+            acik.geceler=!!(h.eksik && !U.geceler); kartCiz(); kalanYaz();
+          }
+          return null;
+        } }
+    });
+    // 49.2: tek ipucu, ilk kez "Yeni rezervasyon" açılınca bir kez (rezervasyon rehberi sürmüyorsa)
+    if(!rehberAc("rez",REHBER.rez) && document.getElementById("bd-ac")) rehberAc("belge",REHBER.belge);
     // 33.2: dış satıştan açılan formda bir şey yazıldıysa kapatırken sorulur
     var fo=isim.closest(".overlay");
     if(t.dis && fo){
@@ -9043,6 +9127,277 @@
       bitir();
     };
   }
+
+  // ================= 49.2 BELGEDEN DOLDUR =================
+  // Formun üstünde "Belgeden doldur": belge (PDF, fotoğraf, ekran görüntüsü ya da mesaj metni) sunucuda okunur (rezervasyon-oku →
+  // Claude Haiku 5.5). Yalnız BOŞ alanlar doldurulur; kullanıcının yazdığı alanın üstüne yazılmaz, fark "Belgede: …" notuyla gösterilir.
+  // Uygulama asla kendiliğinden kaydetmez: sahibi kontrol edip Kaydet'e basar. Belge cihazda da saklanmaz.
+  // Formun verdiği bağlantı (A):
+  //   ad / tel / not: yazı alanları · kaynak: "Nereden geldi?" kimliği (kilitliyse dokunulmaz) · kaynakSabit: seçili kaynak değişmez
+  //   kisi / tutar / kapora: { alan, oku(), yaz(n), elle() } (yoksa null) · kaporaNotYeri: kapora alanı yoksa notun yeri
+  //   tarih: { giris(), cikis(), kilitli, kilitAd, degis(g,c) → hata metni | null }
+  var BELGE={ is:null, sure:40000, enBuyuk:5*1024*1024 };
+  function belgeKullanilir(){ return !!(window.VT && VT.girisli && VT.girisli() && S.cfg && S.cfg.url); }
+  function belgeHTML(){
+    if(!belgeKullanilir()) return "";
+    var sec=document.documentElement.classList.contains("native")
+      ? [["kamera","kamera","Fotoğraf çek"],["galeri","resimler","Galeriden seç"],["dosya","dosya","Dosya (PDF)"],["metin","yapistir","Metni yapıştır"]]
+      : [["dosya","dosya","Dosya ya da fotoğraf"],["metin","yapistir","Metni yapıştır"]];
+    return '<div class="belgeKutu is-rez" id="bd">'+
+      '<button type="button" class="belgeDugme" id="bd-ac" aria-expanded="false" aria-controls="bd-sec">'+ikon("sihirli",{boy:24})+
+        '<span class="bdYazi"><span class="bdBas">'+esc(cev("Belgeden doldur"))+'</span><span class="bdAlt">'+esc(cev("PDF, ekran görüntüsü ya da mesaj"))+"</span></span></button>"+
+      '<div class="bdSec hide" id="bd-sec">'+sec.map(function(x){
+        return '<button type="button" class="big renkli is-rez" data-bd="'+x[0]+'">'+ikon(x[1],{boy:20})+"<span>"+esc(cev(x[2]))+"</span></button>"; }).join("")+"</div>"+
+      '<div class="bdMetin hide" id="bd-metinAlan"><textarea id="bd-metin" maxlength="8000" aria-label="'+esc(cev("Mesaj metni"))+'" placeholder="'+
+        esc(cev("Mesajı buraya yapıştırın"))+'"></textarea><button type="button" class="big" id="bd-oku">'+esc(cev("Oku"))+"</button></div>"+
+      '<div class="bdYukle hide" id="bd-yukle" role="status"><div class="bdCubuk" aria-hidden="true"><i></i></div><span>'+esc(cev("Belge okunuyor…"))+"</span>"+
+        '<button type="button" class="linkBtn" id="bd-iptal">'+((window.DIL && DIL.ingilizce && DIL.ingilizce()) ? "Cancel" : "İptal")+"</button></div>"+
+      '<div id="bd-sonuc" aria-live="polite"></div></div>';
+  }
+  function belgeBagla(A){
+    var kutu=document.getElementById("bd"); if(!kutu) return;
+    A.kok=kutu;
+    var ac=document.getElementById("bd-ac"), sec=document.getElementById("bd-sec"), mA=document.getElementById("bd-metinAlan"), mt=document.getElementById("bd-metin");
+    ac.onclick=function(){
+      belgeOnay(function(){   // 49.3: ilk kullanımda bir kez bilgi
+        var acilsin=sec.classList.contains("hide");
+        sec.classList.toggle("hide",!acilsin); ac.setAttribute("aria-expanded",String(acilsin));
+        if(!acilsin) mA.classList.add("hide");
+        rhBildir("belge:acildi");
+      });
+    };
+    sec.addEventListener("click",function(e){
+      var b=e.target.closest("[data-bd]"); if(!b) return;
+      if(b.dataset.bd==="metin"){ mA.classList.remove("hide"); try{ mt.focus({preventScroll:true}); }catch(x){ mt.focus(); } return; }
+      belgeDosyaSec(b.dataset.bd,function(f){ belgeDosya(f,A); });
+    });
+    document.getElementById("bd-oku").onclick=function(){
+      var m=mt.value.trim(); if(!m){ try{ mt.focus(); }catch(x){} return; }
+      belgeBasla(A,function(){ return {tur:"metin", veri:m.slice(0,8000)}; });
+    };
+    document.getElementById("bd-iptal").onclick=function(){ if(BELGE.is) BELGE.is.iptal(); };
+    // kullanıcı kaynağı kendisi seçtiyse belge değiştirmez
+    var kn=A.kaynak && document.getElementById(A.kaynak);
+    if(kn) kn.addEventListener("click",function(e){ if(e.target.closest("[data-kanal]")) kn._elle=true; });
+  }
+  function belgeDosyaSec(tur,cb){
+    var i=document.createElement("input");
+    i.type="file"; i.style.display="none";
+    i.accept = tur==="dosya" ? (document.documentElement.classList.contains("native") ? "application/pdf" : "application/pdf,image/*") : "image/*";
+    if(tur==="kamera") i.setAttribute("capture","environment");
+    var kaldir=function(){ if(i.parentNode) i.parentNode.removeChild(i); };
+    i.onchange=function(){ var f=i.files && i.files[0]; kaldir(); if(f) cb(f); };
+    i.addEventListener("cancel",kaldir);
+    document.body.appendChild(i);
+    i.click();
+  }
+  function belgeHataNesne(m){ var e=new Error(m); e.belge=true; return e; }
+  function dosyaB64(f){
+    return new Promise(function(ok,no){
+      var r=new FileReader();
+      r.onload=function(){ var d=String(r.result||""); ok(d.slice(d.indexOf(",")+1)); };
+      r.onerror=function(){ no(belgeHataNesne(cev("Dosya açılamadı."))); };
+      r.readAsDataURL(f);
+    });
+  }
+  // gönderilmeden önce küçült: en uzun kenar 1600 px, JPEG %80 (HEIC'i WebView açabiliyorsa böylece JPEG'e çevrilmiş olur)
+  function belgeResimKucult(f){
+    return new Promise(function(ok,no){
+      var u=URL.createObjectURL(f), im=new Image();
+      var hata=function(){ URL.revokeObjectURL(u); no(belgeHataNesne(cev("Bu fotoğraf açılamadı. Ekran görüntüsü ya da JPEG deneyin."))); };
+      im.onload=function(){
+        try{
+          var w=im.naturalWidth, h=im.naturalHeight; if(!w || !h) return hata();
+          var o=Math.min(1,1600/Math.max(w,h)), c=document.createElement("canvas");
+          c.width=Math.max(1,Math.round(w*o)); c.height=Math.max(1,Math.round(h*o));
+          var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+          URL.revokeObjectURL(u);
+          var d=c.toDataURL("image/jpeg",0.8); c.width=c.height=0;
+          ok(d.slice(d.indexOf(",")+1));
+        }catch(e){ hata(); }
+      };
+      im.onerror=hata;
+      im.src=u;
+    });
+  }
+  function belgeDosya(f,A){
+    var pdf=/pdf$/i.test(f.type||"") || /\.pdf$/i.test(f.name||"");
+    var resim=/^image\//i.test(f.type||"") || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name||"");
+    if(!pdf && !resim) return belgeHata(A,cev("Bu dosya türü okunamıyor. PDF, fotoğraf ya da metin seçin."));
+    if(pdf && f.size>BELGE.enBuyuk) return belgeHata(A,cev("Dosya çok büyük (en fazla 5 MB)."));
+    belgeBasla(A,function(){
+      return pdf ? dosyaB64(f).then(function(b){ return {tur:"pdf", mime:"application/pdf", veri:b}; })
+                 : belgeResimKucult(f).then(function(b){ return {tur:"resim", mime:"image/jpeg", veri:b}; });
+    });
+  }
+  function belgeIstek(govde,sinyal,tekrar){
+    var jt=(VT.oturum && VT.oturum.access_token) || "";
+    return fetch(S.cfg.url+"/functions/v1/rezervasyon-oku",{
+      method:"POST", signal:sinyal,
+      headers:{ "Authorization":"Bearer "+jt, "apikey":S.cfg.key, "Content-Type":"application/json" },
+      body:JSON.stringify(govde)
+    }).then(function(r){
+      if(r.status===401 && !tekrar && VT.jetonYenile) return VT.jetonYenile().then(function(){ return belgeIstek(govde,sinyal,true); });
+      return r;
+    });
+  }
+  function belgeDurum(yukleniyor){
+    var y=document.getElementById("bd-yukle"), ac=document.getElementById("bd-ac");
+    if(y) y.classList.toggle("hide",!yukleniyor);
+    if(ac) ac.disabled=!!yukleniyor;
+    if(yukleniyor){
+      ["bd-sec","bd-metinAlan"].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.add("hide"); });
+      if(ac) ac.setAttribute("aria-expanded","false");
+      var s=document.getElementById("bd-sonuc"); if(s) s.innerHTML="";
+    }
+  }
+  function belgeHata(A,m){
+    var s=document.getElementById("bd-sonuc"); if(!s) return;
+    s.innerHTML='<div class="bdHata" role="alert"></div>'; s.firstChild.textContent=m;
+    titret("belge_hata");
+  }
+  // okuma işi: hazirla() gövdeyi verir (resim küçültme dahil); İptal, süre aşımı ya da form kapanınca sonuç yok sayılır
+  function belgeBasla(A,hazirla){
+    if(BELGE.is) return;
+    if(navigator.onLine===false) return belgeHata(A,cev("İnternet bağlantısı gerekiyor."));
+    var ctrl=window.AbortController ? new AbortController() : null;
+    var is={bitti:false};
+    var bitir=function(){ if(is.bitti) return false; is.bitti=true; clearTimeout(is.zaman); if(BELGE.is===is) BELGE.is=null; belgeDurum(false); return true; };
+    is.iptal=function(){ if(bitir() && ctrl) ctrl.abort(); };
+    is.zaman=setTimeout(function(){ if(bitir()){ if(ctrl) ctrl.abort(); belgeHata(A,cev("Belge okunamadı, bilgileri elle girebilirsiniz.")); } },BELGE.sure);
+    BELGE.is=is; belgeDurum(true);
+    Promise.resolve().then(hazirla).then(function(g){
+      if(is.bitti) return null;
+      var tg=A.tarih && A.tarih.giris(), tc=A.tarih && A.tarih.cikis();
+      if(tg || tc) g.ipucu={giris:tg||null, cikis:tc||null};
+      return belgeIstek(g,ctrl && ctrl.signal);
+    }).then(function(r){
+      if(!r || is.bitti) return null;
+      return r.text().then(function(t){ var d=null; try{ d=t?JSON.parse(t):null; }catch(e){} return {r:r, d:d}; });
+    }).then(function(x){
+      if(!x || !bitir()) return;
+      if(!A.kok || !document.body.contains(A.kok)) return;   // form kapandı
+      if(x.r.ok && x.d && x.d.alanlar) return belgeUygula(x.d.alanlar,A);
+      belgeHata(A, x.r.status===404 && !(x.d && x.d.hata) ? cev("Belge okuma henüz hazır değil.")
+        : (x.d && x.d.hata) ? cev(String(x.d.hata)) : cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
+    }).catch(function(e){
+      if(!bitir()) return;
+      if(!A.kok || !document.body.contains(A.kok)) return;
+      belgeHata(A, e && e.belge ? e.message
+        : (navigator.onLine===false || (e && e.name==="TypeError")) ? cev("İnternet bağlantısı gerekiyor.")
+        : cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
+    });
+  }
+  // "12–15 Ağustos" · "30 Temmuz – 2 Ağustos"
+  function belgeAralik(g,c){
+    var a=g?parse(g):null, b=c?parse(c):null;
+    if(a && b){
+      if(a.getMonth()===b.getMonth() && a.getFullYear()===b.getFullYear()) return a.getDate()+"–"+b.getDate()+" "+AYLAR[b.getMonth()];
+      return a.getDate()+" "+AYLAR[a.getMonth()]+" – "+b.getDate()+" "+AYLAR[b.getMonth()];
+    }
+    var t=a||b; return t ? t.getDate()+" "+AYLAR[t.getMonth()] : "";
+  }
+  function kanalSecYap(id,k){
+    var el=document.getElementById(id); if(!el) return;
+    Array.prototype.forEach.call(el.querySelectorAll(".kanalSec"),function(x){ var on=x.dataset.kanal===k; x.classList.toggle("secili",on); x.setAttribute("aria-checked",String(on));
+      if(on) x.style.setProperty("--kanal",KANAL[x.dataset.kanal].renk); else x.style.removeProperty("--kanal"); });
+    var s=el.querySelector(".secili");
+    if(s) try{ var sx=s.getBoundingClientRect(), ex=el.getBoundingClientRect(); if(sx.right>ex.right-8 || sx.left<ex.left) el.scrollLeft+=sx.left-ex.left-16; }catch(e){}
+  }
+  function belgeUygula(a,A){
+    var kok=A.kok.closest(".sheet")||document;
+    Array.prototype.forEach.call(kok.querySelectorAll(".belgeFark, .belgeKontrol"),function(e){ e.remove(); });
+    var emin={}; (a.emin_olunmayanlar||[]).forEach(function(k){ emin[k]=1; });
+    var n=0, farkSay=0;
+    var LAB=".eyebrow, .ttAd, .ucAd, .kanalBaslik";
+    var isaretle=function(el,kontrol){
+      if(!el) return;
+      el.classList.remove("belgeDoldu"); void el.offsetWidth; el.classList.add("belgeDoldu");
+      setTimeout(function(){ el.classList.remove("belgeDoldu"); },2800);
+      if(kontrol){
+        var lab=el.querySelector(LAB) || (el.classList.contains("anahtar") ? el.firstElementChild : el);
+        lab.insertAdjacentHTML("beforeend",'<span class="belgeKontrol">'+esc(cev("kontrol edin"))+"</span>");
+        el.addEventListener("input",function(){ var k=el.querySelector(".belgeKontrol"); if(k) k.remove(); },{once:true});
+      }
+    };
+    var fark=function(el,metin){ if(!el) return; var d=document.createElement("div"); d.className="belgeFark"; d.textContent=metin; el.insertAdjacentElement("afterend",d); farkSay++; };
+    var ayni=function(x,y){ var t=function(z){ return String(z).toLocaleLowerCase("tr").replace(/\s+/g," ").trim(); }; return t(x)===t(y); };
+    var yaziAlan=function(inp,deger,k,esit){
+      if(!inp || deger==null || deger==="") return;
+      var alan=inp.closest(".field")||inp.parentNode, simdi=inp.value.trim();
+      if(!simdi){ inp.value=deger; inp.dispatchEvent(new Event("input",{bubbles:true})); isaretle(alan,emin[k]); n++; }
+      else if(!(esit||ayni)(simdi,deger)) fark(alan,cev("Belgede")+": "+deger);
+    };
+    yaziAlan(A.ad,a.misafir_adi,"misafir_adi");
+    yaziAlan(A.tel,a.telefon,"telefon",function(x,y){ return String(x).replace(/\D/g,"").slice(-10)===String(y).replace(/\D/g,"").slice(-10); });
+    // kişi: yetişkin + çocuk (bebek ve evcil hayvan nota yazılır)
+    if(A.kisi && (a.yetiskin!=null || a.cocuk!=null)){
+      var ks=(+a.yetiskin||0)+(+a.cocuk||0);
+      if(ks>0){
+        if(!A.kisi.elle()){ A.kisi.yaz(ks); isaretle(A.kisi.alan,emin.yetiskin||emin.cocuk); n++; }
+        else if(A.kisi.oku()!==ks) fark(A.kisi.alan,cev("Belgede")+": "+cev(ks+" kişi"));
+      }
+    }
+    // kaynak: kilitli (dış takvim bloğu) ise dokunulmaz
+    var kn=A.kaynak && document.getElementById(A.kaynak);
+    if(kn && a.kaynak && KANAL[a.kaynak] && !kn.classList.contains("kilitli") && kanalSecDeger(A.kaynak)!==a.kaynak){
+      var kAlan=document.getElementById(A.kaynak+"-alan");
+      if(!A.kaynakSabit && !kn._elle){ kanalSecYap(A.kaynak,a.kaynak); isaretle(kAlan,emin.kaynak); n++; }
+      else fark(kAlan,cev("Belgede")+": "+cev(KANAL[a.kaynak].ad));
+    }
+    // para: TRY değilse çevrilmez, alana yazılmaz; yalnız not
+    var pb=a.para_birimi||"TRY";
+    var paraYaz=function(x,birim){ return birim==="TRY" ? para(x) : binlik(Math.round(x))+" "+birim; };
+    if(A.tutar && a.toplam_tutar!=null && a.toplam_tutar>0){
+      if(pb!=="TRY") fark(A.tutar.alan,cev("Belgede "+paraYaz(a.toplam_tutar,pb)+" yazıyor."));
+      else if(!A.tutar.elle()){ A.tutar.yaz(a.toplam_tutar); isaretle(A.tutar.alan,emin.toplam_tutar||!a.para_birimi); n++; }
+      else if(Math.round(A.tutar.oku())!==Math.round(a.toplam_tutar)) fark(A.tutar.alan,cev("Belgede")+": "+para(a.toplam_tutar));
+    }
+    if(a.alinan_odeme!=null && a.alinan_odeme>0 && (A.kapora || A.kaporaNotYeri)){
+      var kpYer=A.kapora ? A.kapora.alan : A.kaporaNotYeri;
+      if(pb!=="TRY") fark(kpYer,cev("Belgede alınan ödeme "+paraYaz(a.alinan_odeme,pb)+" yazıyor."));
+      else if(!A.kapora) fark(kpYer,cev("Belgede alınan ödeme "+para(a.alinan_odeme)+" yazıyor. Ödemeler'den ekleyebilirsiniz."));
+      else if(!A.kapora.oku()){ A.kapora.yaz(a.alinan_odeme); isaretle(A.kapora.alan,emin.alinan_odeme); n++; }
+      else if(Math.round(A.kapora.oku())!==Math.round(a.alinan_odeme)) fark(kpYer,cev("Belgede alınan ödeme "+para(a.alinan_odeme)+" yazıyor."));
+    }
+    // not: rezervasyon kodu, giriş saati, bebek, evcil hayvan, özel istek
+    var np=[];
+    if(a.rezervasyon_kodu) np.push(cev("Kod")+" "+a.rezervasyon_kodu);
+    if(a.giris_saati) np.push(cev("Giriş saati")+" "+a.giris_saati);
+    if(+a.bebek>0) np.push(cev(a.bebek+" bebek"));
+    if(+a.evcil>0) np.push(cev(a.evcil+" evcil hayvan"));
+    if(a.not) np.push(a.not);
+    yaziAlan(A.not,np.join(" · "),"not");
+    // tarih uyuşmazlığı: tarihler kendiliğinden değiştirilmez
+    var s=document.getElementById("bd-sonuc"), html="", tg=a.giris_tarihi, tc=a.cikis_tarihi, uyusmaz=false;
+    if(A.tarih && (tg || tc)){
+      var sg=A.tarih.giris(), sc=A.tarih.cikis();
+      uyusmaz=!!((tg && tg!==sg) || (tc && tc!==sc));
+    }
+    var bos=!["misafir_adi","telefon","yetiskin","cocuk","giris_tarihi","cikis_tarihi","toplam_tutar","alinan_odeme","kaynak","not","rezervasyon_kodu"]
+      .some(function(k){ return a[k]!=null && a[k]!==""; });
+    if(bos) return belgeHata(A,cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
+    if(n) html+='<div class="bdOzet">'+ikon("tik-daire",{boy:20})+"<span>"+esc(cev("Belgeden "+n+" bilgi alındı. Kontrol edip Kaydet'e basın."))+"</span></div>";
+    else html+='<div class="bdOzet">'+ikon("bilgi-i",{boy:20})+"<span>"+esc(cev(farkSay||uyusmaz ? "Formdaki bilgiler korundu. Belgedeki farklar notla gösterildi." : "Belgedeki bilgiler formdakilerle aynı."))+"</span></div>";
+    if(uyusmaz){
+      html+='<div class="bdUyari" id="bd-tarihUyari" role="alert"><div>'+esc(cev("Belgedeki tarihler "+belgeAralik(tg,tc)+", seçili tarihler "+belgeAralik(A.tarih.giris(),A.tarih.cikis())+"."))+"</div>"+
+        (A.tarih.kilitli ? '<div class="sm">'+esc(cev(A.tarih.kilitAd ? "Tarihler "+A.tarih.kilitAd+" takviminden geliyor, burada değiştirilemez." : "Tarihler burada değiştirilemez."))+"</div>"
+          : (tg && tc && tg<tc ? '<button type="button" class="big" id="bd-tarihKullan">'+esc(cev("Belgedekini kullan"))+"</button>" : ""))+
+        '<div class="sm" id="bd-tarihHata"></div></div>';
+    }
+    s.innerHTML=html;
+    var tk=document.getElementById("bd-tarihKullan");
+    if(tk) tk.onclick=function(){
+      var h=A.tarih.degis(tg,tc);
+      if(h){ document.getElementById("bd-tarihHata").textContent=h; titret("belge_hata"); return; }
+      var u=document.getElementById("bd-tarihUyari");
+      u.outerHTML='<div class="bdOzet">'+ikon("takvim-tik",{boy:20})+"<span>"+esc(cev("Tarihler belgedekiyle değiştirildi: "+belgeAralik(tg,tc)+"."))+"</span></div>";
+      titret("secim");
+    };
+    titret(n ? "belge_tamam" : "secim");
+    rhBildir("belge:okundu");
+  }
+  function belgeOnay(devam){ devam(); }
 
   // Tarih alanı: görünen metin "7 Kas 2026" biçiminde; altta telefonun kendi tarih seçicisi açılır
   function tarihGoster(k){
@@ -9435,6 +9790,7 @@
     var v=aktif();
     perde('<div class="head"><h2>Rezervasyonu düzenle</h2>'+kapatBtn()+"</div>"+
       '<div class="sm muted" style="margin:.5rem 0 1.25rem">Tarihleri değiştirirseniz takvim güncellenir. Alınan ödemeler korunur.</div>'+
+      belgeHTML()+   // 49.2
       '<div class="ikili">'+
         '<div class="field"><div class="eyebrow" style="margin-bottom:.375rem">Giriş</div>'+
         tarihInput("dz-bas",r.start)+"</div>"+
@@ -9467,6 +9823,20 @@
       dzTop.textContent=binlik(["dz-tutar","dz-ek","dz-dep"].reduce(function(a,id){ return a+sayi(document.getElementById(id).value); },0))||"0"; };
     if(dzTop){ dzTopYaz(); document.getElementById("dz-tutarlar").addEventListener("input",dzTopYaz); ttDarAyar(document.getElementById("dz-tutarlar")); }
     kanalSecBagla("dz-kaynak");
+    // 49.2 "Belgeden doldur": kayıttaki dolu alanlar kullanıcının yazdığı sayılır (yalnız "Belgede: …" notu)
+    var dzP=document.getElementById("dz-people"), dzT=document.getElementById("dz-tutar");
+    var dzTarih=function(id,val){ var i=document.getElementById(id); i.value=val; i.dispatchEvent(new Event("input",{bubbles:true})); };
+    belgeBagla({
+      ad:document.getElementById("dz-guest"), tel:document.getElementById("dz-phone"), not:document.getElementById("dz-note"),
+      kaynak:"dz-kaynak", kaynakSabit:true,
+      kisi:{ alan:dzP.closest(".field"), elle:function(){ return !!dzP.value.trim(); }, oku:function(){ return sayi(dzP.value); },
+        yaz:function(n){ dzP.value=String(n); dzP.dispatchEvent(new Event("input",{bubbles:true})); } },
+      tutar:dzT ? { alan:dzT.closest(".ttSatir"), elle:function(){ return !!sayi(dzT.value); }, oku:function(){ return sayi(dzT.value); },
+        yaz:function(n){ dzT.value=binlik(n); dzT.dispatchEvent(new Event("input",{bubbles:true})); } } : null,
+      kapora:null, kaporaNotYeri:dzT ? document.getElementById("dz-tutarlar") : null,
+      tarih:{ giris:function(){ return document.getElementById("dz-bas").value; }, cikis:function(){ return document.getElementById("dz-bit").value; },
+        kilitli:false, degis:function(g1,c1){ dzTarih("dz-bas",g1); dzTarih("dz-bit",c1); return null; } }
+    });
     document.getElementById("dz-kaydet").onclick=function(){
       var b1=document.getElementById("dz-bas").value;
       var b2=document.getElementById("dz-bit").value;
