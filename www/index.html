@@ -1467,6 +1467,28 @@
   .bdCakisma{margin-top:.5rem; color:var(--ink); font-size:1rem; line-height:1.45}
   .bdDugmeler{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.625rem}
   .bdDugmeler .big{flex:1 1 9rem; margin:0}
+  /* 53 ana ekrandan belge */
+  #anaBelgeYer .maKart, #ajBelgeYer .maKart{margin:.75rem 0 .5rem}
+  .belgeGiris.vurgula{animation:bgVurgu 1.2s var(--egri-giris) 2}
+  @keyframes bgVurgu{0%,100%{box-shadow:0 0 0 0 rgba(11,91,87,0)} 50%{box-shadow:0 0 0 6px rgba(11,91,87,.18)}}
+  @media (prefers-reduced-motion: reduce){ .belgeGiris.vurgula{animation:none} }
+  .bgAciklama{margin:.25rem 0 1rem; line-height:1.45}
+  .bgKart{border:var(--cerceve-kalinlik) solid var(--line); border-radius:var(--kose); padding:1rem; margin-top:.75rem; display:grid; gap:.75rem}
+  .bgVilla{display:flex; align-items:center; gap:.75rem}
+  .bgFoto{flex:none; width:3.5rem; height:3.5rem; border-radius:.625rem; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:1.25rem}
+  .bgVillaMetin{display:flex; flex-direction:column; min-width:0; gap:.125rem}
+  .bgVillaAd{font-family:var(--serif); font-size:1.3125rem; line-height:1.25}
+  .bgTarih{font-size:1rem; color:var(--ink)}
+  .bgNeden{display:flex; gap:.5rem; align-items:flex-start; color:var(--ok); font-size:.9375rem; line-height:1.4}
+  .bgNeden .ik{flex:none; margin-top:.125rem}
+  .bgOzet{display:grid; gap:.25rem; border-top:1px solid var(--line); padding-top:.625rem}
+  .bgSatir{display:flex; justify-content:space-between; gap:.75rem; flex-wrap:wrap; font-size:1rem; line-height:1.4}
+  .bgAd{color:var(--muted)}
+  .bgDeger{text-align:right; margin-left:auto}
+  .bgDugmeler{flex-direction:column}
+  .bgDugmeler .big{flex:none}
+  .bgVillalar{display:grid; gap:.5rem; margin-top:.5rem}
+  .bgVillaSec{display:flex; align-items:center; gap:.75rem; text-align:left}
   .belgeDoldu::after{content:""; position:absolute; inset:-.375rem -.5rem; border-radius:var(--kose); background:var(--od-amber-zemin);
     z-index:-1; pointer-events:none; opacity:0; animation:bdSari 2.6s ease-out}
   @keyframes bdSari{0%,45%{opacity:1} to{opacity:0}}
@@ -2639,6 +2661,8 @@
     <!-- 37.2: "+ Villa ekle" solda, dolu / boş etiketleri aynı satırın sağ ucunda -->
     <div class="anaSatir"><div class="hapSira hide" id="anaHap" role="toolbar"></div><div class="sm muted" id="ozet"></div></div>
     <!-- 40.4: "Bugün ve yarın" kartı yerine villa arama (4 ve üstü villada) -->
+    <!-- 53.1: "Belgeden rezervasyon ekle" (villa ve tarihleri belge bulur) -->
+    <div id="anaBelgeYer"></div>
     <div class="anaAra hide" id="anaAra" role="search"><span class="anaAraIk" data-ik="arama" aria-hidden="true"></span>
       <input id="anaAraGir" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Villa ara" aria-label="Villa ara">
       <button type="button" class="anaAraSil hide" id="anaAraSil" aria-label="Aramayı temizle" data-ik="x"></button></div>
@@ -2674,6 +2698,7 @@
     <div id="ajandaBolum">
     <!-- 27.1: "Hangi villam boş?" (müsaitlik arama) — giriş/çıkış listesinin üstünde -->
     <div id="maKartYer"></div>
+    <div id="ajBelgeYer"></div>
     <!-- 18.19: tek cümle özet -->
     <div class="ajOzet" id="ajOzet"></div>
     <div class="seg" id="ajSeg" style="margin-top:1rem">
@@ -5035,6 +5060,7 @@
       "Villanızı ekleyin, gecelik fiyatları girin, rezervasyonları takvime işleyin.",
       (S.bulut && window.VT && VT.girisli && VT.girisli())?'<button class="bakiciLink" id="karsilamaDavet">'+esc(cev("Bakıcı mısınız? Davet koduyla katılın"))+"</button>":"");
     cakismaKartCiz();
+    belgeGirisCiz();   // 53.1
     if(S.villalar.length) h+='<div class="anaSuzYok hide" id="anaSuzYok"></div>';
     document.getElementById("villalar").innerHTML=h;
     anaAraKur();
@@ -5868,6 +5894,7 @@
       ikon("sag",{boy:20})+"</button>";
     if(yer._h!==h){ yer.innerHTML=h; yer._h=h; }
     document.getElementById("maKart").onclick=function(){ musaitAc(); };
+    belgeGirisCiz();   // 53.1
   }
   // 28.2: panel her açılışta temiz başlar (seçim yok, kişi sayısı boş, sıralama "Benim sıram"). Önceki arama MA.son'da
   // saklanır; altta "Son arama: … · tekrar ara" ile geri getirilir (rehber bu bağlantıyı vurgulamaz).
@@ -7692,6 +7719,10 @@
 
   var REHBER={
     // 49.2 "Belgeden doldur": tek ipucu (ilk "Yeni rezervasyon"da bir kez). 50.2: düğmeye dokunmak düğmeyi açar ve ipucu biter
+    // 53.4: ana ekrandan belge: "Nasıl?" içinde kısa açıklama (rehbere ayrı adım eklenmez)
+    belgeAna:function(){ return {ad:"belgeAna", sormaz:true, bastan:true, adimlar:[
+      {metin:"Platformun ya da misafirin gönderdiği belgeyi seçin (PDF, ekran görüntüsü ya da mesaj). Villayı ve tarihleri belgeden buluruz, size sorarız; form dolu açılır, Kaydet'e siz basarsınız.", bekle:"ileri"}
+    ]}; },
     belge:function(){ return {ad:"belge", sormaz:true, adimlar:[
       {hedef:function(){ return document.getElementById("bd-ac"); }, metin:RM.belgeIpucu, bekle:"ileri", dokununca_ilerle:true}
     ]}; },
@@ -9313,7 +9344,8 @@
     var kn=A.kaynak && document.getElementById(A.kaynak);
     if(kn) kn.addEventListener("click",function(e){ if(e.target.closest("[data-kanal]")) kn._elle=true; });
     // 52.5 / 53: başka yerde okunmuş belge bu formu bekliyorsa (çakışmada "Bilgileri ona ekle") form açılınca uygulanır
-    if(BELGE.bekleyen){ var bk=BELGE.bekleyen; BELGE.bekleyen=null; setTimeout(function(){ if(document.body.contains(kutu)) belgeUygula(bk.a,A,{onayli:true}); },60); }
+    if(BELGE.bekleyen && Date.now()-(BELGE.bekleyen.t||Date.now())>600000) BELGE.bekleyen=null;
+    if(BELGE.bekleyen && !A.ana){ var bk=BELGE.bekleyen; BELGE.bekleyen=null; setTimeout(function(){ if(document.body.contains(kutu)) belgeUygula(bk.a,A,{onayli:true}); },60); }
   }
   function belgeFoto(tur,A){
     VTNative.fotoAl(tur).then(function(f){
@@ -9441,7 +9473,7 @@
     }).then(function(x){
       if(!x || !bitir()) return;
       if(!A.kok || !document.body.contains(A.kok)) return;   // form kapandı
-      if(x.r.ok && x.d && x.d.alanlar) return belgeUygula(x.d.alanlar,A);
+      if(x.r.ok && x.d && x.d.alanlar) return A.sonuc ? A.sonuc(x.d.alanlar) : belgeUygula(x.d.alanlar,A);
       // 50.1: sunucu {hata} döndürdüyse o metin; gövdesiz 404 / 5xx → "şu an çalışmıyor"
       belgeHata(A, (x.d && x.d.hata) ? cev(String(x.d.hata))
         : (x.r.status===404 || x.r.status>=500) ? cev(BELGE_CALISMIYOR) : cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
@@ -9661,7 +9693,7 @@
     var b1=document.getElementById("bd-onaEkle");
     if(b1) b1.onclick=function(){
       // var olan kaydı güncelleyen form belgeyle dolu açılır (yeni kayıt açılmaz, çift rezervasyon olmaz); kaydetmeyi kullanıcı yapar
-      BELGE.bekleyen={a:a}; formuBirak();
+      BELGE.bekleyen={a:a, t:Date.now()}; formuBirak();
       if(ck.rez) duzenleSheet(ck.rez); else dtMisafirFormu(v,ck.blok);
     };
     var b2=document.getElementById("bd-ckVaz"); if(b2) b2.onclick=function(){ el.innerHTML=""; };
@@ -9679,6 +9711,156 @@
       },350);
       bildir(cev("Belgedeki tarihler "+belgeAralik(tg,tc)+". Çakışan günleri takvimde gösterdik; tarihleri seçip yeniden deneyin."),5000,"bilgi");
     };
+  }
+  // ================= 53 ANA EKRANDAN "BELGEDEN REZERVASYON EKLE" =================
+  // Villalar ekranında (arama kutusunun üstünde) ve Takvim sekmesinde ("Hangi villam boş?" altında) düğme. Belge okunur, villa ve
+  // tarihler bulunur (53.2), tek kartta onay istenir (53.3); "Evet, doldur" formu belgeyle dolu açar. Hiçbir şey kendiliğinden kaydedilmez.
+  // Bakıcı hesaplarında (rezervasyon giremeyen) görünmez.
+  function belgeVillalari(){ return S.villalar.filter(function(v){ return !S.bulut || v.rol!=="bakici"; }); }
+  function belgeGirisCiz(){
+    var gor=belgeKullanilir() && belgeVillalari().length>0;
+    [["anaBelgeYer","ana"],["ajBelgeYer","aj"]].forEach(function(x){
+      var yer=document.getElementById(x[0]); if(!yer) return;
+      var h=gor ? '<button type="button" class="maKart belgeGiris" data-bg="'+x[1]+'">'+
+        '<span class="maKartIk">'+ikon("sihirli",{boy:24})+"</span>"+
+        '<span class="maKartMetin"><span class="maKartBas">'+esc(cev("Belgeden rezervasyon ekle"))+"</span>"+
+        '<span class="maKartAlt">'+esc(cev("PDF, ekran görüntüsü ya da mesaj"))+"</span></span>"+ikon("sag",{boy:20})+"</button>" : "";
+      if(yer._h!==h){ yer.innerHTML=h; yer._h=h; }
+      var b=yer.firstChild; if(b) b.onclick=belgeAnaAc;
+    });
+    // 53.4: hiç rezervasyon girilmemiş hesapta Villalar'daki düğme bir kez hafifçe vurgulanır
+    var ab=document.querySelector("#anaBelgeYer .belgeGiris");
+    if(ab && !S.villalar.some(function(v){ return (v.rez||[]).length; }) && store.get("vt-belge-vurgu")!=="1"){
+      store.set("vt-belge-vurgu","1"); ab.classList.add("vurgula");
+      setTimeout(function(){ ab.classList.remove("vurgula"); },2600);
+    }
+  }
+  // belge seçme penceresi: menü (Fotoğraf çek / Galeriden seç / Dosya / Metni yapıştır) ve ilk kullanım onayı aynen
+  function belgeAnaAc(){
+    var o=perde('<div class="head"><h2>'+esc(cev("Belgeden rezervasyon ekle"))+"</h2>"+kapatBtn()+"</div>"+
+      '<p class="sm muted bgAciklama">'+esc(cev("Platformun gönderdiği PDF'i, ekran görüntüsünü ya da misafirin mesajını seçin. Villayı ve tarihleri belgeden bulalım; kaydetmeden önce siz kontrol edin."))+"</p>"+
+      belgeHTML());
+    o.querySelector(".sheet").classList.add("belgeAna");
+    var A={ana:true, sonuc:function(a){ belgeEslesmeGoster(a); }};
+    belgeBagla(A);
+    rhSoru(REHBER.belgeAna);
+    var ac=document.getElementById("bd-ac"); if(ac) ac.click();   // menü hemen açık (ilk kullanımda önce onay)
+  }
+  // 53.2 eşleştirme: (1) bağlı takvimden gelmiş aynı tarihli kayıt (kaynak da uyuyorsa en güçlü), (2) villa adı, (3) tek boş villa (zayıf)
+  function adNorm(t){
+    return String(t||"").toLocaleLowerCase("tr").replace(/\bvilla(sı|si)?\b/g," ").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^a-z0-9]+/g," ").trim();
+  }
+  function belgeEslestir(a){
+    var g=a.giris_tarihi, c=a.cikis_tarihi, l=belgeVillalari(), ical=[];
+    if(g && c && g<c) l.forEach(function(v){
+      var ck=belgeCakisma(v,g,c,null);
+      if(ck && ck.tur==="ical"){
+        var kn=ck.rez ? ck.rez.kaynak : dtTakvimKanal(v.id,ck.blok.takvim);
+        ical.push({v:v, tur:"ical", rez:ck.rez||null, blok:ck.blok||null, kanalDen:ck.kanalDen, kaynakUyar:!!(a.kaynak && kn===a.kaynak)});
+      }
+    });
+    if(ical.length){ ical.sort(function(x,y){ return (y.kaynakUyar?1:0)-(x.kaynakUyar?1:0); }); return ical[0]; }
+    var an=adNorm(a.villa_adi);
+    if(an.length>=2){
+      var ad=l.filter(function(v){ var vn=adNorm(v.ad); return vn && (vn===an || (vn.length>=3 && an.indexOf(vn)>=0) || (an.length>=3 && vn.indexOf(an)>=0)); });
+      if(ad.length===1) return {v:ad[0], tur:"ad"};
+    }
+    if(g && c && g<c){
+      var bos=l.filter(function(v){ return !belgeCakisma(v,g,c,null); });
+      if(bos.length===1 && l.length>1) return {v:bos[0], tur:"bos"};
+    }
+    return null;
+  }
+  // 53.3 onay kartı (AI olduğu için ikinci güven): villa · tarih · gece, neden bu eşleşme, okunanların özeti; [Evet, doldur] [Başka villa seç] [Vazgeç]
+  function belgeEslesmeGoster(a,secilen){
+    var e=secilen || belgeEslestir(a);
+    if(!e) return belgeVillaSec(a,true);
+    var v=e.v, g=a.giris_tarihi, c=a.cikis_tarihi, gc=g && c && g<c ? Math.round((parse(c)-parse(g))/86400000) : null;
+    var emin={}; (a.emin_olunmayanlar||[]).forEach(function(k){ emin[k]=1; });
+    var neden = e.tur==="ical" ? cev(e.kanalDen+" gelen dolu günlerle birebir uyuyor")
+      : e.tur==="ad" ? cev("Belgede '"+a.villa_adi+"' yazıyor")
+      : e.tur==="bos" ? cev("Bu tarihlerde yalnız bu villa boş (zayıf eşleşme, kontrol edin)") : cev("Sizin seçtiğiniz villa");
+    var kt='<span class="belgeKontrol">'+esc(cev("kontrol edin"))+"</span>";
+    var sat=function(ad,deger,k){ return deger==null||deger==="" ? "" : '<div class="bgSatir"><span class="bgAd">'+esc(cev(ad))+'</span><span class="bgDeger">'+esc(deger)+(k&&emin[k]?" "+kt:"")+"</span></div>"; };
+    var ekTop=(a.ek_ucretler||[]).reduce(function(t,x){ return t+(x.tutar||0); },0);
+    var toplam=a.toplam_tutar!=null ? a.toplam_tutar : (a.konaklama_tutari!=null ? a.konaklama_tutari+ekTop : null);
+    var pb=a.para_birimi||"TRY", tl=function(x){ return pb==="TRY" ? para(x) : binlik(Math.round(x))+" "+pb; };
+    var kisi=(+a.yetiskin||0)+(+a.cocuk||0);
+    var foto=(v.fotolar&&v.fotolar.length) ? kucukResim(v.fotolar[0]) : "";
+    var gecmis=(c||g) && (c||g)<fmt(today);
+    var ck=(g && c && g<c && e.tur!=="ical") ? belgeCakisma(v,g,c,null) : null;
+    var tarihYazi = g && c && g<c ? belgeAralik(g,c,true)+" · "+cev(gc+" gece").replace(/ /g," ") : cev("Tarih okunamadı");
+    var o=perde('<div class="head"><h2>'+esc(cev("Bu rezervasyon mu?"))+"</h2>"+kapatBtn()+"</div>"+
+      '<div class="bgKart">'+
+        '<div class="bgVilla">'+(foto?'<span class="bgFoto" style="background-image:url(\''+foto+'\')"></span>':'<span class="bgFoto harf" style="background:'+v.color+'">'+esc((v.ad||"?").replace(/^villa\s+/i,"").charAt(0).toLocaleUpperCase("tr"))+"</span>")+
+          '<span class="bgVillaMetin"><span class="bgVillaAd">'+esc(v.ad||cev("Villa"))+'</span><span class="bgTarih">'+esc(tarihYazi)+(emin.giris_tarihi||emin.cikis_tarihi?" "+kt:"")+"</span></span></div>"+
+        '<div class="bgNeden">'+ikon(e.tur==="bos"?"bilgi-i":"tik-daire",{boy:18})+"<span>"+esc(neden)+"</span></div>"+
+        (gecmis ? '<div class="bdUyari" role="alert">'+esc(cev("Belgedeki tarihler geçmişte ("+belgeAralik(g,c,true)+"). Yanlış belge olabilir."))+"</div>" : "")+
+        (ck ? '<div class="bdUyari" role="alert">'+esc(ck.tur==="rez" ? cev("Bu tarihlerde "+kisaAd(ck.rez.guest)+" kalıyor ("+belgeAralik(ck.rez.start,ck.rez.end)+"). Başka villa seçin ya da tarihleri takvimde düzeltin.")
+          : cev(belgeAralik(g,c)+" arasında "+ekDe(ck.kanalAd)+" satılmış gün var."))+"</div>" : "")+
+        '<div class="bgOzet">'+
+          sat("Misafir",a.misafir_adi,"misafir_adi")+
+          sat("Kişi",kisi?cev(kisi+" kişi"):"","yetiskin")+
+          sat("Toplam",toplam!=null?tl(toplam):"","toplam_tutar")+
+          sat(a.kalan_odeme_tarihi && a.kalan_odeme_tarihi!==g ? "Misafirden alınacak" : "Girişte alınacak",a.kalan_odeme>0?tl(a.kalan_odeme):"","kalan_odeme")+
+          sat("Kaynak",a.kaynak && KANAL[a.kaynak] ? KANAL[a.kaynak].ad : "","kaynak")+
+        "</div></div>"+
+      '<div class="bdDugmeler bgDugmeler"><button type="button" class="big" data-ik="tik" id="bg-evet">'+esc(cev(gecmis?"Yine de doldur":"Evet, doldur"))+"</button>"+
+        '<button type="button" class="big ghost" id="bg-baska">'+esc(cev("Başka villa seç"))+"</button>"+
+        '<button type="button" class="big ghost" id="bg-vaz">'+esc(cev("Vazgeç"))+"</button></div>");
+    o.querySelector(".sheet").classList.add("belgeEslesme");
+    document.getElementById("bg-vaz").onclick=function(){ kapat(); };
+    document.getElementById("bg-baska").onclick=function(){ belgeVillaSec(a,false); };
+    var ev=document.getElementById("bg-evet");
+    if(ck && ck.tur==="rez"){ ev.textContent=cev("Takvimde göster"); ev.onclick=function(){ belgeTakvimdeAc(v,a); }; return; }
+    ev.onclick=function(){ belgeDoldurAc(e,a); };
+  }
+  // "Evet, doldur": iCal kaydı eşleştiyse "bilgileri ona ekle" formu (52.5), yoksa yeni rezervasyon formu (tarihler belgeden). Kaydet kullanıcıda.
+  function belgeDoldurAc(e,a){
+    var v=e.v, g=a.giris_tarihi, c=a.cikis_tarihi;
+    kapat(true); ac(v.id);
+    BELGE.bekleyen={a:a, t:Date.now()};
+    if(e.rez){ duzenleSheet(e.rez); return; }
+    if(e.blok){ dtMisafirFormu(v,e.blok); return; }
+    if(!(g && c && g<c)){ belgeTakvimdeAc(v,a); return; }
+    var d=parse(g); S.cursor=new Date(d.getFullYear(),d.getMonth(),1); ciz();
+    S.secim=null; S.start=null;
+    S.taslak={start:g, end:c, color:renkSec(v.rez||[],parse(g),parse(c))};
+    rezBasla();
+  }
+  // tarih yoksa ya da dolu güne çarpıyorsa: villanın takvimi belge ayında açılır (tarihler okunduysa seçili), form açılınca belge uygulanır
+  function belgeTakvimdeAc(v,a){
+    kapat(true); ac(v.id);
+    BELGE.bekleyen={a:a, t:Date.now()};
+    var g=a.giris_tarihi, c=a.cikis_tarihi;
+    if(g){ var d=parse(g); S.cursor=new Date(d.getFullYear(),d.getMonth(),1); }
+    S.start=null; S.secim=(g && c && g<c && !belgeCakisma(v,g,c,null)) ? {start:g, end:c, color:renkSec(v.rez||[],parse(g),parse(c))} : null;
+    ciz();
+    if(!S.secim) bildir(cev("Belgedeki tarihler "+(g&&c?belgeAralik(g,c,true):"okunamadı")+". Takvimden tarihleri seçin; form belgeyle dolu açılacak."),5000,"bilgi");
+  }
+  // eşleşme yoksa ya da "Başka villa seç": villa listesi; seçince o villayla onay kartı (yoksa takvim)
+  function belgeVillaSec(a,bulunamadi){
+    var l=belgeVillalari(), g=a.giris_tarihi, c=a.cikis_tarihi;
+    perde('<div class="head"><h2>'+esc(cev("Hangi villa?"))+"</h2>"+kapatBtn()+"</div>"+
+      (bulunamadi ? '<p class="sm muted bgAciklama">'+esc(cev("Belgedeki villayı bulamadık"+(a.villa_adi?" (belgede '"+a.villa_adi+"' yazıyor)":"")+". Hangi villa olduğunu seçin."))+"</p>" : "")+
+      '<div class="bgVillalar">'+l.map(function(v){
+        var dolu=g && c && g<c ? belgeCakisma(v,g,c,null) : null;
+        var foto=(v.fotolar&&v.fotolar.length) ? kucukResim(v.fotolar[0]) : "";
+        return '<button type="button" class="satirBtn bgVillaSec" data-v="'+v.id+'"><span class="bgFoto'+(foto?"":" harf")+'" style="'+(foto?"background-image:url(\'"+foto+"\')":"background:"+v.color)+'">'+
+          (foto?"":esc((v.ad||"?").replace(/^villa\s+/i,"").charAt(0).toLocaleUpperCase("tr")))+"</span>"+
+          '<span class="bgVillaMetin"><span class="bgVillaAd">'+esc(v.ad||cev("Villa"))+"</span>"+
+          '<span class="sm muted">'+esc(cev(!g||!c ? "" : (!dolu ? "Bu tarihlerde boş" : (dolu.tur==="ical" ? "Bu tarihlerde "+dolu.kanalDen+" gelen kayıt var" : "Bu tarihlerde dolu"))))+"</span></span></button>";
+      }).join("")+"</div>");
+    Array.prototype.forEach.call(document.querySelectorAll(".bgVillaSec"),function(b){
+      b.onclick=function(){
+        var v=l.filter(function(x){ return x.id===b.dataset.v; })[0]; if(!v) return;
+        var ck=g && c && g<c ? belgeCakisma(v,g,c,null) : null;
+        if(ck && ck.tur==="ical") belgeEslesmeGoster(a,{v:v, tur:"ical", rez:ck.rez||null, blok:ck.blok||null, kanalDen:ck.kanalDen});
+        else if(bulunamadi) belgeTakvimdeAc(v,a);   // 53.3: eşleşme yoksa o villanın takvimi, belge tarihleri seçili
+        else belgeEslesmeGoster(a,{v:v, tur:"elle"});
+      };
+    });
   }
   // 49.3: ilk kullanımda bir kez kısa bilgi: "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?" (Devam / Vazgeç).
   // "Devam" cihazda hatırlanır; "Vazgeç" hiçbir şey göndermez (düğmeye yeniden basılınca yine sorulur).

@@ -59,6 +59,8 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       (RLS mevcut rezervasyon_mali kurallarıyla aynı; veri.js okuma / yazma + bakıcı görünümü ayrıca yapılmalı.)
 - [ ] Görev 52: Zeyd iPhone'da (TestFlight) "Belgeden doldur → Galeriden seç"in galeriyi DOĞRUDAN açtığını, "Dosya (PDF)"nin
       Dosyalar'ı açtığını ve Villasepeti formunun (deploy sonrası) doğru okunduğunu denesin.
+- [x] Görev 53: ana ekrandan "Belgeden rezervasyon ekle" (docs/GOREV53.md) — yapıldı, canlıya gönderilmedi. Gerçek okuma için
+      Görev 52'deki rezervasyon-oku deploy'u gerekir (villa_adi alanı).
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -936,6 +938,15 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       izin reddinde "Ayarları aç" (app-settings:); PDF input aynı; webde değişiklik yok; Info.plist kamera / galeri metinlerine "rezervasyon
       belgesini okumak için" (TR / EN). Test: Deno 27/27, `docs/qa/gorev52/belge-test.js` webkit 18 kontrol 0 hata; gorev49 (metin
       beklentisi güncellendi) ve gorev51 geçiyor. sw `vt-2026-12-01-52a`.
+- [x] Görev 53 — ana ekrandan "Belgeden rezervasyon ekle" · Claude Code (1 Aralık). Veritabanı / deploy / canlı yok.
+      53.1: Villalar'da (arama kutusunun üstünde) ve Takvim sekmesinde ("Hangi villam boş?" altında) düğme; aynı menü ve ilk kullanım
+      onayı; bakıcıda (rezervasyon giremeyen) görünmez. 53.2 eşleştirme (istemcide): aynı tarihli bağlı takvim kaydı (kaynak uyarsa en
+      güçlü) → villa adı (harf / Türkçe / "Villa" bağımsız) → tek boş villa (zayıf). Rezervasyon kodu iCal açıklamasında aranamıyor
+      (dis_bloklar'da açıklama yok). 53.3 onay kartı: villa (foto), tarih + yıl + gece, neden, özet (misafir, kişi, toplam, girişte
+      alınacak, kaynak; emin olunmayan amber), [Evet, doldur] [Başka villa seç] [Vazgeç]; eşleşme yoksa "Hangi villa?" → villanın
+      takvimi belge tarihleri seçili; iCal → 52.5 "bilgileri ona ekle" formu, yoksa yeni form (tarihler belgeden); geçmiş tarih uyarısı;
+      çakışmada "Takvimde göster". Hiçbir şey kendiliğinden kaydedilmez. 53.4: hiç rezervasyonu olmayan hesapta düğme bir kez vurgulu;
+      "Nasıl?" tek adımlık açıklama. Test: `docs/qa/gorev53/belge-ana-test.js` webkit 15 kontrol 0 hata. sw `vt-2026-12-01-53a`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
