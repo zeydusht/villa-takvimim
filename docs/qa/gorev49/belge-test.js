@@ -140,7 +140,8 @@ const goster = (p, sec) => p.evaluate(s => { const e = document.querySelector(s)
   await hataDene({ durum: 429, govde: { hata: "Bugünlük belge okuma sınırına ulaştınız (30). Yarın tekrar deneyebilirsiniz." } },
     "Bugünlük belge okuma sınırına ulaştınız (30). Yarın tekrar deneyebilirsiniz.", "günlük sınır metni");
   await hataDene({ durum: 422, govde: { hata: "Belge okunamadı, bilgileri elle girebilirsiniz." } }, "Belge okunamadı, bilgileri elle girebilirsiniz.", "okunamadı metni");
-  await hataDene({ kopar: true }, "İnternet bağlantısı gerekiyor.", "bağlantı yok metni");
+  // 50.1: cihaz çevrimiçiyken istek cevapsız kalırsa "internet" değil "şu an çalışmıyor" denir
+  await hataDene({ kopar: true }, "Belge okuma şu an çalışmıyor. Biraz sonra tekrar deneyin ya da bilgileri elle girin.", "istek cevapsız: şu an çalışmıyor metni");
   p.cevap = { durum: 200, govde: { alanlar: CEVAP.whatsapp }, gecikme: 2500 };
   await metinOku(p, "deneme"); await bekle(300); await p.click("#bd-iptal"); await bekle(2800);
   d = await durum(p);

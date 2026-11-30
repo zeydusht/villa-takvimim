@@ -31,6 +31,9 @@
    Yardımlı mod tercihi cihazda (localStorage "vt-yardim"; okunamazsa varsayılan: açık).
    Görev 20: perde dokunuşu/kaydırmayı yutmaz (pointer-events:none); hedef dışındaki dokunuşlar belge düzeyinde yakalanıp
    iptal edilir (kaydırma ve sürükleme serbest).
+   Görev 50.2: hiçbir dokunuş sessizce ölmez. Gri alana dokunmak rehberi kapatır (✕ ile aynı) + hafif titreşim + bildirim; dokunuş
+   arkaya geçmez. "dokunulmaz" adımda deliğe dokunmak "İleri" gibidir. Üstte başka bir panel açılınca rehber duraklar.
+     dokununca_ilerle: true                       hedefe dokunuş uygulamaya geçer ve adım ilerler (ör. "Belgeden doldur" ipucu)
    Görev 21: sabit ODAK HATTI. Hedefin alt kenarı ekranda sabit bir hatta durur (klavye açıkken klavyenin 12 px üstü,
    kapalıyken görünen alanın alttan %28'i; panelde sabit "Kaydet" varsa onun 16 px üstü). Baloncuk hedefin hemen üstünde
    (8 px), hedefin genişliğinde. "İleri"de pencere ve baloncuk yerinde kalır, ARKADAKİ İÇERİK kayar (420 ms, --egri-gecis);
@@ -480,6 +483,7 @@
     D.i = i; D.a = l[i];
     var a = D.a;
     if (a.hazirla) { try { a.hazirla(); } catch (e) {} }
+    D.ovBas = Array.prototype.slice.call(document.querySelectorAll(".overlay:not(.kapaniyor)"));   // 50.2
     D.bulundu = false; D.bas = simdi(); D.yokBas = 0; D.anahtar = ""; D.sabitK = ""; D.sabitN = 0; D.elsK = ""; D.degisti = false;
     D.o.classList.toggle("gizli", !!a.gizli);
     D.o.classList.toggle("dokunulmaz", !!a.dokunulmaz);
@@ -616,14 +620,17 @@
     }
     D.yokBas = 0;
     // 48.3: hedefsiz bilgi adımı (ör. tanıtım): delik yok, baloncuk ekranın ortasında; ölçülecek hedef yok
+    // 50.2: adım başladıktan sonra açılan bir panel varsa o kapanana kadar duraklar
     if (!a.hedef) {
+      var ortu0 = ortuVar(els);
+      if (ortu0 !== !!D.ortu) { D.ortu = ortu0; D.o.classList.toggle("duraklat", ortu0); D.anahtar = ""; }
+      if (ortu0) return;
       if (!D.bulundu) { D.bulundu = true; D.ilk = false; D.tw = null; D.o.classList.remove("araniyor"); D.o.classList.remove("kayiyor"); }
       if (d === D) yerlestir([]);
       return;
     }
     // başka bir panel (uyarı, ayrıntı) hedefin üstünü kapattıysa rehber o kapanana kadar bekler
-    var up = ustPanel();
-    var ortu = !!(up && els.length && !els.some(function (x) { return up.contains(x); }));
+    var ortu = ortuVar(els);
     if (ortu !== !!D.ortu) { D.ortu = ortu; D.o.classList.toggle("duraklat", ortu); D.anahtar = ""; }
     if (ortu) return;
     if (!D.bulundu) {
@@ -1017,20 +1024,36 @@
       balon: { ust: b.top, alt: b.bottom, sol: b.left, sag: b.right }, hat: odakHatti(els[0], g), alanUst: g.ust, alanAlt: g.alt,
       klavyeUst: klavyeUst, gecis: !!D.tw, adim: D.i };
   };
-  // 20.2: rehber açıkken hedefin dışındaki dokunuşlar iptal edilir, baloncuk sallanır. Kaydırma ve sürükleme serbest:
-  // parmak 10 px'ten fazla kaydıysa dokunuş sayılmaz. touchend iptal edilince ne tıklama ne odak (klavye) oluşur.
-  // 48.3: yazı bekleyen adım hiçbir yere dokunmayı engellemez (kullanıcı yazmak istemezse başka yere geçebilir)
-  function engelVar() { return !!(D && D.a && !D.a.gizli && !D.ortu && D.bulundu && D.a.bekle !== "deger"); }
-  function izinli(t) {
-    if (!t || !t.closest) return true;
-    if (D.o.contains(t) || t.closest(".rhSon")) return true;
-    var a = D.a;
-    if (a.serbest) { try { if ((a.serbest() || []).some(function (x) { return x && x.contains(t); })) return true; } catch (e) {} }
-    if (a.dokunulmaz) return false;
-    if (a.soluk) { try { if ((a.soluk() || []).some(function (x) { return x && x.contains(t); })) return false; } catch (e) {} }
-    return hedefler(a).some(function (x) { return x.contains(t); });
+  // 50.2: başka bir panel (uyarı, onay, ödeme…) rehberin üstünü kapattı mı: hedefli adımda hedef en üstteki panelde değilse,
+  // hedefsiz adımda adım başladıktan sonra yeni bir panel açıldıysa. O panel kapanana kadar rehber duraklar.
+  function ortuVar(els) {
+    var up = ustPanel(); if (!up || !D || !D.a) return false;
+    if (D.a.hedef) { els = els || hedefler(D.a); return !!(els.length && !els.some(function (x) { return up.contains(x); })); }
+    return (D.ovBas || []).indexOf(up) < 0;
   }
-  var DOK = null;
+  // 20.2 / 50.2: rehber açıkken her dokunuş ya işe yarar ya görünür sonuç verir. Kaydırma ve sürükleme serbest: parmak 10 px'ten
+  // fazla kaydıysa dokunuş sayılmaz. touchend iptal edilince ne tıklama ne odak (klavye) oluşur.
+  //   gec    → dokunuş uygulamaya geçer (delik, serbest alanlar, rehberin kendi baloncuğu)
+  //   ilerle → "dokunulmaz" adımda deliğe dokunuldu: "İleri" gibi
+  //   kapat  → gri alan: rehber kapanır (✕ ile aynı), dokunuş arkaya geçmez
+  function engelVar() { return !!(D && D.a && !D.a.gizli && D.bulundu && !D.ortu && !ortuVar()); }
+  function dokunusTuru(t) {
+    if (!t || !t.closest) return "gec";
+    if (D.o.contains(t) || t.closest(".rhSon")) return "gec";
+    var a = D.a;
+    if (a.serbest) { try { if ((a.serbest() || []).some(function (x) { return x && x.contains(t); })) return "gec"; } catch (e) {} }
+    if (a.soluk) { try { if ((a.soluk() || []).some(function (x) { return x && x.contains(t); })) return "kapat"; } catch (e) {} }
+    if (!hedefler(a).some(function (x) { return x.contains(t); })) return "kapat";
+    return a.dokunulmaz ? "ilerle" : "gec";
+  }
+  function dokunusYap(tur) {
+    if (tur === "ilerle") { if (D.ileri.classList.contains("hide") || !ileriEtkin()) salla(); else ilerle(); return; }
+    // gri alan: rehber kapanır, hafif titreşim, altta kısa bildirim
+    bitir(false, true);
+    titret("rehber_kapandi");
+    try { if (A.bildir) A.bildir(cev("Rehber kapandı. Devam etmek için ? düğmesine dokunun."), 3200); } catch (e) {}
+  }
+  var DOK = null, YUT = 0;
   document.addEventListener("touchstart", function (e) {
     DOK = null;
     if (!engelVar() || !e.touches || e.touches.length !== 1) return;
@@ -1040,21 +1063,26 @@
     if (!DOK || !e.touches[0]) return;
     if (Math.abs(e.touches[0].clientX - DOK.x) > 10 || Math.abs(e.touches[0].clientY - DOK.y) > 10) DOK.kaydi = true;
   }, { capture: true, passive: true });
-  document.addEventListener("touchend", function (e) {
+  document.addEventListener("touchend", guvenli(function (e) {
     var d = DOK; DOK = null;
-    if (!d || d.kaydi || !engelVar() || izinli(d.t)) return;
+    if (!d || d.kaydi || !engelVar()) return;
+    var tur = dokunusTuru(d.t); if (tur === "gec") return;
     if (e.cancelable) e.preventDefault();
-    salla();
-  }, { capture: true, passive: false });
-  document.addEventListener("click", function (e) {
+    else YUT = simdi() + 600;   // iptal edilemeyen touchend'den sonra gelen tıklama da arkaya geçmesin
+    dokunusYap(tur);
+  }), { capture: true, passive: false });
+  document.addEventListener("click", guvenli(function (e) {
     // uygulamanın kendi programla tıklamaları (ör. dosya seçiciyi açmak) engellenmez; yalnız kullanıcı dokunuşu
-    if (!e.isTrusted || !engelVar() || izinli(e.target)) return;
+    if (!e.isTrusted) return;
+    if (YUT && simdi() < YUT) { YUT = 0; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); return; }
+    if (!engelVar()) return;
+    var tur = dokunusTuru(e.target); if (tur === "gec") return;
     e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-    salla();
-  }, true);
+    dokunusYap(tur);
+  }), true);
   // dokunuş bekleyen adım: hedefe dokunulunca (uygulamanın kendi işi bittikten sonra) geçilir
   document.addEventListener("click", guvenli(function (e) {
-    if (!D || !D.a || D.a.bekle !== "dokunus" || D.a.gizli || D.ortu) return;
+    if (!D || !D.a || !(D.a.bekle === "dokunus" || D.a.dokununca_ilerle) || D.a.gizli || D.ortu) return;
     var els = hedefler(D.a), t = e.target;
     var ic = els.some(function (x) { return x.contains(t); });
     if (ic && D.a.dokun) ic = !!(t.closest && t.closest(D.a.dokun));

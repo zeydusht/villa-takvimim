@@ -41,7 +41,9 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
 - [x] Görev 49: `rezervasyon-oku` PM tarafından deploy edildi (30 Kasım, v2, verify_jwt açık; oturumsuz istek 401 veriyor).
       Önce deploy yokken uygulama "İnternet bağlantısı gerekiyor" diyordu (CORS'suz 404 → TypeError) — Görev 50.1 bunu düzeltiyor.
       Gerçek modelle deneme: Zeyd uygulamadan deneyecek; sorun olursa Supabase → Edge Functions → rezervasyon-oku → Logs.
-- [ ] Görev 50: belge hata metni + rehberde gri alana dokunuş sessizce ölüyor (docs/GOREV50.md).
+- [x] Görev 50: belge hata metni + rehberde gri alana dokunuş sessizce ölüyor (docs/GOREV50.md) — yapıldı, canlıya gönderilmedi.
+- [ ] Görev 50: Zeyd iPhone'da (TestFlight) tanıtımı ve "Belgeden doldur"u bir kez denesin: gri alana dokununca rehber kapanıp
+      altta "Rehber kapandı…" yazmalı; vurgulanan yere dokununca bir sonraki adıma geçmeli.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -866,6 +868,23 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       APPSTORE.md App Privacy notu; ilk kullanım onayı (Devam `vt-belge-onay` = evet; Vazgeç hatırlanmaz, yine sorulur).
       49.4: `docs/qa/gorev49/` Deno 5 test + webkit 24 kontrol 0 hata; 4 sahte belge; `canli-deneme.md`; 8 ekran görüntüsü.
       sw `vt-2026-11-30-49c`.
+- [x] Görev 50 — belge hata metni + rehberde dokunuş sessizce ölmesin · Claude Code (30 Kasım). Veritabanı / Edge Function yok, canlı yok.
+      SEBEP (Zeyd'in gördüğü): ilk açılış tanıtımının hedefli 3 adımı `dokunulmaz` + `bekle:"ileri"` idi; motor (rehber.js) deliğe de gri
+      alana da dokunuşu iptal edip yalnız baloncuğu sallıyordu, ilerletmenin tek yolu "İleri" düğmesiydi (harness: 4 adımın 4'ünde de
+      deliğe ve griye dokunuş "hiçbir şey"). Aynısı "Belgeden doldur" ipucunda (`#bd-ac` dokunulmaz). Belge onay penceresi `.overlay`
+      olduğu için rehber zaten duraklıyordu (yutma yoktu); hedefsiz adımda (tanıtım 3) duraklama yoktu. Yazı adımında gri dokunuş
+      arkaya geçiyordu, rehber açık kalıyordu.
+      50.1: çevrimdışı → "İnternet bağlantısı gerekiyor."; çevrimiçi ama cevapsız (TypeError / CORS'suz 404) ya da gövdesiz 404 / 5xx →
+      "Belge okuma şu an çalışmıyor. Biraz sonra tekrar deneyin ya da bilgileri elle girin."; sunucu `{hata}` → o metin. "henüz hazır
+      değil" metni kalktı. İngilizcesi dil.js.
+      50.2: rehber.js: gri alana dokunuş = "Rehberi kapat" (yalnız o rehber; Yardımlı mod aynı, kalınan adım saklanır, 2. kapatmada
+      ipuçları susar — ✕ ile aynı) + hafif titreşim (`rehber_kapandi`) + bildirim "Rehber kapandı. Devam etmek için ? düğmesine
+      dokunun."; dokunuş arkaya geçmez (iptal edilemeyen touchend sonrası tıklama da 600 ms yutulur). `dokunulmaz` adımda deliğe
+      dokunuş = "İleri". Yeni adım seçeneği `dokununca_ilerle`: dokunuş uygulamaya geçer ve adım biter (belge ipucu: düğme ilk
+      dokunuşta açılır). Duraklama: hedefli adımda hedef en üst panelde değilse, hedefsiz adımda adım başladıktan sonra panel
+      açıldıysa; yakalayıcı duraklamayı dokunuş anında da denetler. Yazı adımı da artık gri dokunuşta kapanır (48.3'teki "engellemez"
+      yerine). `serbest` alanlar aynı. 50.3: `docs/qa/gorev50/rehber-dokunus-test.js` webkit 18 kontrol 0 hata; gorev48 rehber-test
+      20/20, gorev49 belge-test 24/24 (bağlantı kopması beklentisi yeni metne güncellendi). sw `vt-2026-11-30-50a`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.

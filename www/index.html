@@ -3248,6 +3248,7 @@
     dokun:"hafif", kart:"hafif", pencere:"hafif", geri_esik:"hafif", // 48.2: ana düğme, kart, pencere açıldı, kenardan geri eşiği
     cek_esik:"orta",                                                 // 48.2: pencere aşağı çekilip kapanma eşiği geçildi
     belge_tamam:"basari", belge_hata:"uyari",                        // 49.2: belge okundu / okunamadı
+    rehber_kapandi:"hafif",                                          // 50.2: gri alana dokunuldu, rehber kapandı
     uzun_bas:"hafif", oturdu:"hafif"                                 // uzun basma başladı, sürükleme bir yere oturdu
   };
   // 48.2: aynı titreşim 80 ms içinde iki kez çalmaz (art arda basılan düğmeler vızıldamaz). Çağrı dokunuşu bekletmez (asenkron).
@@ -7600,9 +7601,9 @@
   var rhKaydet=function(id,olay,metin){ return {hedef:rhTek(id), metin:metin||RM.kaydet, bekle:"olay", olay:olay}; };
 
   var REHBER={
-    // 49.2 "Belgeden doldur": tek ipucu (ilk "Yeni rezervasyon"da bir kez)
+    // 49.2 "Belgeden doldur": tek ipucu (ilk "Yeni rezervasyon"da bir kez). 50.2: düğmeye dokunmak düğmeyi açar ve ipucu biter
     belge:function(){ return {ad:"belge", sormaz:true, adimlar:[
-      {hedef:function(){ return document.getElementById("bd-ac"); }, metin:RM.belgeIpucu, bekle:"ileri", dokunulmaz:true}
+      {hedef:function(){ return document.getElementById("bd-ac"); }, metin:RM.belgeIpucu, bekle:"ileri", dokununca_ilerle:true}
     ]}; },
     // 19.3 Rezervasyon
     rez:function(){ return {ad:"rez", basari:"Rezervasyon kaydedildi", bitis_olayi:"kaydedildi:rez", bitince:rhNabizKaldir,
@@ -9193,6 +9194,7 @@
     document.body.appendChild(i);
     i.click();
   }
+  var BELGE_CALISMIYOR="Belge okuma şu an çalışmıyor. Biraz sonra tekrar deneyin ya da bilgileri elle girin.";
   function belgeHataNesne(m){ var e=new Error(m); e.belge=true; return e; }
   function dosyaB64(f){
     return new Promise(function(ok,no){
@@ -9280,13 +9282,17 @@
       if(!x || !bitir()) return;
       if(!A.kok || !document.body.contains(A.kok)) return;   // form kapandı
       if(x.r.ok && x.d && x.d.alanlar) return belgeUygula(x.d.alanlar,A);
-      belgeHata(A, x.r.status===404 && !(x.d && x.d.hata) ? cev("Belge okuma henüz hazır değil.")
-        : (x.d && x.d.hata) ? cev(String(x.d.hata)) : cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
+      // 50.1: sunucu {hata} döndürdüyse o metin; gövdesiz 404 / 5xx → "şu an çalışmıyor"
+      belgeHata(A, (x.d && x.d.hata) ? cev(String(x.d.hata))
+        : (x.r.status===404 || x.r.status>=500) ? cev(BELGE_CALISMIYOR) : cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
     }).catch(function(e){
       if(!bitir()) return;
       if(!A.kok || !document.body.contains(A.kok)) return;
+      // 50.1: yalnız cihaz çevrimdışıysa "internet" denir. Çevrimiçiyken isteğin hiç cevap alamaması (TypeError: CORS'suz 404,
+      // sunucu kapalı) internet sorunu değildir: "şu an çalışmıyor".
       belgeHata(A, e && e.belge ? e.message
-        : (navigator.onLine===false || (e && e.name==="TypeError")) ? cev("İnternet bağlantısı gerekiyor.")
+        : navigator.onLine===false ? cev("İnternet bağlantısı gerekiyor.")
+        : (e && e.name==="TypeError") ? cev(BELGE_CALISMIYOR)
         : cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
     });
   }
