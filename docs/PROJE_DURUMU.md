@@ -1,6 +1,6 @@
 # Villa Takvim — Proje Durumu
 
-_Son güncelleme: 28 Kasım 2026_
+_Son güncelleme: 30 Kasım 2026_
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -37,6 +37,9 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       CSR → Apple Distribution (bitiş 27 Kasım 2027) → .p12. Dosyalar repo DIŞINDA: `C:\Users\zeydt\Downloads\vt-sertifika\`
       (gizli anahtar + şifre; silinmemeli, paylaşılmamalı). Şifre dosyasında Windows satır sonu (\r) olmamalı, yoksa Mac
       "passphrase not correct" der.
+- [x] Görev 49: `ANTHROPIC_API_KEY` Supabase → Edge Functions → Secrets'a eklendi (Zeyd, 30 Kasım; Claude Code görmedi / doğrulamadı).
+- [ ] Görev 49: PM `rezervasyon-oku` fonksiyonunu deploy edecek (`supabase functions deploy rezervasyon-oku`, verify_jwt açık), sonra
+      `docs/qa/gorev49/canli-deneme.md`'deki curl denemeleri. Deploy edilmeden uygulamada "Belgeden doldur" → "Belge okuma henüz hazır değil."
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -842,6 +845,25 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       (`vt-ipucu:<hesap>`), işi yapan kullanıcıya hiç, 2 kez kapatınca susar; Yardımlı mod yeniden açılınca sıfırlanır;
       Hesap → Yardım → "Tanıtımı baştan göster". 48.4: rehber 20 / titreşim 15 kontrol 0 hata; demo-yedek.json'a rezervasyon
       renkleri. sw `vt-2026-11-28-48d`.
+- [x] Görev 49 — "Belgeden doldur": rezervasyon belgesini Claude Haiku 5.5 ile okuma · Claude Code (30 Kasım). 49.1–49.5 ayrı commit;
+      49.1 ve 49.5 `[skip ci]` (uygulama değişmedi), 49.2–49.4 TestFlight derlemesi. Veritabanı şeması ve yayın yok; fonksiyon DEPLOY EDİLMEDİ.
+      49.1: `supabase/functions/rezervasyon-oku/` (index.ts bağlar, oku.ts iş, oku_test.ts ağsız Deno testi). POST + oturum; profiller
+      onay = true ve askida = false değilse 403; dosya ≤ 5 MB, PDF ≤ 4 sayfa (kütüphanesiz sayım), metin ≤ 8.000; ilk baytlarla tür
+      kontrolü; günde 30 okuma: `olaylar`'a servis anahtarıyla `ad = 'belge_okuma'` (GOREV49 "tur" diyor ama tabloda sütun `ad`;
+      yalnız kullanıcı + olay adı). Anthropic Messages API (fetch, `anthropic-version: 2023-06-01`), `claude-haiku-5-5`, tek araç
+      `rezervasyon_bilgisi` + `tool_choice` zorunlu (Haiku 5.5 kabul ediyor; düşünme o zaman atlanır), max_tokens 600, 25 sn.
+      Cevap sunucuda temizlenir (telefon +90…, TR/EN tutar, tarih, kaynak KANAL_SIRA ya da diger, para birimi). Belge ve sonuç
+      saklanmaz; günlüğe yalnız hata türü. 49.2: yeni rezervasyon, Airbnb bloğundan misafir bilgisi (aynı form) ve düzenleme formunda
+      en üstte "Belgeden doldur" (yalnız girişliyken). Uygulamada Fotoğraf çek · Galeriden seç · Dosya (PDF) · Metni yapıştır; webde
+      Dosya ya da fotoğraf (`application/pdf,image/*`) · Metni yapıştır. Resim istemcide 1600 px / JPEG 0,8. Yalnız boş alan dolar;
+      dolu alanda "Belgede: …"; sarı vurgu (`::after`, yalnız opacity), `emin_olunmayanlar` → "kontrol edin"; özet satırı; tarih
+      uyuşmazlığında sarı uyarı + "Belgedekini kullan" (Airbnb bloğunda tarih kilitli, yalnız uyarı); kilitli kaynağa dokunulmaz;
+      TRY dışı tutar ve kapora alana yazılmaz, notla; hata metinleri, İptal, 40 sn istemci süresi; tek rehber ipucu (`belge`);
+      titreşim `belge_tamam` basari / `belge_hata` uyari. Sarı / amber: ödeme dışında Görev 49'un istediği ikinci istisna.
+      49.3: gizlilik.html bölümü (#belge) + yurt dışı işleme notu; Hesap → Gizlilik'te aynı metin (İngilizcesi dil.js);
+      APPSTORE.md App Privacy notu; ilk kullanım onayı (Devam `vt-belge-onay` = evet; Vazgeç hatırlanmaz, yine sorulur).
+      49.4: `docs/qa/gorev49/` Deno 5 test + webkit 24 kontrol 0 hata; 4 sahte belge; `canli-deneme.md`; 8 ekran görüntüsü.
+      sw `vt-2026-11-30-49c`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
