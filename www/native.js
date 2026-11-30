@@ -163,6 +163,23 @@
     } catch (e) {}
   };
 
+  // 52.6: "Belgeden doldur" → "Galeriden seç" galeriyi, "Fotoğraf çek" kamerayı DOĞRUDAN açar (input type=file iOS'un kendi
+  // "Fotoğraf Arşivi / Fotoğraf Çek / Dosya Seç" menüsünü yeniden soruyordu). Sonuç JPEG base64, en uzun kenar 1600 px.
+  // İptal: "cancel" içeren hata; izin reddi: "denied" içeren hata (sayfa "Ayarları aç" gösterir).
+  if (P.Camera && P.Camera.getPhoto) {
+    window.VTNative.fotoAl = function (kaynak) {
+      return P.Camera.getPhoto({
+        source: kaynak === "kamera" ? "CAMERA" : "PHOTOS", resultType: "base64", quality: 85,
+        width: 1600, height: 1600, correctOrientation: true, saveToGallery: false,
+      }).then(function (f) {
+        var bc = f && f.base64String; if (!bc) throw new Error("bos");
+        return { veri: bc, mime: /png/i.test(f.format || "") ? "image/png" : "image/jpeg" };
+      });
+    };
+  }
+  // 52.6: izin reddedilince "Ayarları aç" (iOS: app-settings: adresini sistem açar; Capacitor dış adresleri UIApplication.open'a verir)
+  window.VTNative.ayarlariAc = function () { location.href = "app-settings:"; };
+
   // Sayfadaki navigator.share({files}) çağrıları da aynı yoldan gitsin.
   if (P.Filesystem && P.Share) {
     var eskiShare = navigator.share ? navigator.share.bind(navigator) : null;

@@ -49,6 +49,16 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       altında kalmalı; 30 Kasım gibi ay sonu girişte sonraki aya geçip çıkışı seçebilmeli; akıcılık göstergesinde Fotoğraflar'dan
       dönünce dev sayı çıkmamalı. Titreşim: ekran kaydı alırken iPhone titreşimleri susturuyor olabilir, kayıt DIŞINDA denenmeli
       (kodda titreşimler yerinde, bildirim kartlarına da eklendi).
+- [x] Görev 52: Belgeden doldur doğru okusun, galeri doğrudan açılsın, çakışmaya çözüm (docs/GOREV52.md) — yapıldı, canlıya gönderilmedi.
+- [ ] Görev 52 (PM): rezervasyon-oku YENİDEN DEPLOY edilmeli (Sonnet 5.5, 1000 token, yeni alanlar: villa_adi, gece, gecelik_fiyat,
+      konaklama_tutari, ek_ucretler, depozito, platformdan_gelecek, kalan_odeme_tarihi, yil_yazili). Deploy edilene kadar uygulama eski
+      alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
+- [ ] Görev 52 veritabanı önerisi (UYGULANMADI, PM + Zeyd onayıyla): şimdilik "platformdan gelecek", "girişte alınacak (tarih)" ve
+      ek ücretlerin adları rezervasyonun NOT alanına yazılıyor (ek ücretlerin toplamı mevcut `ek_ucret` sütununa). Ayrı saklamak için:
+      `alter table rezervasyon_mali add column ek_ucretler jsonb, add column platformdan_gelecek numeric, add column kalan_odeme_tarihi date;`
+      (RLS mevcut rezervasyon_mali kurallarıyla aynı; veri.js okuma / yazma + bakıcı görünümü ayrıca yapılmalı.)
+- [ ] Görev 52: Zeyd iPhone'da (TestFlight) "Belgeden doldur → Galeriden seç"in galeriyi DOĞRUDAN açtığını, "Dosya (PDF)"nin
+      Dosyalar'ı açtığını ve Villasepeti formunun (deploy sonrası) doğru okunduğunu denesin.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -907,6 +917,25 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       okumaz (telefonda doğrulanmadı). 51.9: titreşimler yerinde; ekran kaydında titreşim yok, kayıt dışında denenmeli.
       Test: `docs/qa/gorev51/ekran-test.js` webkit 33 kontrol 0 hata; gorev48/49/50 testleri geçiyor (48'de ok kontrolü kuyruğa,
       titreşim testinde tarihe bağlı hücre ilk dolu hücreye çevrildi). sw `vt-2026-12-01-51a`.
+- [x] Görev 52 — Belgeden doldur: doğru okuma, galeri, çakışma · Claude Code (1 Aralık). Veritabanı yok; rezervasyon-oku KODU değişti,
+      DEPLOY EDİLMEDİ (PM). Canlı yok.
+      52.1: model claude-sonnet-5-5, max_tokens 1000, süre 25 sn aynı. 52.2: yeni alanlar (villa_adi, gece, gecelik_fiyat, konaklama_tutari,
+      ek_ucretler [{ad,tutar}], depozito, platformdan_gelecek, kalan_odeme_tarihi, yil_yazili); talimata kaynak (logo / kod öneki,
+      Villasepeti ≠ Tatilsepeti), "A > B" para akışı, depozito toplam dışı, alinan_odeme yalnız elde edilmiş para, yıl aynen, bozuk
+      "undefined" kuralları. Temizlemede tutarlılık (konaklama + ek ≠ toplam; gece ≠ tarih farkı; yıl yok → "kontrol edin"), VS kodu
+      + Tatilsepeti çelişkisi, "72.001" binlik okuma düzeltmesi. Örnek: docs/qa/gorev49/ornekler/villasepeti-form.png/.txt (uydurma).
+      52.3: belge dökümü formun hesabının yerine (Belgeden · N gece konaklama, ek ücretler ayrı satır, Toplam, depozito çıkışta iade;
+      kısa konaklama / gecelik hesap yok); düzenleme formunda konaklama / ek / depozito alanlarına. Kapora yalnız alinan_odeme varsa;
+      "Girişte misafirden alınacak …", "Villasepeti'nden gelecek …" kutusu + nota. Tutarlar hep "kontrol edin". 52.4: uyarıda yıl;
+      geçmiş tarihli belgede önce "Yanlış belge olabilir" + Yine de kullan / Vazgeç. 52.5: "Belgedekini kullan" çakışınca: aynı tarihli
+      bağlı takvim kaydı → "…'nden gelen bir rezervasyon zaten var … ona ekleyelim mi?" → var olan kaydın düzenleme formu ya da bloğun
+      "Misafir bilgisi" formu belgeyle dolu (BELGE.bekleyen; çift kayıt yok); elle girilmiş kayıt → "16→17 Ağustos gecesi Ahmet Y.
+      kalıyor (15–21 Ağustos)." + O rezervasyonu aç / Tarihleri düzelt (takvimde gösterir); farklı tarihli dış satış → bilgi. Eşitleme
+      (takvim-esitle) yalnız dis_bloklar'ı yazıyor, rezervasyondaki misafir bilgisine dokunmuyor: değişiklik gerekmedi. 52.6:
+      @capacitor/camera 8.2.7; uygulamada Galeriden seç / Fotoğraf çek doğrudan (getPhoto PHOTOS / CAMERA, base64 JPEG 1600 px %85);
+      izin reddinde "Ayarları aç" (app-settings:); PDF input aynı; webde değişiklik yok; Info.plist kamera / galeri metinlerine "rezervasyon
+      belgesini okumak için" (TR / EN). Test: Deno 27/27, `docs/qa/gorev52/belge-test.js` webkit 18 kontrol 0 hata; gorev49 (metin
+      beklentisi güncellendi) ve gorev51 geçiyor. sw `vt-2026-12-01-52a`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.

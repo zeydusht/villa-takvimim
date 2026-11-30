@@ -40,7 +40,7 @@ const istek = (govde: unknown, jwt = "iyi") => new Request("https://x/functions/
   method: "POST", headers: { Authorization: "Bearer " + jwt, "Content-Type": "application/json" }, body: JSON.stringify(govde),
 });
 
-Deno.test("PDF: doğru istek (Haiku 5.5, zorunlu araç, document bloğu, 600 token) ve temizlenmiş alanlar", async () => {
+Deno.test("PDF: doğru istek (Sonnet 5.5, zorunlu araç, document bloğu, 1000 token) ve temizlenmiş alanlar", async () => {
   const { e, k } = ortam();
   const r = await isle(istek({ tur: "pdf", veri: pdf(2), mime: "application/pdf", ipucu: { giris: "2027-08-12", cikis: "2027-08-16" } }), e);
   esit(r.status, 200);
@@ -53,7 +53,7 @@ Deno.test("PDF: doğru istek (Haiku 5.5, zorunlu araç, document bloğu, 600 tok
   const g = JSON.parse(String(k.istekler[0].init.body));
   const h = k.istekler[0].init.headers as Record<string, string>;
   esit([k.istekler[0].url, h["anthropic-version"], h["x-api-key"]], ["https://api.anthropic.com/v1/messages", "2023-06-01", "test-anahtar"]);
-  esit([g.model, g.max_tokens, g.tool_choice], ["claude-haiku-5-5", 600, { type: "tool", name: "rezervasyon_bilgisi" }]);
+  esit([g.model, g.max_tokens, g.tool_choice], ["claude-sonnet-5-5", 1000, { type: "tool", name: "rezervasyon_bilgisi" }]);
   esit([g.messages[0].content[0].type, g.messages[0].content[0].source.media_type], ["document", "application/pdf"]);
   dogru(/2027-08-12/.test(g.messages[0].content[1].text), "ipucu tarihleri iletilir");
   dogru(/asla tahmin etme/i.test(g.system) && /ev sahibi kazancı/.test(g.system), "sistem talimatı");
@@ -102,4 +102,49 @@ Deno.test("temizleme: telefon, tutar, tarih, kaynak, para birimi", () => {
     [1250.5, "EUR", "diger", null, null, 2, []]);
   const b = alanlariTemizle({ giris_tarihi: "2027-08-15", cikis_tarihi: "2027-08-12", toplam_tutar: 100 });
   esit(b.emin_olunmayanlar.sort(), ["cikis_tarihi", "giris_tarihi"]);
+});
+
+// ---------------- Görev 52.2: Villasepeti formu (uydurma isimler; docs/qa/gorev49/ornekler/villasepeti-form.*) ----------------
+// Modelin bu belge için vermesi beklenen cevap; "undefined" yazısı ve depozitonun toplamın dışında kalışı da sınanır.
+const VS_CEVAP = {
+  misafir_adi: "Derya Kılınç", telefon: null, yetiskin: 2, cocuk: null, bebek: null, evcil: null,
+  giris_tarihi: "2026-08-16", cikis_tarihi: "2026-08-21", giris_saati: "16:00", yil_yazili: true,
+  villa_adi: "Villa Mersin Çiçeği", gece: 5, gecelik_fiyat: "14.400,2", konaklama_tutari: "72.001 ₺",
+  ek_ucretler: [{ ad: "Temizlik Ücreti", tutar: "5.000 ₺" }, { ad: "Hasar depozitosu", tutar: 5000 }, { ad: "undefined", tutar: 10 }],
+  depozito: 5000, toplam_tutar: "77.001 ₺", para_birimi: "TRY",
+  platformdan_gelecek: "15.088 ₺", alinan_odeme: null, kalan_odeme: "61.913 ₺", kalan_odeme_tarihi: "2026-08-16",
+  kaynak: "villasepeti", rezervasyon_kodu: "VS4K7P2Q", not: "Kalan ödeme (undefined) girişte", emin_olunmayanlar: [],
+};
+Deno.test("52.2 Villasepeti: yeni alanlar, ok gösterimi ödemeleri, depozito toplam dışı, bozuk 'undefined' yazısı", () => {
+  const a = alanlariTemizle(VS_CEVAP);
+  esit([a.kaynak, a.villa_adi, a.gece, a.gecelik_fiyat, a.konaklama_tutari, a.toplam_tutar, a.depozito],
+    ["villasepeti", "Villa Mersin Çiçeği", 5, 14400.2, 72001, 77001, 5000]);
+  esit(a.ek_ucretler, [{ ad: "Temizlik Ücreti", tutar: 5000 }], "depozito ve 'undefined' satırı ek ücret sayılmaz");
+  esit([a.platformdan_gelecek, a.alinan_odeme, a.kalan_odeme, a.kalan_odeme_tarihi], [15088, null, 61913, "2026-08-16"]);
+  esit([a.giris_tarihi, a.cikis_tarihi, a.yil_yazili], ["2026-08-16", "2026-08-21", true], "yıl yazıyorsa geçmiş olsa da aynen");
+  esit(a.not, "Kalan ödeme girişte", "bozuk yazı metinden silinir");
+  esit(a.emin_olunmayanlar, [], "konaklama + ek ücret = toplam, gece = tarih farkı: tutarlı");
+});
+Deno.test("52.2 tutarlılık: toplam tutmuyor, gece tarihlerle tutmuyor, yıl yazmıyor", () => {
+  const a = alanlariTemizle({ ...VS_CEVAP, toplam_tutar: 82001, gece: 4, yil_yazili: false });
+  esit(a.emin_olunmayanlar.sort(), ["cikis_tarihi", "ek_ucretler", "gece", "giris_tarihi", "konaklama_tutari", "toplam_tutar"]);
+  const b = alanlariTemizle({ toplam_tutar: "undefined", kalan_odeme: "NaN", misafir_adi: "null", villa_adi: " - " });
+  esit([b.toplam_tutar, b.kalan_odeme, b.misafir_adi, b.villa_adi], [null, null, null, null]);
+});
+Deno.test("52.2 Villasepeti / Tatilsepeti: VS kodlu belgeye Tatilsepeti denirse kaynak 'kontrol edin'; talimatta ayrım ve ok kuralı var", async () => {
+  esit(alanlariTemizle({ ...VS_CEVAP, kaynak: "tatilsepeti" }).emin_olunmayanlar, ["kaynak"]);
+  esit(alanlariTemizle({ ...VS_CEVAP, kaynak: "villasepeti" }).emin_olunmayanlar, []);
+  const { e, k } = ortam({ cevap: { stop_reason: "tool_use", content: [{ type: "tool_use", name: "rezervasyon_bilgisi", input: VS_CEVAP }] } });
+  const r = await isle(istek({ tur: "metin", veri: "VİLLA SEPETİ Rezervasyon Formu …" }), e);
+  esit(r.status, 200);
+  const d = await r.json();
+  esit([d.alanlar.kaynak, d.alanlar.platformdan_gelecek, d.alanlar.kalan_odeme], ["villasepeti", 15088, 61913]);
+  const g = JSON.parse(String(k.istekler[0].init.body));
+  dogru(/Villasepeti" ile \"Tatilsepeti\" FARKLI/.test(g.system) || /Villasepeti.*Tatilsepeti.*FARKLI/.test(g.system), "Villasepeti / Tatilsepeti ayrımı");
+  dogru(/"A > B" ok gösterimi para akışıdır/.test(g.system) && /Misafir > Platform/.test(g.system), "ok gösterimi kuralı");
+  dogru(/Depozito .*toplam_tutar'a ve ek_ucretler'e EKLEME/.test(g.system), "depozito kuralı");
+  dogru(/undefined/.test(g.system), "bozuk yazı kuralı");
+  const ozellik = g.tools[0].input_schema.properties;
+  for (const ad of ["villa_adi", "gece", "gecelik_fiyat", "konaklama_tutari", "ek_ucretler", "depozito", "platformdan_gelecek", "kalan_odeme_tarihi", "yil_yazili"])
+    dogru(!!ozellik[ad], "araçta alan: " + ad);
 });

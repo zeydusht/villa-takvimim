@@ -33,7 +33,8 @@ async function sayfa(b, o = {}) {
     if (!o.onaysiz) localStorage.setItem("vt-belge-onay", "evet");
   }, o);
   const p = await ctx.newPage();
-  p.hatalar = []; p.on("pageerror", e => p.hatalar.push(e.message));
+  // "ResizeObserver loop…" WebKit'in zararsız bildirimi (uygulama hatası değil; ara sıra çıkıyor)
+  p.hatalar = []; p.on("pageerror", e => { if (!/ResizeObserver loop/.test(e.message)) p.hatalar.push(e.message); });
   p.istekler = []; p.cevap = { durum: 200, govde: { alanlar: CEVAP.whatsapp, model: "claude-haiku-5-5" }, gecikme: 600 };
   await p.route("**/functions/v1/rezervasyon-oku", async r => {
     p.istekler.push(JSON.parse(r.request().postData() || "{}"));
@@ -102,7 +103,7 @@ const goster = (p, sec) => p.evaluate(s => { const e = document.querySelector(s)
   kontrol("sarı vurgu görünüyor", d.sari >= 3 && d.sariOpak > 0.5, d.sari + " alan, saydamlık " + d.sariOpak);
   kontrol("yazılan telefon ezilmedi, 'Belgede: …' notu", d.tel === "0555 000 11 22" && d.fark.includes("Belgede: +905321112233"), d.fark.join(" | "));
   kontrol("özet satırı", /^Belgeden \d+ bilgi alındı\. Kontrol edip Kaydet'e basın\./.test(d.sonuc), d.sonuc.slice(0, 70));
-  kontrol("tarih uyuşmazlığı uyarısı (kendiliğinden değişmez)", /Belgedeki tarihler 12–15 Ağustos, seçili tarihler/.test(d.sonuc) && !!(await p.$("#bd-tarihKullan")));
+  kontrol("tarih uyuşmazlığı uyarısı (kendiliğinden değişmez)", /Belgede 12–15 Ağustos 2027, seçili /.test(d.sonuc) && !!(await p.$("#bd-tarihKullan")));
   await goster(p, "#bd"); await bekle(100); await ekran(p, "494-tarih-uyarisi-390");
   await bekle(2600);
   await goster(p, "#f-kaynak-alan"); await ekran(p, "494-dolmus-form-390");

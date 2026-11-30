@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Villa ve fiş fotoğrafı çekmek için kamera gerekir.</string>
+	<string>Villa ve fiş fotoğrafı çekmek ve rezervasyon belgesini okumak için kamera gerekir.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Villa fotoğraflarını eklemek için galerinize erişim gerekir.</string>
+	<string>Villa fotoğraflarını eklemek ve rezervasyon belgesini okumak için galerinize erişim gerekir.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Paylaştığınız görselleri galerinize kaydetmek için izin gerekir.</string>
 	<key>NSFaceIDUsageDescription</key>

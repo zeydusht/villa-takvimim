@@ -1,4 +1,6 @@
-// Görev 49.1 — "Belgeden doldur": rezervasyon belgesini (PDF, resim, metin) Claude Haiku 5.5 ile okur.
+// Görev 49.1 — "Belgeden doldur": rezervasyon belgesini (PDF, resim, metin) Claude ile okur.
+// Görev 52.1: Claude Sonnet 5.5 (Haiku 5.5 Villasepeti formunda kaynağı bile yanlış okudu); 52.2: ücret dökümü, para akışı
+// ("A > B" ok gösterimi), depozito, villa adı, yıl bilgisi.
 //
 // Bu dosya işin kendisi; dış bağımlılık yok (veritabanı ve Anthropic çağrısı `Ortam` ile verilir), böylece Deno testi
 // ağ kullanmadan çalışır. index.ts gerçek Supabase istemcisini ve fetch'i bağlar.
@@ -6,7 +8,8 @@
 // Gizlilik: belge ve okunan bilgiler hiçbir yere yazılmaz, günlüğe düşmez. Hata günlüğüne yalnız hata TÜRÜ yazılır.
 // `olaylar` tablosuna yalnız { kullanici, ad: "belge_okuma" } satırı eklenir (günlük sınır sayımı için).
 
-export const MODEL = "claude-haiku-5-5";
+export const MODEL = "claude-sonnet-5-5";
+export const EN_FAZLA_TOKEN = 1000;
 export const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 export const EN_BUYUK_DOSYA = 5 * 1024 * 1024;   // 5 MB
 export const EN_FAZLA_SAYFA = 4;
@@ -29,8 +32,14 @@ const RESIM_TURLERI = ["image/jpeg", "image/png", "image/webp"];
 export const ALAN_ADLARI = [
   "misafir_adi", "telefon", "yetiskin", "cocuk", "bebek", "evcil", "giris_tarihi", "cikis_tarihi", "giris_saati",
   "toplam_tutar", "para_birimi", "alinan_odeme", "kalan_odeme", "kaynak", "rezervasyon_kodu", "not",
+  // 52.2
+  "villa_adi", "gece", "gecelik_fiyat", "konaklama_tutari", "ek_ucretler", "depozito", "platformdan_gelecek", "kalan_odeme_tarihi", "yil_yazili",
 ] as const;
-export type Alanlar = Record<(typeof ALAN_ADLARI)[number], string | number | null> & { emin_olunmayanlar: string[] };
+export type EkUcret = { ad: string; tutar: number };
+type Basit = Exclude<(typeof ALAN_ADLARI)[number], "ek_ucretler" | "yil_yazili">;
+export type Alanlar = Record<Basit, string | number | null> & {
+  ek_ucretler: EkUcret[] | null; yil_yazili: boolean | null; emin_olunmayanlar: string[];
+};
 
 export interface Govde {
   tur?: unknown; veri?: unknown; mime?: unknown;
@@ -148,7 +157,20 @@ export const SISTEM = [
   "- Tutarlar sayı. Türkçe biçim: \"12.500,00 ₺\" = 12500, \"1.250 TL\" = 1250; İngilizce \"€1,250.50\" = 1250.5. ₺/TL/TRY → TRY, €/EUR → EUR, £/GBP → GBP, $/USD → USD.",
   "- Airbnb'de \"misafirin ödediği\" (guest paid / total) ile \"ev sahibi kazancı\" (host payout / you earn) farklıdır. toplam_tutar için ev sahibine kalan tutarı",
   "  tercih et, toplam_tutar'ı emin_olunmayanlar'a ekle ve not alanına kısaca iki tutarı yaz (ör. \"Misafir 14.200 TL ödedi, ev sahibi kazancı 12.300 TL\").",
-  "- alinan_odeme: belgede alındığı / ödendiği yazan kapora ya da ön ödeme. kalan_odeme: belgede kalan / girişte ödenecek yazan tutar.",
+  "- Ücret dökümü: konaklama_tutari yalnız konaklama (gece × fiyat), ek ücretler hariç. ek_ucretler: temizlik, havlu, ısıtma, evcil hayvan gibi",
+  "  ayrı yazan her ücret {ad, tutar}. gece: belgede yazan gece sayısı. gecelik_fiyat: belgede yazıyorsa. toplam_tutar: belgedeki toplam.",
+  "- Depozito (hasar depozitosu) iade edilen bedeldir: depozito alanına yaz, toplam_tutar'a ve ek_ucretler'e EKLEME.",
+  "- \"A > B\" ok gösterimi para akışıdır: A'dan B'ye. Kısaltmalar: Mis / Misafir = misafir, ES = ev sahibi, VS = Villasepeti, TS = Tatilsepeti,",
+  "  platform = belgeyi düzenleyen site. \"Platform > Ev sahibi\" (ör. \"VS > ES Kalan Ödeme\") → platformdan_gelecek.",
+  "  \"Misafir > Ev sahibi\" (ör. \"Mis > ES Ödeme (16.08.2026)\") → kalan_odeme; parantezdeki tarih kalan_odeme_tarihi.",
+  "  \"Misafir > Platform\" (ön ödeme) ev sahibinin eline geçmiş para DEĞİLDİR; alinan_odeme'ye yazma.",
+  "- alinan_odeme: yalnız ev sahibinin ELİNE GEÇMİŞ para, belgede açıkça \"alındı / ödendi / tahsil edildi\" yazıyorsa; yoksa null.",
+  "  kalan_odeme: misafirin ev sahibine ödeyeceği (kalan / girişte ödenecek) tutar.",
+  "- Kaynak önce logo / başlık / alan adı / rezervasyon kodu önekinden (VS… → villasepeti). \"Villasepeti\" ile \"Tatilsepeti\" FARKLI şirketlerdir,",
+  "  birini diğeri sanma. Emin değilsen kaynak null ve emin_olunmayanlar'a ekle.",
+  "- villa_adi: belgede yazan villa / ilan adı (ör. \"Villa Salta\"); konum ve kapasite yazısı değil.",
+  "- yil_yazili: belgede tarihlerin yılı açıkça yazıyorsa true, yazmıyorsa false. Yıl yazıyorsa AYNEN kullan (geçmiş olsa bile).",
+  "- \"undefined\", \"null\", \"NaN\" gibi bozuk yazıları yok say (veri değildir).",
   "- Telefon uluslararası biçimde, boşluksuz: \"0532 111 22 33\" → +905321112233. Ülke kodu yoksa ve Türk numarasıysa +90 ekle.",
   "- Kişi sayıları: yetiskin, cocuk, bebek, evcil (evcil hayvan sayısı). Yalnız toplam kişi yazıyorsa yetiskin'e yaz ve yetiskin'i emin_olunmayanlar'a ekle.",
   "- kaynak: airbnb, booking, vrbo, villasepeti, tatilsepeti, kalkanvilla, villapaketi, tatilkentim, direkt (misafir doğrudan yazmış / aramış), tavsiye ya da diger.",
@@ -174,13 +196,23 @@ export const ARAC = {
       giris_tarihi: metinVeyaNull("YYYY-MM-DD"),
       cikis_tarihi: metinVeyaNull("YYYY-MM-DD"),
       giris_saati: metinVeyaNull("HH:MM"),
-      toplam_tutar: sayiVeyaNull("Toplam tutar; Airbnb'de ev sahibine kalan tutar"),
+      toplam_tutar: sayiVeyaNull("Belgedeki toplam tutar (depozito hariç); Airbnb'de ev sahibine kalan tutar"),
       para_birimi: { type: ["string", "null"], enum: [...PARA_BIRIMLERI, null] },
-      alinan_odeme: sayiVeyaNull("Alınan kapora ya da ön ödeme"),
-      kalan_odeme: sayiVeyaNull("Kalan ödeme"),
+      alinan_odeme: sayiVeyaNull("Ev sahibinin eline geçmiş ödeme; belgede alındı / ödendi yazmıyorsa null"),
+      kalan_odeme: sayiVeyaNull("Misafirin ev sahibine ödeyeceği kalan tutar (Misafir > Ev sahibi)"),
       kaynak: { type: ["string", "null"], enum: [...KANALLAR, null] },
       rezervasyon_kodu: metinVeyaNull("Onay / rezervasyon numarası"),
       not: metinVeyaNull("Özel istekler, kısa"),
+      villa_adi: metinVeyaNull("Belgedeki villa / ilan adı"),
+      gece: sayiVeyaNull("Belgede yazan gece sayısı"),
+      gecelik_fiyat: sayiVeyaNull("Belgede yazan gecelik fiyat"),
+      konaklama_tutari: sayiVeyaNull("Yalnız konaklama tutarı (ek ücretler hariç)"),
+      ek_ucretler: { type: ["array", "null"], items: { type: "object", properties: { ad: { type: "string" }, tutar: { type: "number" } }, required: ["ad", "tutar"] },
+        description: "Temizlik, havlu, ısıtma gibi ayrı yazan ücretler; depozito değil" },
+      depozito: sayiVeyaNull("Hasar depozitosu (iade edilir; toplamın parçası değil)"),
+      platformdan_gelecek: sayiVeyaNull("Platformun ev sahibine ödeyeceği tutar (Platform > Ev sahibi)"),
+      kalan_odeme_tarihi: metinVeyaNull("Kalan ödemenin tarihi, YYYY-MM-DD"),
+      yil_yazili: { type: ["boolean", "null"], description: "Belgede tarihlerin yılı açıkça yazıyor mu" },
       emin_olunmayanlar: { type: "array", items: { type: "string", enum: [...ALAN_ADLARI] }, description: "Emin olunmayan alanların adları" },
     },
     required: ["emin_olunmayanlar"],
@@ -203,7 +235,7 @@ export function istekGovdesi(b: Belge, simdi: Date) {
   yazi += " Bu belgedeki rezervasyon bilgilerini çıkar.";
   return {
     model: MODEL,
-    max_tokens: 600,
+    max_tokens: EN_FAZLA_TOKEN,
     system: SISTEM,
     tools: [ARAC],
     tool_choice: { type: "tool", name: ARAC.name },
@@ -212,21 +244,28 @@ export function istekGovdesi(b: Belge, simdi: Date) {
 }
 
 // ---------------- cevabı temizle ----------------
+// 52.2: "undefined", "null", "NaN" gibi bozuk yazılar veri değildir (metnin içinde geçen parantezli "(undefined)" de silinir)
+const BOZUK = /\(?\b(undefined|null|nan|none)\b\)?/gi;
 function metin(x: unknown, en: number): string | null {
   if (typeof x !== "string") return null;
-  const t = x.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
-  return t ? t.slice(0, en) : null;
+  const t = x.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(BOZUK, " ").replace(/\s+/g, " ").replace(/\s+([,.;:])/g, "$1").trim();
+  return t && !/^[-–—.,;:\s]*$/.test(t) ? t.slice(0, en) : null;
 }
-function tamSayi(x: unknown): number | null {
+function tamSayi(x: unknown, en = 50): number | null {
   const n = typeof x === "string" && /^\s*\d+\s*$/.test(x) ? +x : x;
-  return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 50 ? n : null;
+  return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= en ? n : null;
 }
 function tutar(x: unknown): number | null {
   let n: unknown = x;
   if (typeof x === "string") {
+    if (/^\s*(undefined|null|nan|none)?\s*$/i.test(x)) return null;
     const t = x.replace(/[^\d.,]/g, "");
-    // "12.500,00" → 12500 ; "1,250.50" → 1250.5 ; "12500" → 12500
-    const tr = /,\d{1,2}$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+    // "12.500,00" → 12500 ; "1,250.50" → 1250.5 ; "12500" → 12500 ; 52.2: "72.001" → 72001 (Türkçe binlik), "14.400,2" → 14400.2
+    let tr: string;
+    if (t.includes(",") && t.includes(".")) tr = t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+    else if (t.includes(",")) tr = /,\d{1,2}$/.test(t) ? t.replace(",", ".") : t.replace(/,/g, "");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) tr = t.replace(/\./g, "");
+    else tr = t;
     n = tr ? +tr : NaN;
   }
   return typeof n === "number" && isFinite(n) && n >= 0 && n < 1e8 ? Math.round(n * 100) / 100 : null;
@@ -264,13 +303,50 @@ export function alanlariTemizle(g: unknown): Alanlar {
     kaynak: kn ? (KANALLAR.includes(kn) ? kn : "diger") : null,
     rezervasyon_kodu: metin(o.rezervasyon_kodu, 40),
     not: metin(o.not, 300),
+    villa_adi: metin(o.villa_adi, 80),
+    gece: tamSayi(o.gece, 365),
+    gecelik_fiyat: tutar(o.gecelik_fiyat),
+    konaklama_tutari: tutar(o.konaklama_tutari),
+    ek_ucretler: ekUcretler(o.ek_ucretler),
+    depozito: tutar(o.depozito),
+    platformdan_gelecek: tutar(o.platformdan_gelecek),
+    kalan_odeme_tarihi: gunMu(o.kalan_odeme_tarihi) ? o.kalan_odeme_tarihi : null,
+    yil_yazili: typeof o.yil_yazili === "boolean" ? o.yil_yazili : null,
     emin_olunmayanlar: [],
   };
+  // 52.2: rezervasyon kodu "VS" ile başlıyorsa Villasepeti; model Tatilsepeti dediyse çelişki → kaynak "kontrol edin"
+  if (a.kaynak === "tatilsepeti" && /^VS[\s-]?[A-Z0-9]/i.test(String(a.rezervasyon_kodu || ""))) emin.add("kaynak");
+  if (a.kaynak === "villasepeti" && /^TS[\s-]?[A-Z0-9]/i.test(String(a.rezervasyon_kodu || ""))) emin.add("kaynak");
   // telefon geldi ama biçimi tanınmadı: alanı boş bırakırız (uydurma numara yazmayalım)
   if (a.giris_tarihi && a.cikis_tarihi && a.cikis_tarihi <= a.giris_tarihi) { emin.add("giris_tarihi"); emin.add("cikis_tarihi"); }
   if (a.toplam_tutar !== null && a.para_birimi === null) emin.add("para_birimi");
-  a.emin_olunmayanlar = [...emin].filter((k) => a[k as keyof Alanlar] !== null);
+  // 52.2 tutarlılık: konaklama + ek ücretler = toplam (1 birim yuvarlama payı); tutmuyorsa ilgili alanlar "kontrol edin"
+  const ekTop = (a.ek_ucretler || []).reduce((t, x) => t + x.tutar, 0);
+  if (a.konaklama_tutari !== null && a.toplam_tutar !== null && Math.abs(a.konaklama_tutari + ekTop - a.toplam_tutar) > 1) {
+    emin.add("konaklama_tutari"); emin.add("toplam_tutar"); if (a.ek_ucretler) emin.add("ek_ucretler");
+  }
+  // gece sayısı tarihlerle tutmuyorsa tarihler "kontrol edin"
+  if (a.gece !== null && a.giris_tarihi && a.cikis_tarihi) {
+    const g = Math.round((Date.parse(a.cikis_tarihi as string) - Date.parse(a.giris_tarihi as string)) / 86400000);
+    if (g !== a.gece) { emin.add("giris_tarihi"); emin.add("cikis_tarihi"); emin.add("gece"); }
+  }
+  // yıl yazmıyorsa tarihler "emin değil" (yıl tahmin edildi)
+  if (a.yil_yazili === false) { if (a.giris_tarihi) emin.add("giris_tarihi"); if (a.cikis_tarihi) emin.add("cikis_tarihi"); }
+  a.emin_olunmayanlar = [...emin].filter((k) => a[k as keyof Alanlar] !== null && k !== "yil_yazili");
   return a;
+}
+// 52.2: [{ad, tutar}] — adı boş / tutarı geçersiz olan düşer; depozito sanılan satır düşer (depozito ayrı alan); en fazla 8
+function ekUcretler(x: unknown): EkUcret[] | null {
+  if (!Array.isArray(x)) return null;
+  const l: EkUcret[] = [];
+  for (const e of x) {
+    if (!e || typeof e !== "object") continue;
+    const ad = metin((e as Record<string, unknown>).ad, 40), t = tutar((e as Record<string, unknown>).tutar);
+    if (!ad || t === null || t <= 0 || /depozito|deposit/i.test(ad)) continue;
+    l.push({ ad, tutar: t });
+    if (l.length >= 8) break;
+  }
+  return l.length ? l : null;
 }
 
 // ---------------- Anthropic çağrısı ----------------

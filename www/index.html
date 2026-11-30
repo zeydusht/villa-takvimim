@@ -667,6 +667,9 @@
   /* 51.3: daha dar kenar boşluğu, küçük "Değiştir" (dokunma alanı yine ≥ 44 px), ad kelime kelime kırılır (harf harf değil) */
   .ucretKart{padding:.5rem .75rem; column-gap:.375rem}
   .ucretKart .ucAd{overflow-wrap:normal; word-break:normal; hyphens:none; line-height:1.3; padding:.25rem 0; min-width:0}
+  /* 52.3: ad hücresi düz metin akışı (içindeki "Belgeden" / "kontrol edin" etiketleri kelime gibi alt satıra iner, tutara binmez) */
+  .ucretKart .ucAd{display:block; align-self:center; min-height:0}
+  .ucretKart .ucAd .belgeKontrol{white-space:nowrap}
   .ucretKart.ucOlc .ucAd{white-space:nowrap}
   .ucretKart .ucDegis.big{min-height:2.75rem !important; padding:0 .5rem; font-size:.8125rem; gap:.25rem; border-radius:99px}
   .ucretKart.ucIkon .ucDegis.big{width:44px; min-width:44px}
@@ -1456,6 +1459,14 @@
     vertical-align:middle}
   /* doldurulan alan kısa süre açık sarı: zemin ayrı katmanda, yalnız saydamlıkla söner */
   .belgeDoldu, .bdKap{position:relative; isolation:isolate}
+  /* 52.3–52.5 */
+  .bdEt{display:inline-block; font-size:.75rem; font-weight:600; color:var(--ok); background:var(--basili-zemin); border-radius:99px; padding:.0625rem .5rem; margin-right:.25rem; vertical-align:.0625rem}
+  .ucBelgeTop{font-size:1.25rem}
+  .bdOdeme{margin-top:.625rem; padding:.75rem .875rem; border:1px solid var(--line); border-radius:var(--kose); display:grid; gap:.25rem; font-size:1rem; line-height:1.4}
+  .bdOdemeBas{font-weight:600}
+  .bdCakisma{margin-top:.5rem; color:var(--ink); font-size:1rem; line-height:1.45}
+  .bdDugmeler{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.625rem}
+  .bdDugmeler .big{flex:1 1 9rem; margin:0}
   .belgeDoldu::after{content:""; position:absolute; inset:-.375rem -.5rem; border-radius:var(--kose); background:var(--od-amber-zemin);
     z-index:-1; pointer-events:none; opacity:0; animation:bdSari 2.6s ease-out}
   @keyframes bdSari{0%,45%{opacity:1} to{opacity:0}}
@@ -8993,6 +9004,7 @@
     var kisi=2, kp=document.getElementById("f-people"), ky=document.getElementById("f-kisiYazi");
     var kisiYaz=function(){ kp.value=String(kisi); ky.textContent=String(kisi); };
     var kisiElle=false, ucretElle=false, belgeToplam=null;   // 49.2: kullanıcı kendisi değiştirdiyse belge üstüne yazmaz
+    var belgeUc=null;   // 52.3: belgeden gelen ücret dökümü {gece, ekler:[{ad,tutar}]}: uygulamanın kendi hesabının yerine geçer
     document.getElementById("f-kisiAz").onclick=function(){ if(kisi>1){ kisi--; kisiYaz(); kisiElle=true; } };
     document.getElementById("f-kisiCok").onclick=function(){ if(kisi<50){ kisi++; kisiYaz(); kisiElle=true; } };
 
@@ -9021,8 +9033,17 @@
     };
     var kartCiz=function(olcme){
       var el=document.getElementById("f-ucret"); if(!el) return;
+      var html="";
+      if(belgeUc){
+        // 52.3: belgedeki döküm aynen: "Belgeden · 5 gece konaklama", her ek ücret ayrı satır, Toplam, depozito (çıkışta iade).
+        // Otomatik "Kısa konaklama ücreti" ve gecelik fiyat hesabı yok; seçili tarihlerin "3 gece × …" etiketi bu satırda durmaz.
+        html=satir("geceler",'<span class="bdEt">'+esc(cev("Belgeden"))+"</span> "+esc(cev(belgeUc.gece+" gece konaklama")),U.geceler,false);
+        belgeUc.ekler.forEach(function(e){ html+='<div class="ucSatir"><span class="ucAd">'+esc(e.ad)+'</span><span class="ucDeger">'+para(e.tutar)+"</span></div>"; });
+        html+='<div class="ucCizgi"></div><div class="ucSatir ucToplam ucBelgeTop"><span class="ucAd">'+esc(cev("Toplam"))+'</span><span class="ucDeger">'+para(konaklama())+"</span></div>";
+        if(U.dep || acik.dep) html+=satir("dep",esc(cev("Hasar depozitosu"))+' <span class="muted">'+esc(cev("(çıkışta iade)"))+"</span>",U.dep,false);
+      } else {
       var gAd = (tekFiyat && !h.eksik) ? cev(g+" gece")+" × "+para(tekFiyat) : cev(g+" gece");
-      var html=satir("geceler",esc(gAd).replace(/[ \u00a0]₺/g,"&nbsp;₺"),U.geceler,false);   // 31.10: "₺" tek başına alt satıra düşmesin
+      html=satir("geceler",esc(gAd).replace(/[ \u00a0]₺/g,"&nbsp;₺"),U.geceler,false);   // 31.10: "₺" tek başına alt satıra düşmesin
       if(h.eksik && !U.geceler) html+='<div class="sm warn" style="margin:-.25rem 0 .5rem">'+esc(cev(h.eksik+" gecenin fiyatı girilmemiş, tutarı yazın"))+"</div>";
       if(U.ek || acik.ek) html+=satir("ek",esc(cev("Kısa konaklama ücreti")),U.ek,true);
       html+='<div class="ucCizgi"></div><div class="ucSatir ucToplam"><span class="ucAd">'+esc(cev("Konaklama ücreti"))+'</span><span class="ucDeger">'+para(konaklama())+"</span></div>";
@@ -9030,6 +9051,7 @@
         html+=satir("dep",esc(cev("Hasar depozitosu")),U.dep,true);
       }
       html+='<div class="ucCizgi"></div><div class="ucSatir ucBuyuk"><span class="ucAd">'+esc(cev("Misafirden alınacak toplam"))+'</span><span class="ucDeger">'+para(toplamU())+"</span></div>";
+      }
       if(U.dep || acik.dep) html+='<div class="sm muted" id="f-depNot" style="margin-top:.25rem">'+esc(cev(para(U.dep)+" depozito çıkışta iade edilir."))+"</div>";
       el.innerHTML=html.replace(/(\d)[ \u00a0]₺/g,"$1&nbsp;₺");   // 40.8: ₺ sayıya bitişik
       // 51.8: "Değiştir" açılırken ölçüm yok (önceki sınıflar geçerli; klavye gelirken zorunlu yerleşim olmasın)
@@ -9067,7 +9089,7 @@
         var k=(row.querySelector("[data-ud]")||{}).dataset; k=k&&k.ud;
         var dv=row.querySelector(".ucDeger"); if(!dv) return;
         var tl=function(x){ return para(x).replace(/ ₺$/,"\u00a0₺"); };   // 40.8
-        if(k) dv.textContent=(k!=="geceler"?"+":"")+tl(U[k]);
+        if(k) dv.textContent=(k!=="geceler" && !belgeUc?"+":"")+tl(U[k]);
         else if(row.classList.contains("ucBuyuk")) dv.textContent=tl(toplamU());
         else if(row.classList.contains("ucToplam")) dv.textContent=tl(konaklama());
       });
@@ -9124,12 +9146,20 @@
     };
     tel0.addEventListener("input",tekrarYaz); tekrarYaz();
     // 49.2 "Belgeden doldur" bağlantısı: boş alanları doldurur; tarih uyuşmazlığında "Belgedekini kullan" yerinde günceller
+    var fo0=isim.closest(".overlay");
     belgeBagla({
       ad:isim, tel:tel0, not:document.getElementById("f-note"), kaynak:"f-kaynak",
       kisi:{ alan:document.getElementById("f-kisiAz").closest(".field"), elle:function(){ return kisiElle; }, oku:function(){ return kisi; },
         yaz:function(n){ kisi=Math.max(1,Math.min(50,n)); kisiYaz(); } },
       tutar:para0 ? { alan:document.getElementById("f-ucret"), elle:function(){ return ucretElle || !!t.teklif; }, oku:konaklama,
-        yaz:function(n){ belgeToplam=n; U.geceler=Math.max(0,n-U.ek); acik.geceler=false; kartCiz(); kalanYaz(); } } : null,
+        yaz:function(n){ belgeToplam=n; U.geceler=Math.max(0,n-U.ek); acik.geceler=false; kartCiz(); kalanYaz(); },
+        // 52.3: belge dökümü (konaklama, ek ücretler, depozito) uygulamanın hesabının yerine
+        belge:function(d){
+          var ekT=d.ekler.reduce(function(a,e){ return a+e.tutar; },0);
+          belgeUc={gece:d.gece||g, ekler:d.ekler}; belgeToplam=d.konaklama+ekT;
+          U.geceler=d.konaklama; U.ek=ekT; if(d.depozito!=null) U.dep=d.depozito;
+          acik={}; kartCiz(); kalanYaz();
+        } } : null,
       kapora:para0 ? { alan:document.getElementById("f-kaporaSw").closest(".anahtar"), oku:function(){ return kaporaAcik ? sayi(document.getElementById("f-odenen").value) : 0; },
         yaz:function(n){
           kaporaAcik=true; document.getElementById("f-kaporaSw").className="svic on";
@@ -9139,7 +9169,7 @@
           document.getElementById("f-kaporaGir").classList.add("hide"); document.getElementById("f-kaporaOzet").classList.remove("hide");
           kalanYaz(); } } : null,
       tarih:{ giris:function(){ return t.start; }, cikis:function(){ return t.end; },
-        kilitli:!!t.dis, kilitAd:t.dis ? KANAL[t.dis.kaynak] && KANAL[t.dis.kaynak].ad : "",
+        kilitli:!!t.dis, kilitAd:t.dis ? KANAL[t.dis.kaynak] && KANAL[t.dis.kaynak].ad : "", form:fo0,
         degis:function(g1,c1){
           var e=dogrula(parse(g1),parse(c1)); if(e) return cev(e);
           t.start=g1; t.end=c1; g=Math.round((parse(t.end)-parse(t.start))/86400000);
@@ -9151,7 +9181,8 @@
               var f=v.fiyatlar[fmt(d)]; if(tekFiyat===null) tekFiyat=f; else if(tekFiyat!==f){ tekFiyat=false; break; } }
             U.ek=ekUcretHesap(v,g);
             // belgeden gelen toplam korunur (konaklama = belgedeki tutar); elle yazılan tutar da
-            if(belgeToplam!=null && !ucretElle) U.geceler=Math.max(0,belgeToplam-U.ek);
+            if(belgeUc){ U.ek=belgeUc.ekler.reduce(function(a,e){ return a+e.tutar; },0); }   // 52.3: belge dökümü aynen kalır
+            else if(belgeToplam!=null && !ucretElle) U.geceler=Math.max(0,belgeToplam-U.ek);
             else if(!ucretElle && !t.teklif) U.geceler=h.toplam;
             acik.geceler=!!(h.eksik && !U.geceler); kartCiz(); kalanYaz();
           }
@@ -9236,7 +9267,7 @@
   //   ad / tel / not: yazı alanları · kaynak: "Nereden geldi?" kimliği (kilitliyse dokunulmaz) · kaynakSabit: seçili kaynak değişmez
   //   kisi / tutar / kapora: { alan, oku(), yaz(n), elle() } (yoksa null) · kaporaNotYeri: kapora alanı yoksa notun yeri
   //   tarih: { giris(), cikis(), kilitli, kilitAd, degis(g,c) → hata metni | null }
-  var BELGE={ is:null, sure:40000, enBuyuk:5*1024*1024 };
+  var BELGE={ is:null, sure:40000, enBuyuk:5*1024*1024, bekleyen:null };
   function belgeKullanilir(){ return !!(window.VT && VT.girisli && VT.girisli() && S.cfg && S.cfg.url); }
   function belgeHTML(){
     if(!belgeKullanilir()) return "";
@@ -9269,6 +9300,8 @@
     sec.addEventListener("click",function(e){
       var b=e.target.closest("[data-bd]"); if(!b) return;
       if(b.dataset.bd==="metin"){ mA.classList.remove("hide"); try{ mt.focus({preventScroll:true}); }catch(x){ mt.focus(); } return; }
+      // 52.6: uygulamada galeri / kamera doğrudan (Capacitor Camera); webde ve PDF'te dosya seçici
+      if((b.dataset.bd==="galeri" || b.dataset.bd==="kamera") && window.VTNative && VTNative.fotoAl){ belgeFoto(b.dataset.bd,A); return; }
       belgeDosyaSec(b.dataset.bd,function(f){ belgeDosya(f,A); });
     });
     document.getElementById("bd-oku").onclick=function(){
@@ -9279,6 +9312,27 @@
     // kullanıcı kaynağı kendisi seçtiyse belge değiştirmez
     var kn=A.kaynak && document.getElementById(A.kaynak);
     if(kn) kn.addEventListener("click",function(e){ if(e.target.closest("[data-kanal]")) kn._elle=true; });
+    // 52.5 / 53: başka yerde okunmuş belge bu formu bekliyorsa (çakışmada "Bilgileri ona ekle") form açılınca uygulanır
+    if(BELGE.bekleyen){ var bk=BELGE.bekleyen; BELGE.bekleyen=null; setTimeout(function(){ if(document.body.contains(kutu)) belgeUygula(bk.a,A,{onayli:true}); },60); }
+  }
+  function belgeFoto(tur,A){
+    VTNative.fotoAl(tur).then(function(f){
+      if(!f || !f.veri) return;
+      belgeBasla(A,function(){ return {tur:"resim", mime:f.mime, veri:f.veri}; });
+    },function(e){
+      var m=String((e && e.message) || e || "");
+      if(/cancel/i.test(m)) return;   // kullanıcı vazgeçti: sessiz
+      if(/denied|permission|not authorized|restricted/i.test(m)) return belgeIzinHata(A,tur);
+      belgeHata(A,cev(/simulator/i.test(m) ? "Kamera bu cihazda kullanılamıyor." : "Bu fotoğraf açılamadı. Ekran görüntüsü ya da JPEG deneyin."));
+    });
+  }
+  // 52.6: izin reddedildi → kısa açıklama + "Ayarları aç"
+  function belgeIzinHata(A,tur){
+    var s=document.getElementById("bd-sonuc"); if(!s) return;
+    s.innerHTML='<div class="bdHata" role="alert"><span></span>'+(window.VTNative && VTNative.ayarlariAc ? ' <button type="button" class="linkBtn" id="bd-ayarlar">'+esc(cev("Ayarları aç"))+"</button>" : "")+"</div>";
+    s.firstChild.firstChild.textContent=cev(tur==="kamera" ? "Kameraya izin verilmedi. Ayarlar'dan açabilirsiniz." : "Fotoğraflara izin verilmedi. Ayarlar'dan açabilirsiniz.");
+    var ay=document.getElementById("bd-ayarlar"); if(ay) ay.onclick=function(){ VTNative.ayarlariAc(); };
+    titret("belge_hata");
   }
   function belgeDosyaSec(tur,cb){
     var i=document.createElement("input");
@@ -9403,13 +9457,41 @@
     });
   }
   // "12–15 Ağustos" · "30 Temmuz – 2 Ağustos"
-  function belgeAralik(g,c){
+  // 52.4: yil → yıl da yazılır ("16–21 Ağustos 2026"; yıl farklıysa iki yıl)
+  function belgeAralik(g,c,yil){
     var a=g?parse(g):null, b=c?parse(c):null;
     if(a && b){
-      if(a.getMonth()===b.getMonth() && a.getFullYear()===b.getFullYear()) return a.getDate()+"–"+b.getDate()+" "+AYLAR[b.getMonth()];
-      return a.getDate()+" "+AYLAR[a.getMonth()]+" – "+b.getDate()+" "+AYLAR[b.getMonth()];
+      var y2=yil?" "+b.getFullYear():"", y1=yil && a.getFullYear()!==b.getFullYear() ? " "+a.getFullYear() : "";
+      if(a.getMonth()===b.getMonth() && a.getFullYear()===b.getFullYear()) return a.getDate()+"–"+b.getDate()+" "+AYLAR[b.getMonth()]+y2;
+      return a.getDate()+" "+AYLAR[a.getMonth()]+y1+" – "+b.getDate()+" "+AYLAR[b.getMonth()]+y2;
     }
-    var t=a||b; return t ? t.getDate()+" "+AYLAR[t.getMonth()] : "";
+    var t=a||b; return t ? t.getDate()+" "+AYLAR[t.getMonth()]+(yil?" "+t.getFullYear():"") : "";
+  }
+  // 52.5: "Ahmet Yılmaz" → "Ahmet Y."
+  function kisaAd(ad){ var p=String(ad||"").trim().split(/\s+/); return p.length>1 ? p[0]+" "+p[p.length-1].charAt(0).toLocaleUpperCase("tr")+"." : p[0]||""; }
+  // 52.5: belge tarihleri neye çarpıyor? (gün dönümü — bizim çıkış = onların girişi — çakışma değildir, gece modeli zaten izin verir)
+  //  {tur:"ical", rez|blok, kanalDen} aynı tarihli bağlı takvim kaydı · {tur:"rez", rez, gece} elle girilmiş rezervasyon ·
+  //  {tur:"blok", blok, kanalAd} tarihleri farklı dış takvim satışı · null
+  function belgeCakisma(v,g1,c1,haric){
+    if(!v || !g1 || !c1) return null;
+    var bl=(DT.bloklar[v.id]||[]).filter(function(b){ return b.tur!=="kapali" && b.bas<c1 && g1<b.bit; });
+    var rl=(v.rez||[]).filter(function(r){ return r.id!==haric && r.start<c1 && g1<r.end; });
+    var bagliMi=function(r){ return bl.some(function(b){ return b.bagli===r.id; }) || (r.kaynak && r.kaynak!=="direkt"); };
+    var ayni=rl.filter(function(r){ return r.start===g1 && r.end===c1 && bagliMi(r); })[0];
+    var kDen=function(k){ return (KANAL[k] && k!=="direkt") ? KANAL[k].den : cev("bağlı takvimden"); };
+    if(ayni) return {tur:"ical", rez:ayni, kanalDen:kDen(ayni.kaynak)};
+    var ab=bl.filter(function(b){ return b.bas===g1 && b.bit===c1; })[0];
+    if(ab && !rl.length){
+      var br=ab.bagli && (v.rez||[]).filter(function(r){ return r.id===ab.bagli; })[0];
+      return br ? {tur:"ical", rez:br, kanalDen:kDen(br.kaynak)} : {tur:"ical", blok:ab, kanalDen:kDen(dtTakvimKanal(v.id,ab.takvim))};
+    }
+    if(rl.length){
+      var r=rl.sort(function(a,b){ return a.start<b.start?-1:1; })[0], gb=r.start>g1?r.start:g1;
+      return {tur:"rez", rez:r, gece:gb};
+    }
+    var dk=bl.filter(function(b){ return !(b.bagli && (v.rez||[]).some(function(r){ return r.id===b.bagli; })); })[0];
+    if(dk) return {tur:"blok", blok:dk, kanalAd:dtTakvimAd(v.id,dk.takvim)};
+    return null;
   }
   function kanalSecYap(id,k){
     var el=document.getElementById(id); if(!el) return;
@@ -9418,8 +9500,20 @@
     var s=el.querySelector(".secili");
     if(s) try{ var sx=s.getBoundingClientRect(), ex=el.getBoundingClientRect(); if(sx.right>ex.right-8 || sx.left<ex.left) el.scrollLeft+=sx.left-ex.left-16; }catch(e){}
   }
-  function belgeUygula(a,A){
+  function belgeUygula(a,A,secenek){
     var kok=A.kok.closest(".sheet")||document;
+    // 52.4: belge tarihleri geçmişteyse önce sorulur (yanlış belge olabilir); "Yine de kullan" demeden hiçbir alan dolmaz
+    var bugunK=fmt(today), sonTarih=a.cikis_tarihi||a.giris_tarihi;
+    if(!(secenek && secenek.onayli) && sonTarih && sonTarih<bugunK){
+      var s0=document.getElementById("bd-sonuc");
+      s0.innerHTML='<div class="bdUyari" role="alert"><div>'+esc(cev("Belgedeki tarihler geçmişte ("+belgeAralik(a.giris_tarihi,a.cikis_tarihi,true)+"). Yanlış belge olabilir."))+"</div>"+
+        '<div class="bdDugmeler"><button type="button" class="big" id="bd-gecmisKullan">'+esc(cev("Yine de kullan"))+"</button>"+
+        '<button type="button" class="big ghost" id="bd-gecmisVaz">'+esc(cev("Vazgeç"))+"</button></div></div>";
+      document.getElementById("bd-gecmisKullan").onclick=function(){ belgeUygula(a,A,{onayli:true}); };
+      document.getElementById("bd-gecmisVaz").onclick=function(){ s0.innerHTML=""; };
+      titret("belge_hata"); rhBildir("belge:okundu");
+      return;
+    }
     Array.prototype.forEach.call(kok.querySelectorAll(".belgeFark, .belgeKontrol"),function(e){ e.remove(); });
     var emin={}; (a.emin_olunmayanlar||[]).forEach(function(k){ emin[k]=1; });
     var n=0, farkSay=0;
@@ -9433,6 +9527,7 @@
       if(kontrol){
         var lab=el.querySelector(LAB) || (el.classList.contains("anahtar") ? el.firstElementChild : el);
         lab.insertAdjacentHTML("beforeend",'<span class="belgeKontrol">'+esc(cev("kontrol edin"))+"</span>");
+        var uk=lab.closest && lab.closest(".ucretKart"); if(uk) requestAnimationFrame(function(){ ucDarAyar(uk); });   // 52.3: etiket eklenince yeniden ölç
         el.addEventListener("input",function(){ var k=el.querySelector(".belgeKontrol"); if(k) k.remove(); },{once:true});
       }
     };
@@ -9464,10 +9559,19 @@
     // para: TRY değilse çevrilmez, alana yazılmaz; yalnız not
     var pb=a.para_birimi||"TRY";
     var paraYaz=function(x,birim){ return birim==="TRY" ? para(x) : binlik(Math.round(x))+" "+birim; };
-    if(A.tutar && a.toplam_tutar!=null && a.toplam_tutar>0){
-      if(pb!=="TRY") fark(A.tutar.alan,cev("Belgede "+paraYaz(a.toplam_tutar,pb)+" yazıyor."));
-      else if(!A.tutar.elle()){ A.tutar.yaz(a.toplam_tutar); isaretle(A.tutar.alan,emin.toplam_tutar||!a.para_birimi); n++; }
-      else if(Math.round(A.tutar.oku())!==Math.round(a.toplam_tutar)) fark(A.tutar.alan,cev("Belgede")+": "+para(a.toplam_tutar));
+    // 52.3: belgedeki döküm (konaklama + ek ücretler + depozito) formun kendi hesabının yerine geçer; tutarlar hep "kontrol edin"
+    var ekler=(a.ek_ucretler||[]).filter(function(e){ return e && e.tutar>0; }), ekTop=ekler.reduce(function(t,e){ return t+e.tutar; },0);
+    var konak = a.konaklama_tutari!=null ? a.konaklama_tutari : (a.toplam_tutar!=null ? Math.max(0,a.toplam_tutar-ekTop) : null);
+    var belgeToplami = a.toplam_tutar!=null ? a.toplam_tutar : (konak!=null ? konak+ekTop : null);
+    var bGece = a.gece || (a.giris_tarihi && a.cikis_tarihi ? Math.round((parse(a.cikis_tarihi)-parse(a.giris_tarihi))/86400000) : null);
+    if(A.tutar && belgeToplami!=null && belgeToplami>0){
+      if(pb!=="TRY") fark(A.tutar.alan,cev("Belgede "+paraYaz(belgeToplami,pb)+" yazıyor."));
+      else if(!A.tutar.elle()){
+        if(A.tutar.belge && konak!=null) A.tutar.belge({gece:bGece, konaklama:konak, ekler:ekler, depozito:a.depozito});
+        else A.tutar.yaz(belgeToplami);
+        isaretle(A.tutar.alan,true); n++;
+      }
+      else if(Math.round(A.tutar.oku())!==Math.round(belgeToplami)) fark(A.tutar.alan,cev("Belgede")+": "+para(belgeToplami));
     }
     if(a.alinan_odeme!=null && a.alinan_odeme>0 && (A.kapora || A.kaporaNotYeri)){
       var kpYer=A.kapora ? A.kapora.alan : A.kaporaNotYeri;
@@ -9479,6 +9583,19 @@
     // not: rezervasyon kodu, giriş saati, bebek, evcil hayvan, özel istek
     var np=[];
     if(a.rezervasyon_kodu) np.push(cev("Kod")+" "+a.rezervasyon_kodu);
+    // 52.3: ödeme planı (kaydedilecek ayrı sütun yok: nota yazılır, PROJE_DURUMU'nda veritabanı önerisi)
+    var odemeL=[];
+    if(pb==="TRY"){
+      var kanalDen=(a.kaynak && KANAL[a.kaynak] && a.kaynak!=="direkt") ? KANAL[a.kaynak].den : cev("Platformdan");
+      if(a.kalan_odeme>0){
+        var girisMi=!a.kalan_odeme_tarihi || a.kalan_odeme_tarihi===a.giris_tarihi;
+        odemeL.push(cev((girisMi?"Girişte misafirden alınacak ":"Misafirden alınacak ")+para(a.kalan_odeme))+(a.kalan_odeme_tarihi?" ("+belgeAralik(a.kalan_odeme_tarihi)+")":""));
+      }
+      if(a.platformdan_gelecek>0) odemeL.push(cev(kanalDen+" gelecek "+para(a.platformdan_gelecek)));
+      if(ekler.length && !(A.tutar && A.tutar.belge)) ekler.forEach(function(e){ np.push(e.ad+" "+para(e.tutar)); });
+      else if(ekler.length) np.push(ekler.map(function(e){ return e.ad+" "+para(e.tutar); }).join(", "));
+    }
+    odemeL.forEach(function(x){ np.push(x); });
     if(a.giris_saati) np.push(cev("Giriş saati")+" "+a.giris_saati);
     if(+a.bebek>0) np.push(cev(a.bebek+" bebek"));
     if(+a.evcil>0) np.push(cev(a.evcil+" evcil hayvan"));
@@ -9490,13 +9607,17 @@
       var sg=A.tarih.giris(), sc=A.tarih.cikis();
       uyusmaz=!!((tg && tg!==sg) || (tc && tc!==sc));
     }
-    var bos=!["misafir_adi","telefon","yetiskin","cocuk","giris_tarihi","cikis_tarihi","toplam_tutar","alinan_odeme","kaynak","not","rezervasyon_kodu"]
+    var bos=!["misafir_adi","telefon","yetiskin","cocuk","giris_tarihi","cikis_tarihi","toplam_tutar","alinan_odeme","kaynak","not","rezervasyon_kodu","konaklama_tutari","kalan_odeme","platformdan_gelecek"]
       .some(function(k){ return a[k]!=null && a[k]!==""; });
     if(bos) return belgeHata(A,cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
     if(n) html+='<div class="bdOzet">'+ikon("tik-daire",{boy:20})+"<span>"+esc(cev("Belgeden "+n+" bilgi alındı. Kontrol edip Kaydet'e basın."))+"</span></div>";
     else html+='<div class="bdOzet">'+ikon("bilgi-i",{boy:20})+"<span>"+esc(cev(farkSay||uyusmaz ? "Formdaki bilgiler korundu. Belgedeki farklar notla gösterildi." : "Belgedeki bilgiler formdakilerle aynı."))+"</span></div>";
+    if(odemeL.length) html+='<div class="bdOdeme"><div class="bdOdemeBas">'+esc(cev("Belgedeki ödeme planı"))+' <span class="belgeKontrol">'+esc(cev("kontrol edin"))+"</span></div>"+
+      odemeL.map(function(x){ return "<div>"+esc(x)+"</div>"; }).join("")+'<div class="sm muted">'+esc(cev("Not alanına da yazıldı."))+"</div></div>";
     if(uyusmaz){
-      html+='<div class="bdUyari" id="bd-tarihUyari" role="alert"><div>'+esc(cev("Belgedeki tarihler "+belgeAralik(tg,tc)+", seçili tarihler "+belgeAralik(A.tarih.giris(),A.tarih.cikis())+"."))+"</div>"+
+      // 52.4: yıl her zaman yazılır; yıl belgede yazmıyorsa "kontrol edin"
+      html+='<div class="bdUyari" id="bd-tarihUyari" role="alert"><div>'+esc(cev("Belgede "+belgeAralik(tg,tc,true)+", seçili "+belgeAralik(A.tarih.giris(),A.tarih.cikis(),true)+"."))+
+        (a.yil_yazili===false || emin.giris_tarihi || emin.cikis_tarihi ? ' <span class="belgeKontrol">'+esc(cev("yıl belgede yazmıyor, kontrol edin"))+"</span>" : "")+"</div>"+
         (A.tarih.kilitli ? '<div class="sm">'+esc(cev(A.tarih.kilitAd ? "Tarihler "+A.tarih.kilitAd+" takviminden geliyor, burada değiştirilemez." : "Tarihler burada değiştirilemez."))+"</div>"
           : (tg && tc && tg<tc ? '<button type="button" class="big" id="bd-tarihKullan">'+esc(cev("Belgedekini kullan"))+"</button>" : ""))+
         '<div class="sm" id="bd-tarihHata"></div></div>';
@@ -9504,6 +9625,9 @@
     s.innerHTML=html;
     var tk=document.getElementById("bd-tarihKullan");
     if(tk) tk.onclick=function(){
+      // 52.5: dolu güne çarpıyorsa kim / hangi gece / ne yapılabilir; "sabahı dolu" gibi iç terimler gösterilmez
+      var ck=belgeCakisma(aktif(),tg,tc,A.tarih.haric);
+      if(ck){ belgeCakismaGoster(ck,a,A,tg,tc); titret("belge_hata"); return; }
       var h=A.tarih.degis(tg,tc);
       if(h){ document.getElementById("bd-tarihHata").textContent=h; titret("belge_hata"); return; }
       var u=document.getElementById("bd-tarihUyari");
@@ -9512,6 +9636,49 @@
     };
     titret(n ? "belge_tamam" : "secim");
     rhBildir("belge:okundu");
+  }
+  // 52.5: çakışma mesajı ve çözüm düğmeleri (#bd-tarihHata yerinde)
+  function belgeCakismaGoster(ck,a,A,tg,tc){
+    var el=document.getElementById("bd-tarihHata"); if(!el) return;
+    var v=aktif(), h="", ar=function(r){ return belgeAralik(r.start||r.bas,r.end||r.bit); };
+    if(ck.tur==="ical"){
+      h='<div class="bdCakisma"><div>'+esc(cev("Bu tarihlerde "+ck.kanalDen+" gelen bir rezervasyon zaten var ("+belgeAralik(tg,tc)+"). Belgedeki bilgileri ona ekleyelim mi?"))+"</div>"+
+        '<div class="bdDugmeler"><button type="button" class="big" id="bd-onaEkle">'+esc(cev("Bilgileri ona ekle"))+"</button>"+
+        '<button type="button" class="big ghost" id="bd-ckVaz">'+esc(cev("Vazgeç"))+"</button></div></div>";
+    } else if(ck.tur==="rez"){
+      var ge=parse(ck.gece), gs=addDays(ge,1);
+      var gAd=ge.getMonth()===gs.getMonth() ? ge.getDate()+"→"+gs.getDate()+" "+AYLAR[gs.getMonth()] : ge.getDate()+" "+AYLAR[ge.getMonth()]+"→"+gs.getDate()+" "+AYLAR[gs.getMonth()];
+      h='<div class="bdCakisma"><div>'+esc(cev(gAd+" gecesi "+kisaAd(ck.rez.guest)+" kalıyor ("+ar(ck.rez)+")."))+"</div>"+
+        '<div class="bdDugmeler"><button type="button" class="big" id="bd-rezAc">'+esc(cev("O rezervasyonu aç"))+"</button>"+
+        '<button type="button" class="big ghost" id="bd-tarihDuzelt">'+esc(cev("Tarihleri düzelt"))+"</button></div></div>";
+    } else {
+      h='<div class="bdCakisma"><div>'+esc(cev(belgeAralik(tg,tc)+" arasında "+ekDe(ck.kanalAd)+" satılmış gün var ("+ar(ck.blok)+")."))+"</div>"+
+        '<div class="bdDugmeler"><button type="button" class="big ghost" id="bd-tarihDuzelt">'+esc(cev("Tarihleri düzelt"))+"</button></div></div>";
+    }
+    el.innerHTML=h;
+    var fo=A.kok.closest(".overlay");
+    var formuBirak=function(){ if(fo){ fo._kapatSor=null; fo._formIlk=null; } };
+    var b1=document.getElementById("bd-onaEkle");
+    if(b1) b1.onclick=function(){
+      // var olan kaydı güncelleyen form belgeyle dolu açılır (yeni kayıt açılmaz, çift rezervasyon olmaz); kaydetmeyi kullanıcı yapar
+      BELGE.bekleyen={a:a}; formuBirak();
+      if(ck.rez) duzenleSheet(ck.rez); else dtMisafirFormu(v,ck.blok);
+    };
+    var b2=document.getElementById("bd-ckVaz"); if(b2) b2.onclick=function(){ el.innerHTML=""; };
+    var b3=document.getElementById("bd-rezAc"); if(b3) b3.onclick=function(){ formuBirak(); detay(ck.rez); };
+    var b4=document.getElementById("bd-tarihDuzelt");
+    if(b4) b4.onclick=function(){
+      // seçimi kendiliğinden kaydırmaz: takvimde belge tarihleri ve çakışan günler gösterilir, kullanıcı yeniden seçer
+      formuBirak(); kapat(); S.secim=null; S.start=null;
+      var d=parse(tg); S.cursor=new Date(d.getFullYear(),d.getMonth(),1); ciz();
+      var ck2=ck.rez||ck.blok, bas=ck2.start||ck2.bas, bit=ck2.end||ck2.bit;
+      setTimeout(function(){
+        for(var x=parse(tg<bas?tg:bas); fmt(x)<(tc>bit?tc:bit); x=addDays(x,1)){ var c=document.querySelector('#grid .cell[data-k="'+fmt(x)+'"]'); if(c) c.classList.add("yeniParla"); }
+        var c0=document.querySelector('#grid .cell[data-k="'+tg+'"]'); if(c0) try{ c0.scrollIntoView({block:"center", behavior:azHareket()?"auto":"smooth"}); }catch(e){}
+        setTimeout(function(){ Array.prototype.forEach.call(document.querySelectorAll(".cell.yeniParla"),function(c){ c.classList.remove("yeniParla"); }); },1600);
+      },350);
+      bildir(cev("Belgedeki tarihler "+belgeAralik(tg,tc)+". Çakışan günleri takvimde gösterdik; tarihleri seçip yeniden deneyin."),5000,"bilgi");
+    };
   }
   // 49.3: ilk kullanımda bir kez kısa bilgi: "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?" (Devam / Vazgeç).
   // "Devam" cihazda hatırlanır; "Vazgeç" hiçbir şey göndermez (düğmeye yeniden basılınca yine sorulur).
@@ -9973,10 +10140,14 @@
       kisi:{ alan:dzP.closest(".field"), elle:function(){ return !!dzP.value.trim(); }, oku:function(){ return sayi(dzP.value); },
         yaz:function(n){ dzP.value=String(n); dzP.dispatchEvent(new Event("input",{bubbles:true})); } },
       tutar:dzT ? { alan:dzT.closest(".ttSatir"), elle:function(){ return !!sayi(dzT.value); }, oku:function(){ return sayi(dzT.value); },
-        yaz:function(n){ dzT.value=binlik(n); dzT.dispatchEvent(new Event("input",{bubbles:true})); } } : null,
+        yaz:function(n){ dzT.value=binlik(n); dzT.dispatchEvent(new Event("input",{bubbles:true})); },
+        belge:function(d){   // 52.3: konaklama · ek ücret (toplamı) · depozito ayrı alanlarına
+          var yz=function(id,n){ var e=document.getElementById(id); if(e && n!=null){ e.value=n?binlik(n):""; e.dispatchEvent(new Event("input",{bubbles:true})); } };
+          yz("dz-tutar",d.konaklama); yz("dz-ek",d.ekler.reduce(function(a,e){ return a+e.tutar; },0)); if(d.depozito!=null) yz("dz-dep",d.depozito);
+        } } : null,
       kapora:null, kaporaNotYeri:dzT ? document.getElementById("dz-tutarlar") : null,
       tarih:{ giris:function(){ return document.getElementById("dz-bas").value; }, cikis:function(){ return document.getElementById("dz-bit").value; },
-        kilitli:false, degis:function(g1,c1){ dzTarih("dz-bas",g1); dzTarih("dz-bit",c1); return null; } }
+        kilitli:false, haric:r.id, degis:function(g1,c1){ dzTarih("dz-bas",g1); dzTarih("dz-bit",c1); return null; } }
     });
     document.getElementById("dz-kaydet").onclick=function(){
       var b1=document.getElementById("dz-bas").value;

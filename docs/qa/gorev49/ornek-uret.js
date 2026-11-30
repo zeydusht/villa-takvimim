@@ -1,6 +1,7 @@
 // Görev 49.4 — sahte örnek belgeleri üretir (gerçek kişi bilgisi yok; hepsinde "ÖRNEK" damgası).
 // Kullanım: node docs/qa/gorev49/ornek-uret.js   (playwright-core + Chromium gerekir)
 // Çıktı: docs/qa/gorev49/ornekler/{airbnb-onay.pdf, booking-ekran.png, whatsapp-mesaj.txt, el-yazisi-form.jpg}
+// Görev 52: node docs/qa/gorev49/ornek-uret.js villasepeti → villasepeti-form.png + villasepeti-form.txt
 const { chromium } = require("playwright-core");
 const fs = require("fs"), path = require("path");
 const KLAS = path.join(__dirname, "ornekler");
@@ -63,8 +64,46 @@ ${[["Ad Soyad", "Mehmet Öztürk"], ["Telefon", "0533 222 44 55"], ["Giriş", "2
     `<span style="font:52px 'Segoe Print','Ink Free',cursive;color:#1B2A6B;transform:rotate(${(Math.random() * 2 - 1).toFixed(1)}deg);display:inline-block">${b}</span></div>`).join("")}
 </div></body></html>`;
 
+// 5) Görev 52: Villasepeti "Rezervasyon Formu" düzeni (uydurma isimler; logo yerine yalnız yazı). Ok gösterimli ödemeler,
+//    "undefined" yazısı ve depozito gerçek formdaki gibi.
+const vsSatir = (a, b, k) => `<tr><td style="padding:7px 0;color:#555;width:58%">${a}</td><td style="text-align:right;${k ? "font-weight:700" : ""}">${b}</td></tr>`;
+const villasepetiMetin = [
+  "VİLLA SEPETİ", "Rezervasyon Formu", "",
+  "Ev Bilgileri", "Kalkan · Villa Mersin Çiçeği · 8 kişi, 4 yatak odası, özel havuz", "Ev sahibi adı soyadı: Hakan Demirtaş", "",
+  "Rezervasyon Bilgileri", "Rezervasyon kodu: VS4K7P2Q", "Misafir adı soyadı: Derya Kılınç", "Konaklayacak kişi sayısı: 2 yetişkin",
+  "Eve giriş tarihi: 16 Ağustos 2026, Pazar, 16:00", "Evden çıkış tarihi: 21 Ağustos 2026, Cuma, 10:00", "Konaklama: 5 gece", "",
+  "Ödeme Bilgileri", "14.400,2 ₺ x 5 gece  72.001 ₺", "Temizlik Ücreti  5.000 ₺", "Toplam Ücret  77.001 ₺",
+  "VS > ES Kalan Ödeme(undefined)  15.088 ₺", "Mis > ES Ödeme (16.08.2026)  61.913 ₺",
+  "Hasar depozitosu  5.000 ₺ — Eve girişte alınan ve hasar yok ise çıkışta iade edilen bedeldir.",
+].join("\n");
+const villasepeti = `<html><body style="margin:0;font:15px/1.5 Arial,sans-serif;color:#222;background:#fff">${DAMGA}
+<div style="background:#F47B20;color:#fff;padding:46px 20px 16px"><div style="font:900 30px Arial;letter-spacing:.06em">VİLLA SEPETİ</div>
+<div style="font:600 16px Arial;opacity:.95">Rezervasyon Formu</div></div>
+<div style="padding:14px 20px">
+<div style="font:700 17px Arial;margin:6px 0">Ev Bilgileri</div>
+<div style="color:#444">Kalkan · Villa Mersin Çiçeği · 8 kişi, 4 yatak odası, özel havuz</div>
+<div style="color:#444;margin-bottom:10px">Ev sahibi adı soyadı: Hakan Demirtaş</div>
+<div style="font:700 17px Arial;margin:12px 0 4px">Rezervasyon Bilgileri</div>
+<table style="border-collapse:collapse;width:100%">${vsSatir("Rezervasyon kodu", "VS4K7P2Q")}${vsSatir("Misafir adı soyadı", "Derya Kılınç")}
+${vsSatir("Konaklayacak kişi sayısı", "2 yetişkin")}${vsSatir("Eve giriş tarihi", "16 Ağustos 2026, Pazar, 16:00")}
+${vsSatir("Evden çıkış tarihi", "21 Ağustos 2026, Cuma, 10:00")}${vsSatir("Konaklama", "5 gece")}</table>
+<div style="font:700 17px Arial;margin:14px 0 4px">Ödeme Bilgileri</div>
+<table style="border-collapse:collapse;width:100%">${vsSatir("14.400,2 ₺ x 5 gece", "72.001 ₺")}${vsSatir("Temizlik Ücreti", "5.000 ₺")}
+${vsSatir("Toplam Ücret", "77.001 ₺", 1)}${vsSatir("VS &gt; ES Kalan Ödeme(undefined)", "15.088 ₺")}${vsSatir("Mis &gt; ES Ödeme (16.08.2026)", "61.913 ₺")}
+${vsSatir("Hasar depozitosu", "5.000 ₺")}</table>
+<div style="font-size:12px;color:#777;margin-top:4px">Eve girişte alınan ve hasar yok ise çıkışta iade edilen bedeldir.</div>
+</div></body></html>`;
+
 (async () => {
   // Playwright sürümüne uyan Chromium yoksa CHROME ortam değişkeniyle bir Chrome yolu verilebilir
+  // "node ornek-uret.js villasepeti": yalnız Görev 52 örneği (diğer dosyalar yeniden yazılmaz)
+  if (process.argv.includes("villasepeti")) {
+    const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+    const v = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+    await v.setContent(villasepeti); await v.screenshot({ path: path.join(KLAS, "villasepeti-form.png"), fullPage: true });
+    fs.writeFileSync(path.join(KLAS, "villasepeti-form.txt"), villasepetiMetin + "\n");
+    await b.close(); console.log("villasepeti-form.png / .txt"); return;
+  }
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const p = await b.newPage();
   await p.setContent(airbnb); await p.pdf({ path: path.join(KLAS, "airbnb-onay.pdf"), format: "A4", printBackground: true });

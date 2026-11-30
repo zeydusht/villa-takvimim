@@ -1,0 +1,22 @@
+VİLLA SEPETİ
+Rezervasyon Formu
+
+Ev Bilgileri
+Kalkan · Villa Mersin Çiçeği · 8 kişi, 4 yatak odası, özel havuz
+Ev sahibi adı soyadı: Hakan Demirtaş
+
+Rezervasyon Bilgileri
+Rezervasyon kodu: VS4K7P2Q
+Misafir adı soyadı: Derya Kılınç
+Konaklayacak kişi sayısı: 2 yetişkin
+Eve giriş tarihi: 16 Ağustos 2026, Pazar, 16:00
+Evden çıkış tarihi: 21 Ağustos 2026, Cuma, 10:00
+Konaklama: 5 gece
+
+Ödeme Bilgileri
+14.400,2 ₺ x 5 gece  72.001 ₺
+Temizlik Ücreti  5.000 ₺
+Toplam Ücret  77.001 ₺
+VS > ES Kalan Ödeme(undefined)  15.088 ₺
+Mis > ES Ödeme (16.08.2026)  61.913 ₺
+Hasar depozitosu  5.000 ₺ — Eve girişte alınan ve hasar yok ise çıkışta iade edilen bedeldir.
