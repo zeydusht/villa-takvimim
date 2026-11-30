@@ -1,6 +1,9 @@
-// Yayındaki "bildirim" Edge Function'ının kopyası (v5, PM 30 Kasım'da Supabase'ten aldı). Web Push (VAPID) gönderir.
-// Görev 55 bunu iPhone (APNs) bildirimleriyle genişletecek. Deploy yalnız PM.
+// "bildirim" Edge Function'ı: yayındaki v5 (PM 30 Kasım'da Supabase'ten aldı) + Görev 55.3 iPhone (APNs) bildirimleri.
+// Web Push (VAPID) gönderimi v5 ile aynı. APNs: kuyruk bildirim_kuyrugu_tum() (docs/VERITABANI_GOREV55.sql) — SQL henüz
+// uygulanmadıysa eski bildirim_kuyrugu()'na döner (yalnız Web Push). APNS_* sırları yoksa APNs adımı atlanır.
+// Deploy yalnız PM.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { apnsAyar, apnsGonder, type ApnsSatir } from "./apns.ts";
 
 Deno.serve(async (istek) => {
   const yanit = (o: unknown, kod = 200) =>
@@ -46,19 +49,27 @@ Deno.serve(async (istek) => {
 
     // 3) Veritabanından kuyruk alınabiliyor mu?
     const db = createClient(URL_, SERVIS, { auth: { persistSession: false } });
-    const sonuc = await db.rpc("bildirim_kuyrugu");
+    // 55.2: web + apns satırları; fonksiyon yoksa (SQL uygulanmadı) eski kuyruk. İkisi birlikte ÇAĞRILMAZ (kuyruk bir kez işaretlenir).
+    let sonuc = await db.rpc("bildirim_kuyrugu_tum");
+    let tumVar = !sonuc.error;
+    if (sonuc.error && /bildirim_kuyrugu_tum|function|schema cache|does not exist/i.test(sonuc.error.message || "")) {
+      sonuc = await db.rpc("bildirim_kuyrugu");
+      tumVar = false;
+    }
     if (sonuc.error) {
       return yanit({ adim: "veritabani", durum: "hata", mesaj: sonuc.error.message });
     }
-    const liste: any[] = sonuc.data ?? [];
-    if (!liste.length) {
+    const hepsi: any[] = sonuc.data ?? [];
+    const liste: any[] = hepsi.filter((s) => !s.tur || s.tur === "web");
+    const apnsListe: ApnsSatir[] = hepsi.filter((s) => s.tur === "apns" && s.token);
+    if (!hepsi.length) {
       return yanit({
         adim: "kuyruk", durum: "bos",
         aciklama: "Gonderilecek bildirim yok. Bugun/yarin tarihli rezervasyon ve kayitli cihaz gerekli."
       });
     }
 
-    // 4) Gönder
+    // 4) Gönder (Web Push)
     let gonderilen = 0, temizlenen = 0;
     const hatalar: string[] = [];
 
@@ -80,7 +91,18 @@ Deno.serve(async (istek) => {
       }
     }
 
-    return yanit({ adim: "bitti", toplam: liste.length, gonderilen, temizlenen, hatalar });
+    // 5) 55.3 APNs (iPhone uygulaması). Sırlar yoksa atlanır; Web Push sonucu değişmez.
+    const apns = { kuyruk: tumVar, ayar: false, toplam: apnsListe.length, gonderilen: 0, temizlenen: 0 };
+    const ayar = apnsAyar((ad) => Deno.env.get(ad));
+    if (ayar && apnsListe.length) {
+      apns.ayar = true;
+      const a = await apnsGonder(apnsListe, ayar, fetch);
+      apns.gonderilen = a.gonderilen;
+      for (const t of a.silinecek) { await db.from("cihaz_token").delete().eq("token", t); apns.temizlenen++; }
+      hatalar.push(...a.hatalar);   // yalnız durum kodu ve Apple'ın nedeni (token yok)
+    } else if (ayar) apns.ayar = true;
+
+    return yanit({ adim: "bitti", toplam: liste.length, gonderilen, temizlenen, apns, hatalar });
   } catch (e: any) {
     return yanit({ adim: "beklenmeyen", mesaj: String(e), yigin: e?.stack ?? null });
   }

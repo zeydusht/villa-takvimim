@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Görev 55.1: iPhone bildirimleri. Bu dosya HENÜZ projeye bağlı değil (CODE_SIGN_ENTITLEMENTS yok): Apple'da App ID'ye
+     Push Notifications yeteneği açılmadan bağlanırsa TestFlight derlemesi imzada düşer. Zeyd yeteneği açınca Claude Code
+     project.pbxproj'a CODE_SIGN_ENTITLEMENTS = App/App.entitlements (Debug + Release) ekleyip index.html'de APNS_ACIK=true yapar.
+     TestFlight / App Store = production. -->
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>production</string>
+</dict>
+</plist>

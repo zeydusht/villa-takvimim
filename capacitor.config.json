@@ -23,6 +23,9 @@
     },
     "Keyboard": {
       "resize": "none"
+    },
+    "PushNotifications": {
+      "presentationOptions": []
     }
   }
 }

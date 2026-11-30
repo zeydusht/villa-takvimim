@@ -140,6 +140,14 @@
     "Ayarları aç":"Open Settings", "Kameraya izin verilmedi. Ayarlar'dan açabilirsiniz.":"Camera access wasn't allowed. You can turn it on in Settings.",
     "Fotoğraflara izin verilmedi. Ayarlar'dan açabilirsiniz.":"Photo access wasn't allowed. You can turn it on in Settings.",
     "Kamera bu cihazda kullanılamıyor.":"The camera isn't available on this device.", "Platformdan":"From the platform", "bağlı takvimden":"from a linked calendar",
+    // Görev 55
+    "Misafir gelmeden 1 saat önce haber verelim mi?":"Shall we let you know 1 hour before guests arrive?",
+    "Giriş, çıkış ve yerleştirme hatırlatmaları telefonunuza gelir. İstediğiniz zaman Hesap → Bildirimler'den kapatabilirsiniz.":"Check-in, check-out and settling-in reminders come to your phone. You can turn them off any time in Account → Notifications.",
+    "Bildirimleri aç":"Turn on notifications", "Şimdi değil":"Not now",
+    "Bildirime izin verilmedi. Ayarlar'dan açabilirsiniz.":"Notifications weren't allowed. You can turn them on in Settings.",
+    "Bildirim açılamadı. Biraz sonra tekrar deneyin.":"Couldn't turn on notifications. Try again in a moment.",
+    "Bildirime izin verilmemiş. iPhone Ayarlar → Villa Takvimim → Bildirimler'den açabilirsiniz.":"Notifications aren't allowed. Turn them on in iPhone Settings → Villa Takvimim → Notifications.",
+    "İzin isteniyor…":"Asking for permission…",
     // Görev 53
     "Belgeden rezervasyon ekle":"Add booking from document", "Bu rezervasyon mu?":"Is this the booking?", "Evet, doldur":"Yes, fill it in",
     "Yine de doldur":"Fill in anyway", "Başka villa seç":"Choose another villa", "Hangi villa?":"Which villa?", "Takvimde göster":"Show on calendar",

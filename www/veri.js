@@ -581,6 +581,12 @@
     });
   };
 
+  // 55.1: iPhone bildirim token'ı (cihaz_token; docs/VERITABANI_GOREV55.sql). Token başka hesaptaysa bu hesaba geçer.
+  VT.cihazTokenKaydet = function (token) {
+    return VT.rpc("cihaz_token_kaydet", { p_token: token, p_platform: "ios", p_ortam: "production" });
+  };
+  VT.cihazTokenSil = function (token) { return VT.rpc("cihaz_token_sil", { p_token: token }); };
+
   // ---------------- destek modu: tek villa ----------------
   VT.kilitAl = function (villaId) { return VT.rpc("kilit_al", { p_villa: villaId }); };
   VT.kilitBirak = function (villaId) { return VT.rpc("kilit_birak", { p_villa: villaId }); };

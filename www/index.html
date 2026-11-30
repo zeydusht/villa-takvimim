@@ -1489,6 +1489,11 @@
   .bgDugmeler .big{flex:none}
   .bgVillalar{display:grid; gap:.5rem; margin-top:.5rem}
   .bgVillaSec{display:flex; align-items:center; gap:.75rem; text-align:left}
+  /* 55.1 bildirim izni kartı */
+  .pushKart{text-align:center; padding-top:.5rem}
+  .pushIk{width:4rem; height:4rem; margin:0 auto 1rem; border-radius:99px; background:var(--basili-zemin); color:var(--ok); display:flex; align-items:center; justify-content:center}
+  .pushBas{font-size:1.5rem; line-height:1.25; margin:0 0 .5rem}
+  .pushAlt{margin:0 0 1.25rem; line-height:1.45}
   .belgeDoldu::after{content:""; position:absolute; inset:-.375rem -.5rem; border-radius:var(--kose); background:var(--od-amber-zemin);
     z-index:-1; pointer-events:none; opacity:0; animation:bdSari 2.6s ease-out}
   @keyframes bdSari{0%,45%{opacity:1} to{opacity:0}}
@@ -5062,6 +5067,7 @@
     cakismaKartCiz();
     belgeGirisCiz();   // 53.1
     if(window.VTNative && VTNative.gelenBelge) setTimeout(belgeGelenDene,300);   // 54: paylaşılan belge bekliyorsa
+    if(!S.pushBasladi && S.villalar.length){ S.pushBasladi=true; setTimeout(pushBaslat,800); }   // 55.1
     if(S.villalar.length) h+='<div class="anaSuzYok hide" id="anaSuzYok"></div>';
     document.getElementById("villalar").innerHTML=h;
     anaAraKur();
@@ -9270,6 +9276,7 @@
       rhBildir("kaydedildi:rez");
       tamam(cev("Rezervasyon kaydedildi"));
       ilkAn("rez");
+      setTimeout(pushSor,2600);   // 55.1: ilk rezervasyondan sonra bir kez bildirim izni sorulur
       // 15.4: opsiyondan dönüştüyse opsiyon kalkar
       if(t.opsiyon && v.bilgi && Array.isArray(v.bilgi.opsiyonlar)){
         v.bilgi.opsiyonlar=v.bilgi.opsiyonlar.filter(function(x){ return x.id!==t.opsiyon.id; }); kaydet(); ciz();
@@ -10677,9 +10684,95 @@
         });
       };
     }
+  // ================= 55.1 iPHONE BİLDİRİMLERİ (APNs) =================
+  // APNS_ACIK: Apple'da App ID'ye Push Notifications yeteneği açılıp uygulamaya aps-environment entitlement'ı bağlanınca true
+  // (docs/PROJE_DURUMU.md, Görev 55). O zamana kadar uygulamada bildirimle ilgili hiçbir şey görünmez (Apple 2.1: yarım özellik yok).
+  var APNS_ACIK=false;
+  var PUSH_TOKEN="vt-push-token", PUSH_SORULDU="vt-bildirim-soruldu";
+  function pushHazir(){ return APNS_ACIK && !!(window.VTNative && VTNative.push) && document.documentElement.classList.contains("native"); }
+  function pushTokenKaydet(t){
+    if(!t || !(window.VT && VT.girisli && VT.girisli() && VT.cihazTokenKaydet)) return;
+    var eski=store.get(PUSH_TOKEN);
+    VT.cihazTokenKaydet(t).then(function(){ store.set(PUSH_TOKEN,t); if(eski && eski!==t && VT.cihazTokenSil) VT.cihazTokenSil(eski).catch(function(){}); },function(){});
+  }
+  window.addEventListener("vt-push-token",function(e){ if(pushHazir()) pushTokenKaydet(e.detail && e.detail.token); });
+  // uygulama açıkken gelen bildirim: iOS banner yerine uygulamanın bildirim kartı + titreşim (51.6)
+  window.addEventListener("vt-push-geldi",function(e){
+    if(!pushHazir()) return; var d=e.detail||{};
+    bildir((d.baslik?d.baslik+" · ":"")+(d.metin||""),5000,"bilgi");
+  });
+  // bildirime dokununca ilgili rezervasyon açılır (uygulama kapalıyken açıldıysa veriler yüklenince)
+  var PUSH_AC={d:null, t:0};
+  window.addEventListener("vt-push-dokundu",function(e){ PUSH_AC.d=e.detail||{}; pushRezAc(); });
+  function pushRezAc(){
+    if(!PUSH_AC.d && window.VTNative && VTNative.push && VTNative.push.bekleyenDokunus) PUSH_AC.d=VTNative.push.bekleyenDokunus;
+    var d=PUSH_AC.d; if(!d || !pushHazir()) return;
+    clearTimeout(PUSH_AC.t);
+    var v=S.villalar.filter(function(x){ return x.id===d.villa_id; })[0];
+    if(!v || document.getElementById("acilis")){ PUSH_AC.t=setTimeout(pushRezAc,1500); return; }
+    PUSH_AC.d=null; if(VTNative.push) VTNative.push.bekleyenDokunus=null;
+    ac(v.id);
+    var r=(v.rez||[]).filter(function(x){ return x.id===d.rezervasyon_id; })[0];
+    if(r){ var dd=parse(r.start); S.cursor=new Date(dd.getFullYear(),dd.getMonth(),1); ciz(); detay(r); }
+  }
+  // izin zaten verildiyse açılışta token tazelenir
+  function pushBaslat(){ if(pushHazir() && VT.girisli && VT.girisli()) VTNative.push.tazele().catch(function(){}); pushRezAc(); }
+  // ilk rezervasyon kaydedildikten sonra bir kez: "Misafir gelmeden 1 saat önce haber verelim mi?" (ilk açılışta DEĞİL)
+  function pushSor(){
+    if(!pushHazir() || store.get(PUSH_SORULDU)) return;
+    VTNative.push.durum().then(function(d){
+      if(d!=="prompt") return;
+      if(document.querySelector(".overlay:not(.kapaniyor)") || (window.Rehber && Rehber.aktif && Rehber.aktif())){ setTimeout(pushSor,2500); return; }
+      store.set(PUSH_SORULDU,"1");
+      perde('<div class="pushKart"><div class="pushIk">'+ikon("zil",{boy:28})+"</div>"+
+        '<h2 class="pushBas">'+esc(cev("Misafir gelmeden 1 saat önce haber verelim mi?"))+"</h2>"+
+        '<p class="sm muted pushAlt">'+esc(cev("Giriş, çıkış ve yerleştirme hatırlatmaları telefonunuza gelir. İstediğiniz zaman Hesap → Bildirimler'den kapatabilirsiniz."))+"</p>"+
+        '<button class="big" data-ik="zil" id="push-ac">'+esc(cev("Bildirimleri aç"))+"</button>"+
+        '<button class="big ghost" id="push-sonra" style="margin-top:.5rem">'+esc(cev("Şimdi değil"))+"</button></div>",false);
+      document.getElementById("push-sonra").onclick=function(){ kapat(); };
+      document.getElementById("push-ac").onclick=function(){ kapat(); pushAcIs(); };
+    },function(){});
+  }
+  function pushAcIs(){
+    return VTNative.push.ac().then(function(t){
+      pushTokenKaydet(t); olc("bildirim_izni",{verildi:true});
+      bildir(cev("Bildirimler açıldı."),null,"basari"); return true;
+    },function(e){
+      olc("bildirim_izni",{verildi:false});
+      bildir(cev(/izin/.test(String(e && e.message)) ? "Bildirime izin verilmedi. Ayarlar'dan açabilirsiniz." : "Bildirim açılamadı. Biraz sonra tekrar deneyin."),4000,"uyari");
+      return false;
+    });
+  }
+  // Hesap → Bildirimler (uygulamada)
+  function pushAnahtari(){
+    var sw=document.getElementById("hs-bildirim"), not=document.getElementById("hs-bildirimNot");
+    var yaz=function(d){
+      var acik=d==="granted" && !!store.get(PUSH_TOKEN);
+      sw.className="svic"+(acik?" on":""); sw.setAttribute("aria-checked",String(acik));
+      not.textContent = d==="denied" ? cev("Bildirime izin verilmemiş. iPhone Ayarlar → Villa Takvimim → Bildirimler'den açabilirsiniz.")
+        : acik ? cev("Açık. Uygulama kapalıyken de hatırlatma alırsınız.") : cev("Kapalı.");
+      return acik;
+    };
+    VTNative.push.durum().then(function(d){
+      var acik=yaz(d);
+      sw.onclick=function(){
+        if(d==="denied"){ if(VTNative.ayarlariAc) VTNative.ayarlariAc(); return; }
+        if(acik){
+          var t=store.get(PUSH_TOKEN);
+          (t && VT.cihazTokenSil ? VT.cihazTokenSil(t) : Promise.resolve()).catch(function(){}).then(function(){
+            store.set(PUSH_TOKEN,""); VTNative.push.kapat(); acik=yaz("granted"); bildir(cev("Bildirimler kapatıldı."),null,"basari"); });
+          return;
+        }
+        sw.className="svic on"; not.textContent=cev("İzin isteniyor…");
+        pushAcIs().then(function(){ VTNative.push.durum().then(function(d2){ d=d2; acik=yaz(d2); }); });
+      };
+    },function(){ yaz("prompt"); });
+  }
   function cikisYap(){
       if(window.Magaza) Magaza.cikis();
       ABO=null;
+      // 55.1: çıkışta bu cihazın bildirim token'ı silinir (başka hesaba bildirim gitmesin)
+      var pt=store.get(PUSH_TOKEN); if(pt && VT.cihazTokenSil){ VT.cihazTokenSil(pt).catch(function(){}); store.set(PUSH_TOKEN,""); }
       VT.cikis().then(function(){
         try{ localStorage.removeItem(K2); localStorage.removeItem(K1); }catch(e){}
         S.villalar=[]; S.aktif=null; S.bulut=false; S.mod="rez"; S.start=null;
@@ -10764,7 +10857,8 @@
     document.getElementById("cikisBtn").classList[bulut?"remove":"add"]("hide");
     // IOS_YAYIN_DERSLERI §4: uygulamada Web Push yok; native bildirim gelene kadar bildirim ayarı app'te hiç görünmez
     var appIci=document.documentElement.classList.contains("native");
-    document.getElementById("hsBildirimBolum").classList[(bulut && !appIci)?"remove":"add"]("hide");
+    // 55.1: uygulamada iPhone bildirimi hazırsa (APNS_ACIK) ayar görünür; değilse app'te hiç görünmez (IOS_YAYIN_DERSLERI §4)
+    document.getElementById("hsBildirimBolum").classList[(bulut && (!appIci || pushHazir()))?"remove":"add"]("hide");
     var no=String(DESTEK_WHATSAPP||"").replace(/\D/g,"");
     // 18.21: "Bize ulaşın" her zaman görünür; numara girilmemişse açıklama gösterir
     document.getElementById("destekSag").textContent=no?"WhatsApp":"";
@@ -10773,6 +10867,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("#hs-dil button"),function(b){
       b.classList[((window.DIL&&DIL.dil)||"tr")===b.dataset.d?"add":"remove"]("on"); });
     if(bulut && !appIci) bildirimAnahtari();
+    else if(bulut && pushHazir()) pushAnahtari();   // 55.1
     var app=appIci;
     document.getElementById("hsTitresimBolum").classList[app?"remove":"add"]("hide");
     document.getElementById("hs-titresim").className="svic"+(store.get(TITRESIM)==="kapali"?"":" on");

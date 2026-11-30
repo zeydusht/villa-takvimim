@@ -199,6 +199,47 @@
       return P.Filesystem.deleteFile({ path: u }).catch(function () {});
     };
   }
+  // 55.1: iPhone bildirimleri (APNs, @capacitor/push-notifications). İzin yalnız istenince (ilk açılışta değil).
+  // Token gelince "vt-push-token" olayı; uygulama açıkken gelen bildirim "vt-push-geldi" (iOS banner yok, sayfa kendi kartını
+  // gösterir: capacitor.config presentationOptions []); bildirime dokununca "vt-push-dokundu" (kapalıyken açıldıysa bekleyenDokunus).
+  if (P.PushNotifications) {
+    var PN = P.PushNotifications, kayitBekleyen = null;
+    var olay = function (ad, d) { try { window.dispatchEvent(new CustomEvent(ad, { detail: d })); } catch (e) {} };
+    var push = window.VTNative.push = { token: null, bekleyenDokunus: null };
+    PN.addListener("registration", function (t) {
+      push.token = t && t.value;
+      if (kayitBekleyen) { kayitBekleyen.ok(push.token); kayitBekleyen = null; }
+      olay("vt-push-token", { token: push.token });
+    });
+    PN.addListener("registrationError", function (e) {
+      if (kayitBekleyen) { kayitBekleyen.no(new Error((e && e.error) || "kayit")); kayitBekleyen = null; }
+    });
+    PN.addListener("pushNotificationReceived", function (n) {
+      olay("vt-push-geldi", { baslik: n && n.title, metin: n && n.body, veri: (n && n.data) || {} });
+    });
+    PN.addListener("pushNotificationActionPerformed", function (a) {
+      var d = (a && a.notification && a.notification.data) || {};
+      push.bekleyenDokunus = d; olay("vt-push-dokundu", d);
+    });
+    // "granted" | "denied" | "prompt"
+    push.durum = function () {
+      return PN.checkPermissions().then(function (r) { var x = r && r.receive; return x === "granted" || x === "denied" ? x : "prompt"; });
+    };
+    // izin ister, kaydolur, token'ı döndürür
+    push.ac = function () {
+      return PN.requestPermissions().then(function (r) {
+        if (!r || r.receive !== "granted") throw new Error("izin");
+        return new Promise(function (ok, no) {
+          kayitBekleyen = { ok: ok, no: no };
+          PN.register().catch(no);
+          setTimeout(function () { if (kayitBekleyen) { kayitBekleyen.no(new Error("zaman")); kayitBekleyen = null; } }, 20000);
+        });
+      });
+    };
+    push.kapat = function () { return (PN.unregister ? PN.unregister() : Promise.resolve()).catch(function () {}); };
+    // izin zaten verilmişse her açılışta yeniden kaydolur (token değiştiyse güncellenir)
+    push.tazele = function () { return push.durum().then(function (d) { if (d === "granted") PN.register().catch(function () {}); return d; }); };
+  }
   // 52.6: izin reddedilince "Ayarları aç" (iOS: app-settings: adresini sistem açar; Capacitor dış adresleri UIApplication.open'a verir)
   window.VTNative.ayarlariAc = function () { location.href = "app-settings:"; };
 

@@ -73,6 +73,32 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       4) CI otomatik imzalıyor (CODE_SIGN_STYLE=Automatic + -allowProvisioningUpdates + Admin API anahtarı): profiller büyük ihtimalle
          kendiliğinden oluşur; olmazsa uzantı için App Store dağıtım profili elle oluşturulur. ExportOptions'a uzantı eklenmesi ve
          imza-duzelt.sh'nin uzantıyı da (PlugIns/*.appex) yeniden imzalaması Claude Code'un işi (o zaman yapılacak).
+- [ ] ACİL (Zeyd, Apple Developer): 1 Aralık'tan beri TestFlight derlemesi İMZADA düşüyor: "Your account has reached the maximum
+      number of certificates … No profiles for 'com.zeydtekin.villatakvim' were found" (Görev 52 / 53 / 54 build'leri; Görev 51 build'i
+      GitHub'ın Mac sunucusu bulunamadığı için hiç başlamadı). Kod hatası değil: CI otomatik imzada her derlemede yeni bir "Apple
+      Development" sertifikası oluşturuyor, sınır doldu (IOS_YAYIN_DERSLERI §2). Çözüm: developer.apple.com → Certificates → eski
+      "Apple Development" sertifikalarını (Created via API / Xcode Cloud) iptal et (Revoke). "Apple Distribution" (bitiş 27 Kasım 2027,
+      Secrets'taki .p12) SİLİNMEMELİ. Sonra GitHub → Actions → son "iOS (TestFlight)" çalışmasında "Re-run" (ya da yeni bir push).
+      Kalıcı çözüm önerisi (PM ile): arşivi de dağıtım sertifikasıyla imzalatmak (geliştirme sertifikası hiç oluşmasın) — ios.yml
+      değişikliği, her deneme bir build olduğu için Claude Code kendi başına denemedi.
+- [x] Görev 55: gerçek iPhone bildirimleri (docs/GOREV55.md) — kod hazır (uygulama, SQL dosyası, gönderici), DEVREYE ALINMADI.
+- [ ] Görev 55 — Zeyd (Apple Developer; PM adım adım anlatacak):
+      1) Keys → "+" → "Apple Push Notifications service (APNs)" yetkili yeni anahtar → .p8 indir (bir kez inebilir) + Key ID'yi not et.
+      2) Identifiers → `com.zeydtekin.villatakvim` → Push Notifications yeteneğini aç (sertifika oluşturmaya gerek yok; .p8 kullanılıyor).
+      3) Supabase → Edge Functions → Secrets: `APNS_KEY_P8` (.p8 dosyasının tüm içeriği), `APNS_KEY_ID`, `APNS_TEAM_ID` (= APPLE_TEAM_ID),
+         `APNS_BUNDLE_ID` = com.zeydtekin.villatakvim. Anahtar hiçbir yere (sohbet, repo) yazılmaz.
+      Provisioning: CI otomatik imzalıyor (CODE_SIGN_STYLE=Automatic + -allowProvisioningUpdates + Admin API anahtarı); App ID'de Push
+      açıldıktan sonra profiller push yeteneğiyle kendiliğinden yenilenir (elle profil gerekmez; olmazsa PM'e haber).
+- [ ] Görev 55 — PM: (a) `docs/VERITABANI_GOREV55.sql`'i Zeyd'in onayıyla uygula (cihaz_token + RLS + cihaz_token_kaydet / _sil +
+      bildirim_kuyrugu_tum; Görev 40 kuyruğuna dokunmaz). (b) `bildirim` function'ını deploy et (index.ts + yeni apns.ts; SQL yoksa eski
+      kuyruğa, APNS_* yoksa yalnız Web Push'a döner — önce deploy edilse de bir şey bozulmaz).
+- [ ] Görev 55 — Claude Code (Zeyd 2. adımı yapınca): project.pbxproj'a `CODE_SIGN_ENTITLEMENTS = App/App.entitlements` (Debug + Release;
+      dosya hazır, aps-environment production) + index.html `APNS_ACIK=true` + sw sürümü; push → TestFlight.
+- [ ] Görev 55 — gerçek deneme (PM + Zeyd, TestFlight, yukarıdakilerden sonra): 1) Uygulamada bir rezervasyon kaydet → "Misafir
+      gelmeden 1 saat önce haber verelim mi?" → Bildirimleri aç → iOS izni. 2) PM: Supabase'te cihaz_token'da Zeyd'in satırı var mı.
+      3) PM: bugün 15:00 için giriş tarihi bugün olan, yerleştirilmemiş bir deneme rezervasyonu (ya da bildirim_anlik'e bir satır) +
+      `bildirim` function'ını elle çalıştır → yanıtta `apns.gonderilen: 1`. 4) Zeyd: telefon kilitliyken bildirim geliyor mu, dokununca
+      o rezervasyon açılıyor mu; uygulama açıkken altta bildirim kartı çıkıyor mu. 5) Hesap → Bildirimler kapat → cihaz_token satırı silinmeli.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -968,6 +994,20 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       diğer resimler JPEG'e (1600 px). 54.3: android ACTION_VIEW filtresi (content://, PDF ve image/*); ACTION_SEND için Capacitor
       dosyayı vermiyor (eklenti gerekir) — yapılmadı. 54.2 (Share Extension) yapılmadı: 54.1 iPhone'da denenince karar.
       Test: `docs/qa/gorev54/paylas-test.js` webkit 9 kontrol 0 hata (sahte Capacitor; simülatör yok). sw `vt-2026-12-01-54a`.
+- [x] Görev 55 — gerçek iPhone bildirimleri (APNs) · Claude Code (1 Aralık). Veritabanı UYGULANMADI (SQL dosyası), deploy YOK, canlı yok.
+      Apple anahtarı / Push yeteneği Zeyd'de: uygulamada bildirim bayrakla kapalı (APNS_ACIK=false) — bugünkü sürümde hiçbir şey görünmez.
+      55.1: @capacitor/push-notifications 8.1.3; capacitor.config presentationOptions [] (açıkken iOS bandı yerine 51.6 kartı + titreşim);
+      native.js VTNative.push (durum / ac / kapat / tazele; registration, pushNotificationReceived, ActionPerformed olayları); izin ilk
+      açılışta değil, ilk rezervasyon kaydından sonra bir kez kart ("Misafir gelmeden 1 saat önce haber verelim mi?" Bildirimleri aç /
+      Şimdi değil); Hesap → Bildirimler uygulamada aç / kapa (izin reddinde Ayarlar); token → cihaz_token_kaydet (ios, production),
+      değişince yenisi kaydedilir eskisi silinir, çıkışta silinir; dokununca villa_id / rezervasyon_id ile o rezervasyon açılır.
+      App.entitlements (aps-environment production) hazır, projeye BAĞLANMADI (App ID'de Push açılmadan bağlanırsa derleme düşer).
+      55.2: docs/VERITABANI_GOREV55.sql (cihaz_token + RLS, iki RPC, bildirim_kuyrugu_tum: Görev 40 kuyruğunu aynen çağırıp aynı
+      işlemdeki _kuyruk'tan apns satırları; rezervasyon kimliği anahtardan). 55.3: bildirim/apns.ts (ES256 JWT WebCrypto, 50 dk
+      önbellek, HTTP/2 fetch, başlıklar, aps.alert / sound / thread-id + villa_id / rezervasyon_id; 410 / BadDeviceToken / Unregistered
+      → token silinir; diğer hata yalnız kod) + index.ts (bildirim_kuyrugu_tum yoksa eski kuyruk; sır yoksa APNs atlanır; Web Push aynı).
+      Test: Deno 31/31 (apns_test 4), `docs/qa/gorev55/bildirim-test.js` webkit 9 kontrol 0 hata; gorev48 titreşim, 50, 51–54 testleri
+      geçiyor. sw `vt-2026-12-01-55a`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
@@ -1062,3 +1102,15 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Zeyd "yayınla" dedi: PM `main` → `canli` itti (e912eff), Cloudflare yayınladı. villatakvimim.com'da siteUrl yeni domain, robots, gizlilik doğrulandı.
 - Supabase Site URL → `https://villatakvimim.com` (PM, panelden).
 - **Bekleyen:** Netlify'a `netlify-yonlendirme/` yayını (Claude Code, Netlify oturumu Zeyd'in PC'sinde), destek@villatakvimim.com e-posta yönlendirmesi (Zeyd'in e-posta onayı bekleniyor).
+
+## 1 Aralık 2026 — Görev 51–55 özeti (Claude Code)
+- Bitti: Görev 51 (pencereler saatin altında + yapışkan başlık, ay sonu seçimi, ücret satırı, seçim çubuğu, bildirim kartı, rehber
+  kuyruğu, akıcılık), Görev 52 (belgeden doldur: Sonnet 5.5 + yeni alanlar, belge dökümü, yıl / geçmiş uyarısı, çakışmaya çözüm,
+  galeri doğrudan), Görev 53 (ana ekrandan "Belgeden rezervasyon ekle"), Görev 54 (Paylaş → Villa Takvimim; 54.1 ve Android).
+- Bekliyor:
+  - Görev 52: rezervasyon-oku deploy (PM).
+  - Görev 54.2: paylaşım uzantısı. Yalnız iPhone denemesinde Villa Takvimim paylaşım listesinde çıkmazsa gerekir.
+  - Görev 55: Apple'da APNs anahtarı ve Push yeteneği (Zeyd), SQL ve deploy (PM), ardından entitlement bağlanır ve bayrak açılır.
+  - ACİL: TestFlight derlemesi Apple sertifika sınırında düşüyor. Zeyd eski "Apple Development" sertifikalarını iptal etmeli.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
+- Deneme linki: https://zeydusht.github.io/villa-takvimim/
