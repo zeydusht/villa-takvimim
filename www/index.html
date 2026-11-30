@@ -2681,6 +2681,8 @@
     <div class="grup"><div class="anahtar" id="olcumSatir" data-ikk="hesap:kalkan"><span>Kullanım istatistiklerini paylaş
       <span class="satirAlt">Hangi özelliklerin kullanıldığını sayar. Misafir, fiyat ve kişisel bilgi gönderilmez.</span></span>
       <span class="svic on" id="hs-olcum" role="switch" aria-checked="true" aria-label="Kullanım istatistiklerini paylaş"><i></i></span></div></div>
+    <!-- 49.3: "Belgeden doldur" gizlilik notu (İngilizcesi dil.js) -->
+    <p class="sm muted" id="belgeGizlilik" style="margin:.75rem .25rem 0;line-height:1.5">Belgeden doldur özelliğini kullandığınızda seçtiğiniz belge, içindeki bilgileri okumak için Anthropic'e (yapay zekâ hizmeti) gönderilir. Belge ve okunan bilgiler bizde ya da Anthropic'te saklanmaz, yapay zekâ eğitiminde kullanılmaz. Özelliği kullanmak isteğe bağlıdır.</p>
     <!-- 18.21: Yardım -->
     <div class="eyebrow" style="margin:2.25rem 0 .25rem" data-iki="hesap:yardim">Yardım</div>
     <div class="grup">
@@ -9397,7 +9399,32 @@
     titret(n ? "belge_tamam" : "secim");
     rhBildir("belge:okundu");
   }
-  function belgeOnay(devam){ devam(); }
+  // 49.3: ilk kullanımda bir kez kısa bilgi: "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?" (Devam / Vazgeç).
+  // "Devam" cihazda hatırlanır; "Vazgeç" hiçbir şey göndermez (düğmeye yeniden basılınca yine sorulur).
+  var BELGE_ONAY="vt-belge-onay";
+  function belgeOnay(devam){
+    var k=null; try{ k=localStorage.getItem(BELGE_ONAY); }catch(e){}
+    if(k==="evet") return devam();
+    var o=document.createElement("div");
+    o.className="overlay belgeOnayKatman";
+    o.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bo-bas"><h2 id="bo-bas" style="margin:0 0 .5rem"></h2>'+
+      '<p style="margin:0 0 .75rem;font-size:1rem;line-height:1.5"></p>'+
+      '<a class="linkBtn" href="gizlilik.html#belge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;margin:0 0 1rem"></a>'+
+      '<button class="big" type="button" id="bo-devam"></button>'+
+      '<button class="big ghost" type="button" id="bo-vaz" style="margin-top:.5rem"></button></div>';
+    o.querySelector("h2").textContent=cev("Belgeden doldur");
+    o.querySelector("p").textContent=cev("Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?");
+    o.querySelector("a").textContent=cev("Gizlilik metnini açın");
+    o.querySelector("#bo-devam").textContent=cev("Devam");
+    o.querySelector("#bo-vaz").textContent=cev("Vazgeç");
+    var kapa=function(){ o.remove(); kilitDenetle(); };
+    o.querySelector("#bo-vaz").onclick=kapa;
+    o.querySelector("#bo-devam").onclick=function(){ try{ localStorage.setItem(BELGE_ONAY,"evet"); }catch(e){} kapa(); devam(); };
+    o.addEventListener("click",function(e){ if(e.target===o) kapa(); });
+    document.body.appendChild(o);
+    panelKademe(o,null);
+    titret("pencere");
+  }
 
   // Tarih alanı: görünen metin "7 Kas 2026" biçiminde; altta telefonun kendi tarih seçicisi açılır
   function tarihGoster(k){

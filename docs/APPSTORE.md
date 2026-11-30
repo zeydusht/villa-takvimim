@@ -158,6 +158,7 @@ Beklenen sonuç: **4+**.
 | Usage Data → Product Interaction | Analytics, App Functionality | Kullanım ölçümü (Görev 29.1; Hesap → Gizlilik'ten kapatılabilir) |
 | Diagnostics → Other Diagnostic Data | App Functionality | Hata türü ve yeri (mesaj yok) |
 
+- **Üçüncü tarafa giden veri (Görev 49, "Belgeden doldur"):** belgedeki misafir bilgileri (ad, telefon, tarih, tutar), **yalnız istek anında işlenir**. Kullanıcı bir belge seçtiğinde Anthropic'e (Claude Haiku 5.5) okunmak için gönderilir; ne bizde ne Anthropic'te saklanır, yapay zekâ eğitiminde kullanılmaz, izleme yok. Yukarıdaki satırlar (Name, Phone Number, Other User Content → App Functionality) bunu zaten kapsıyor; yeni tür işaretlenmez. Uygulama ilk kullanımda "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?" diye sorar.
 - "Do you or your third-party partners use data for tracking?" → **No**.
 - Toplanmayanlar: konum, kişiler (rehber), sağlık, finans bilgisi (kart), tarama / arama geçmişi, tanımlayıcılar (reklam kimliği), satın almalar (bu sürümde), hassas bilgi.
 - Crash Data işaretlenmez: çökme raporu toplanmıyor; hata türü "Other Diagnostic Data".

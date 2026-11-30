@@ -152,6 +152,10 @@
     "Belge boş görünüyor.":"The document looks empty.",
     "Oturum bulunamadı. Yeniden giriş yapın.":"Session not found. Please sign in again.",
     "Airbnb onayını ya da mesajı buradan okutabilirsiniz.":"Scan an Airbnb confirmation or a guest message here.",
+    // 49.3 gizlilik ve ilk kullanım onayı
+    "Belgeden doldur özelliğini kullandığınızda seçtiğiniz belge, içindeki bilgileri okumak için Anthropic'e (yapay zekâ hizmeti) gönderilir. Belge ve okunan bilgiler bizde ya da Anthropic'te saklanmaz, yapay zekâ eğitiminde kullanılmaz. Özelliği kullanmak isteğe bağlıdır.":
+      "When you use Fill from document, the document you choose is sent to Anthropic (an AI service) to read the details in it. Neither we nor Anthropic store the document or the details read from it, and they are not used to train AI. Using this feature is optional.",
+    "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?":"The document is sent to Anthropic to be read and is not stored. Continue?",
     "Rehberi kapat":"Close guide", "Bu adımı geç":"Skip this step",
     "Tanıtımı baştan göster":"Show the introduction again", "Villa ekranında 4 kısa adım":"4 short steps on the villa screen",
     "Tanıtım için önce bir villa ekleyin.":"Add a villa first to see the introduction.",
