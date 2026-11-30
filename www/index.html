@@ -1373,8 +1373,8 @@
   .bdYazi{display:flex; flex-direction:column; min-width:0}
   .bdBas{font-weight:600; font-size:1rem; line-height:1.3}
   .bdAlt{font-size:.8125rem; color:var(--muted); line-height:1.35}
-  .bdSec{display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.5rem}
-  .bdSec .big{margin:0; min-height:var(--dokunma-yukseklik); font-size:.9375rem; padding:.5rem .625rem}
+  .bdSec{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); gap:.5rem; margin-top:.5rem}
+  .bdSec .big{margin:0; min-width:0; min-height:var(--dokunma-yukseklik); font-size:.9375rem; padding:.5rem .625rem; white-space:normal; line-height:1.25}
   .bdMetin{margin-top:.75rem}
   .bdMetin textarea{width:100%; min-height:7rem; padding:.75rem; border-radius:var(--kose); border:var(--cerceve-kalinlik) solid var(--cerceve);
     font:inherit; font-size:1rem; line-height:1.5; resize:vertical; background:#fff}
