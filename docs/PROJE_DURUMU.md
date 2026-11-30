@@ -61,6 +61,18 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       Dosyalar'ı açtığını ve Villasepeti formunun (deploy sonrası) doğru okunduğunu denesin.
 - [x] Görev 53: ana ekrandan "Belgeden rezervasyon ekle" (docs/GOREV53.md) — yapıldı, canlıya gönderilmedi. Gerçek okuma için
       Görev 52'deki rezervasyon-oku deploy'u gerekir (villa_adi alanı).
+- [x] Görev 54: "Paylaş → Villa Takvimim" (docs/GOREV54.md) — 54.1 (uzantısız yol) ve 54.3 (Android ACTION_VIEW) yapıldı; 54.2 bekliyor.
+- [ ] Görev 54 DOĞRULAMA (Zeyd, TestFlight): WhatsApp'ta bir PDF'e / ekran görüntüsüne uzun bas → Paylaş: listede "Villa Takvimim"
+      görünüyor mu? Görünüyorsa dokun → uygulama açılır, "Bu rezervasyon mu?" gelir (uygulama kapalıyken ve açıkken ayrı dene).
+      Windows'ta simülatör olmadığı için Claude Code bunu denemedi (sahte Capacitor testi geçti: docs/qa/gorev54).
+- [ ] Görev 54.2 (YALNIZ yukarıdaki denemede Villa Takvimim listede ÇIKMAZSA ya da WhatsApp'tan düz METİN paylaşmak istenirse):
+      Paylaşım uzantısı (Share Extension) gerekir. Zeyd'in Apple Developer'da yapacakları (PM adım adım anlatacak):
+      1) Identifiers → App Groups → yeni grup `group.com.zeydtekin.villatakvim`.
+      2) Identifiers → `com.zeydtekin.villatakvim` → App Groups yeteneğini aç, bu grubu seç.
+      3) Identifiers → yeni App ID `com.zeydtekin.villatakvim.paylas` (App Groups açık, aynı grup).
+      4) CI otomatik imzalıyor (CODE_SIGN_STYLE=Automatic + -allowProvisioningUpdates + Admin API anahtarı): profiller büyük ihtimalle
+         kendiliğinden oluşur; olmazsa uzantı için App Store dağıtım profili elle oluşturulur. ExportOptions'a uzantı eklenmesi ve
+         imza-duzelt.sh'nin uzantıyı da (PlugIns/*.appex) yeniden imzalaması Claude Code'un işi (o zaman yapılacak).
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -947,6 +959,15 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       takvimi belge tarihleri seçili; iCal → 52.5 "bilgileri ona ekle" formu, yoksa yeni form (tarihler belgeden); geçmiş tarih uyarısı;
       çakışmada "Takvimde göster". Hiçbir şey kendiliğinden kaydedilmez. 53.4: hiç rezervasyonu olmayan hesapta düğme bir kez vurgulu;
       "Nasıl?" tek adımlık açıklama. Test: `docs/qa/gorev53/belge-ana-test.js` webkit 15 kontrol 0 hata. sw `vt-2026-12-01-53a`.
+- [x] Görev 54 — "Paylaş → Villa Takvimim" · Claude Code (1 Aralık). Veritabanı / deploy / canlı yok.
+      54.1: Info.plist CFBundleDocumentTypes (PDF com.adobe.pdf; resim public.jpeg / png / heic; Viewer, Alternate),
+      LSSupportsOpeningDocumentsInPlace=false. Adres: açıkken appUrlOpen, kapalıyken getLaunchUrl (SceneDelegateProxy lastURL).
+      native.js: VTNative.gelenBelge + "vt-belge-gelen" olayı, belgeOku (Filesystem.readFile) / belgeSil (Inbox kopyası). index.html:
+      uygulama hazır olunca (girişli, villalar yüklü, açılış perdesi / açık pencere / rehber yok; değilse 1,5 sn'de bir dener) dosya
+      okunur, kopya hemen silinir, onaydan sonra Görev 53 akışı (okuma → eşleştirme → onay ekranı). Tür ilk baytlardan; HEIC ve
+      diğer resimler JPEG'e (1600 px). 54.3: android ACTION_VIEW filtresi (content://, PDF ve image/*); ACTION_SEND için Capacitor
+      dosyayı vermiyor (eklenti gerekir) — yapılmadı. 54.2 (Share Extension) yapılmadı: 54.1 iPhone'da denenince karar.
+      Test: `docs/qa/gorev54/paylas-test.js` webkit 9 kontrol 0 hata (sahte Capacitor; simülatör yok). sw `vt-2026-12-01-54a`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.

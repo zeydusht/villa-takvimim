@@ -177,6 +177,28 @@
       });
     };
   }
+  // 54.1: WhatsApp / Dosyalar → "Paylaş" → Villa Takvimim. iOS dosyayı uygulamanın Inbox klasörüne kopyalayıp file:// adresiyle açar
+  // (Android: ACTION_VIEW, content://). Uygulama kapalıyken açıldıysa adres getLaunchUrl'den gelir. Sayfa hazır olunca
+  // "vt-belge-gelen" olayıyla (ya da VTNative.gelenBelge'den) alır.
+  if (P.App && P.App.addListener) {
+    var gelen = function (u) {
+      if (!/^(file|content):/i.test(u || "")) return;
+      window.VTNative.gelenBelge = u;
+      try { window.dispatchEvent(new CustomEvent("vt-belge-gelen", { detail: { url: u } })); } catch (e) {}
+    };
+    P.App.addListener("appUrlOpen", function (d) { gelen(d && d.url); });
+    if (P.App.getLaunchUrl) P.App.getLaunchUrl().then(function (d) { gelen(d && d.url); }).catch(function () {});
+  }
+  if (P.Filesystem) {
+    window.VTNative.belgeOku = function (u) {
+      return P.Filesystem.readFile({ path: u }).then(function (r) { return typeof r.data === "string" ? r.data : null; });
+    };
+    // belge saklanmaz: okununca Inbox'taki kopya silinir (content:// adresi başka uygulamanındır, silinmez)
+    window.VTNative.belgeSil = function (u) {
+      if (!/^file:/i.test(u || "")) return Promise.resolve();
+      return P.Filesystem.deleteFile({ path: u }).catch(function () {});
+    };
+  }
   // 52.6: izin reddedilince "Ayarları aç" (iOS: app-settings: adresini sistem açar; Capacitor dış adresleri UIApplication.open'a verir)
   window.VTNative.ayarlariAc = function () { location.href = "app-settings:"; };
 

@@ -5061,6 +5061,7 @@
       (S.bulut && window.VT && VT.girisli && VT.girisli())?'<button class="bakiciLink" id="karsilamaDavet">'+esc(cev("Bakıcı mısınız? Davet koduyla katılın"))+"</button>":"");
     cakismaKartCiz();
     belgeGirisCiz();   // 53.1
+    if(window.VTNative && VTNative.gelenBelge) setTimeout(belgeGelenDene,300);   // 54: paylaşılan belge bekliyorsa
     if(S.villalar.length) h+='<div class="anaSuzYok hide" id="anaSuzYok"></div>';
     document.getElementById("villalar").innerHTML=h;
     anaAraKur();
@@ -9736,15 +9737,53 @@
     }
   }
   // belge seçme penceresi: menü (Fotoğraf çek / Galeriden seç / Dosya / Metni yapıştır) ve ilk kullanım onayı aynen
-  function belgeAnaAc(){
+  function belgeAnaAc(secenek){
+    var gelen=secenek && secenek.gelen;
     var o=perde('<div class="head"><h2>'+esc(cev("Belgeden rezervasyon ekle"))+"</h2>"+kapatBtn()+"</div>"+
-      '<p class="sm muted bgAciklama">'+esc(cev("Platformun gönderdiği PDF'i, ekran görüntüsünü ya da misafirin mesajını seçin. Villayı ve tarihleri belgeden bulalım; kaydetmeden önce siz kontrol edin."))+"</p>"+
+      '<p class="sm muted bgAciklama">'+esc(cev(gelen ? "Paylaştığınız belge okunuyor. Villayı ve tarihleri belgeden bulalım; kaydetmeden önce siz kontrol edin."
+        : "Platformun gönderdiği PDF'i, ekran görüntüsünü ya da misafirin mesajını seçin. Villayı ve tarihleri belgeden bulalım; kaydetmeden önce siz kontrol edin."))+"</p>"+
       belgeHTML());
     o.querySelector(".sheet").classList.add("belgeAna");
     var A={ana:true, sonuc:function(a){ belgeEslesmeGoster(a); }};
     belgeBagla(A);
     rhSoru(REHBER.belgeAna);
+    if(gelen){ belgeOnay(function(){ gelen(A); }); return; }   // 54: paylaşılan belge: menü yok, onaydan sonra doğrudan okunur
     var ac=document.getElementById("bd-ac"); if(ac) ac.click();   // menü hemen açık (ilk kullanımda önce onay)
+  }
+  // ================= 54 "PAYLAŞ → VILLA TAKVIMIM" =================
+  // native.js gelen dosyanın adresini verir. Uygulama hazır olunca (giriş yapılmış, villalar yüklü, açılış perdesi ve açık pencere
+  // yok) dosya okunur, Inbox'taki kopya hemen silinir, Görev 53 akışı (okuma → eşleştirme → onay kartı) kendiliğinden başlar.
+  // Giriş yapılmamışsa beklenir; giriş yapılınca kaldığı yerden sürer.
+  var GELEN={url:null, t:0};
+  window.addEventListener("vt-belge-gelen",function(e){ GELEN.url=e.detail && e.detail.url; belgeGelenDene(); });
+  function belgeGelenDene(){
+    if(!GELEN.url && window.VTNative && VTNative.gelenBelge) GELEN.url=VTNative.gelenBelge;
+    var u=GELEN.url; if(!u || !(window.VTNative && VTNative.belgeOku)) return;
+    clearTimeout(GELEN.t);
+    if(!belgeKullanilir() || !belgeVillalari().length || document.getElementById("acilis") || BELGE.is ||
+       document.querySelector(".overlay:not(.kapaniyor)") || (window.Rehber && Rehber.aktif && Rehber.aktif())){
+      GELEN.t=setTimeout(belgeGelenDene,1500); return;
+    }
+    GELEN.url=null; VTNative.gelenBelge=null;
+    VTNative.belgeOku(u).then(function(b64){
+      VTNative.belgeSil(u);
+      if(!b64) throw belgeHataNesne(cev("Dosya açılamadı."));
+      belgeAnaAc({gelen:function(A){ belgeBasla(A,function(){ return belgeGelenGovde(b64,u); }); }});
+    }).catch(function(e){ VTNative.belgeSil(u); bildir(e && e.belge ? e.message : cev("Paylaşılan dosya açılamadı."),4000,"hata"); });
+  }
+  // türü dosyanın ilk baytlarından (Android content:// adresinde uzantı olmayabilir), yoksa uzantıdan; resim (HEIC dahil) JPEG'e çevrilir
+  function belgeGelenGovde(b64,u){
+    var ad=String(u).split(/[\/?#]/).filter(Boolean).pop()||"";
+    try{ ad=decodeURIComponent(ad); }catch(e){}
+    var pdf=/^JVBERi/.test(b64) || (!/^(\/9j\/|iVBORw0KGgo)/.test(b64) && /\.pdf$/i.test(ad));
+    if(pdf){
+      if(b64.length*3/4>BELGE.enBuyuk) return Promise.reject(belgeHataNesne(cev("Dosya çok büyük (en fazla 5 MB).")));
+      return Promise.resolve({tur:"pdf", mime:"application/pdf", veri:b64});
+    }
+    var mime=/^\/9j\//.test(b64) ? "image/jpeg" : /^iVBORw0KGgo/.test(b64) ? "image/png" : (/\.(heic|heif)$/i.test(ad) ? "image/heic" : "image/jpeg");
+    var ikili=atob(b64), dizi=new Uint8Array(ikili.length);
+    for(var i=0;i<ikili.length;i++) dizi[i]=ikili.charCodeAt(i);
+    return belgeResimKucult(new Blob([dizi],{type:mime})).then(function(j){ return {tur:"resim", mime:"image/jpeg", veri:j}; });
   }
   // 53.2 eşleştirme: (1) bağlı takvimden gelmiş aynı tarihli kayıt (kaynak da uyuyorsa en güçlü), (2) villa adı, (3) tek boş villa (zayıf)
   function adNorm(t){

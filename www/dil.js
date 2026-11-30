@@ -143,6 +143,8 @@
     // Görev 53
     "Belgeden rezervasyon ekle":"Add booking from document", "Bu rezervasyon mu?":"Is this the booking?", "Evet, doldur":"Yes, fill it in",
     "Yine de doldur":"Fill in anyway", "Başka villa seç":"Choose another villa", "Hangi villa?":"Which villa?", "Takvimde göster":"Show on calendar",
+    "Paylaştığınız belge okunuyor. Villayı ve tarihleri belgeden bulalım; kaydetmeden önce siz kontrol edin.":"Reading the document you shared. We'll find the villa and dates in it; you check before saving.",
+    "Paylaşılan dosya açılamadı.":"Couldn't open the shared file.",
     "Sizin seçtiğiniz villa":"The villa you chose", "Bu tarihlerde yalnız bu villa boş (zayıf eşleşme, kontrol edin)":"Only this villa is free on these dates (weak match, check)",
     "Misafir":"Guest", "Kişi":"Guests", "Girişte alınacak":"Due at check-in", "Misafirden alınacak":"Due from guest", "Kaynak":"Source",
     "Bu tarihlerde boş":"Free on these dates", "Bu tarihlerde dolu":"Booked on these dates", "Tarih okunamadı":"Dates not found",
