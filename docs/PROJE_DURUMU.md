@@ -54,7 +54,14 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       konaklama_tutari, ek_ucretler, depozito, platformdan_gelecek, kalan_odeme_tarihi, yil_yazili). Deploy edilene kadar uygulama eski
       alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
 - [x] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md) — yapıldı, canlıya gönderilmedi.
-- [ ] Görev 56 — Zeyd iPhone'da (TestFlight, derleme düzelince): "Belgeden doldur"da "Galeriden seç" galeriyi, "Fotoğraf çek" kamerayı,
+- [x] Görev 57: iOS derlemesi düzeldi (docs/GOREV57.md) — arşiv dağıtım imzasıyla, build 293 TestFlight'a yüklendi (1 Aralık).
+- [ ] Görev 57.2 — PM (Zeyd onayıyla): GitHub → Actions → "Sertifika temizle (Apple Development)" → Run workflow → sil = evet.
+      Claude Code yalnız KURU listeledi (Zeyd'in mesajı: "iptali sen çalıştırma"). Liste (1 Aralık): toplam 14; 11 × "Apple Development:
+      Created via API" (CI'ın ürettiği, bitiş 27–30 Kasım 2027) iptal edilecek; "Apple Development: Zeyd TEKİN" (bitiş 29 Ekim 2027) ve
+      2 × "Apple Distribution: Zeyd TEKİN" (bitiş 29 Ekim 2027 ve 27 Kasım 2027 = Secrets'taki) DOKUNULMAZ. Derleme bu temizliği
+      beklemiyor (artık geliştirme sertifikası üretmiyor); temizlik yalnız hesabı toparlamak için. Sonra yeniden kuru çalıştırıp
+      "iptal edilebilir: 0" görülmeli.
+- [ ] Görev 56 — Zeyd iPhone'da (TestFlight build 293 ve sonrası): "Belgeden doldur"da "Galeriden seç" galeriyi, "Fotoğraf çek" kamerayı,
       "Dosya (PDF)" Dosyalar'ı arada menü OLMADAN açıyor mu. Webde (Safari) "Galeriden seç" Safari'nin kendi menüsünü gösterebilir: bunu
       web sayfası engelleyemez (kamera ve PDF webde de doğrudan). Çıkan misafirin depozito kartı: villa sayfasında Sıradaki'nin üstünde.
 - [x] Görev 55 SQL (PM, 1 Aralık, Zeyd onayıyla): cihaz_token + RPC'ler + bildirim_kuyrugu_tum uygulandı, geri alınan işlemde denendi. "bildirim" function'ı HENÜZ deploy edilmedi (APNs anahtarı gelince PM deploy edip deneyecek).
@@ -75,10 +82,10 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       1) Identifiers → App Groups → yeni grup `group.com.zeydtekin.villatakvim`.
       2) Identifiers → `com.zeydtekin.villatakvim` → App Groups yeteneğini aç, bu grubu seç.
       3) Identifiers → yeni App ID `com.zeydtekin.villatakvim.paylas` (App Groups açık, aynı grup).
-      4) CI otomatik imzalıyor (CODE_SIGN_STYLE=Automatic + -allowProvisioningUpdates + Admin API anahtarı): profiller büyük ihtimalle
-         kendiliğinden oluşur; olmazsa uzantı için App Store dağıtım profili elle oluşturulur. ExportOptions'a uzantı eklenmesi ve
+      4) Görev 57'den beri CI ELLE imzalıyor (Manual; profil `ios/ci/profil-al.mjs` ile API'den). Uzantı için o betiğe ikinci bundle
+         id + profil (ör. "VT AppStore CI Paylas"), uzantı hedefine Manual imza ayarları, ExportOptions'a uzantı profili ve
          imza-duzelt.sh'nin uzantıyı da (PlugIns/*.appex) yeniden imzalaması Claude Code'un işi (o zaman yapılacak).
-- [ ] ACİL (Zeyd, Apple Developer): 1 Aralık'tan beri TestFlight derlemesi İMZADA düşüyor: "Your account has reached the maximum
+- [x] ÇÖZÜLDÜ (Görev 57, build 293): Zeyd'in sertifika iptal etmesine gerek kalmadan derleme düzeldi. Eski not: 1 Aralık'tan beri TestFlight derlemesi İMZADA düşüyor: "Your account has reached the maximum
       number of certificates … No profiles for 'com.zeydtekin.villatakvim' were found" (Görev 52 / 53 / 54 build'leri; Görev 51 build'i
       GitHub'ın Mac sunucusu bulunamadığı için hiç başlamadı). Kod hatası değil: CI otomatik imzada her derlemede yeni bir "Apple
       Development" sertifikası oluşturuyor, sınır doldu (IOS_YAYIN_DERSLERI §2). Çözüm: developer.apple.com → Certificates → eski
@@ -92,13 +99,14 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       2) Identifiers → `com.zeydtekin.villatakvim` → Push Notifications yeteneğini aç (sertifika oluşturmaya gerek yok; .p8 kullanılıyor).
       3) Supabase → Edge Functions → Secrets: `APNS_KEY_P8` (.p8 dosyasının tüm içeriği), `APNS_KEY_ID`, `APNS_TEAM_ID` (= APPLE_TEAM_ID),
          `APNS_BUNDLE_ID` = com.zeydtekin.villatakvim. Anahtar hiçbir yere (sohbet, repo) yazılmaz.
-      Provisioning: CI otomatik imzalıyor (CODE_SIGN_STYLE=Automatic + -allowProvisioningUpdates + Admin API anahtarı); App ID'de Push
-      açıldıktan sonra profiller push yeteneğiyle kendiliğinden yenilenir (elle profil gerekmez; olmazsa PM'e haber).
+      Provisioning (Görev 57): CI elle imzalıyor; "VT AppStore CI" profili API ile alınır ve Push yetkisi denetlenir (build 293'te var).
 - [ ] Görev 55 — PM: (a) `docs/VERITABANI_GOREV55.sql`'i Zeyd'in onayıyla uygula (cihaz_token + RLS + cihaz_token_kaydet / _sil +
       bildirim_kuyrugu_tum; Görev 40 kuyruğuna dokunmaz). (b) `bildirim` function'ını deploy et (index.ts + yeni apns.ts; SQL yoksa eski
       kuyruğa, APNS_* yoksa yalnız Web Push'a döner — önce deploy edilse de bir şey bozulmaz).
-- [ ] Görev 55 — Claude Code (Zeyd 2. adımı yapınca): project.pbxproj'a `CODE_SIGN_ENTITLEMENTS = App/App.entitlements` (Debug + Release;
-      dosya hazır, aps-environment production) + index.html `APNS_ACIK=true` + sw sürümü; push → TestFlight.
+- [x] Görev 55 — Claude Code (Görev 57'de yapıldı, build 293): project.pbxproj'a `CODE_SIGN_ENTITLEMENTS = App/App.entitlements` (Debug + Release;
+      dosya hazır, aps-environment production) + index.html `APNS_ACIK=true` + sw sürümü; push → TestFlight. Ayrıca AppDelegate'e
+      APNs jeton yönlendirmesi eklendi (eksikti; @capacitor/push-notifications jetonu bununla alır). Gerçek bildirim için hâlâ:
+      APNs .p8 anahtarı Supabase'e (Zeyd) + `bildirim` function deploy (PM).
 - [ ] Görev 55 — gerçek deneme (PM + Zeyd, TestFlight, yukarıdakilerden sonra): 1) Uygulamada bir rezervasyon kaydet → "Misafir
       gelmeden 1 saat önce haber verelim mi?" → Bildirimleri aç → iOS izni. 2) PM: Supabase'te cihaz_token'da Zeyd'in satırı var mı.
       3) PM: bugün 15:00 için giriş tarihi bugün olan, yerleştirilmemiş bir deneme rezervasyonu (ya da bildirim_anlik'e bir satır) +
@@ -1029,6 +1037,23 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       Yetki değişmedi: kart rezervasyon penceresindeki depozito sorusuyla aynı kurala göre (bakıcıya ve salt okunur görünüme çıkmaz).
       Test: `docs/qa/gorev56/gorev56-test.js` webkit 31 kontrol 0 hata (web + sahte Capacitor; normal, büyük ve çok büyük yazı);
       49, 50, 52, 53 testleri yeni yapıya uyarlandı ve geçiyor; 48 rehber / titreşim, 51, 54, 55 geçiyor. sw `vt-2026-12-01-56a`.
+- [x] Görev 57 — iOS derlemesi dağıtım imzasıyla + sertifika temizliği · Claude Code (1 Aralık). Veritabanı / deploy / canlı yok.
+      Sebep: arşiv CODE_SIGN_STYLE=Automatic + -allowProvisioningUpdates ile alınıyordu; her yeni Mac'te Xcode yeni bir "Apple
+      Development" sertifikası üretiyordu, sınır doldu (Görev 51–56 build'leri düştü). 57.1: project.pbxproj (App hedefi, Release):
+      Manual + "Apple Distribution" + PROVISIONING_PROFILE_SPECIFIER "VT AppStore CI"; CODE_SIGN_ENTITLEMENTS App/App.entitlements
+      (Debug + Release). Ayarlar komut satırında değil (Swift paket hedeflerine geçmesin). `ios/ci/profil-al.mjs` (Node, ES256 JWT,
+      fastlane yok): .p12'nin sertifikasını parmak iziyle bulur, "VT AppStore CI" App Store profilini (etkin, bu sertifikalı, Push
+      yetkili, ≥7 gün) kullanır ya da oluşturur, iki profil klasörüne koyar. ExportOptions manual (signingCertificate + provisioningProfiles).
+      -allowProvisioningUpdates arşivden ve dışa aktarmadan kalktı. Dışa aktarmadan sonra imzada aps-environment kontrolü. İ düzeltmesi
+      (imza-duzelt.sh) aynen. APNS_ACIK=true + AppDelegate APNs jeton yönlendirmesi; sw `vt-2026-12-01-57a`.
+      57.2: `.github/workflows/sertifika-temizle.yml` (yalnız workflow_dispatch; sil varsayılan hayir = yalnız liste; sil=evet yalnız
+      "Created via API" DEVELOPMENT / IOS_DEVELOPMENT iptal eder; Distribution ve Zeyd'in kendi geliştirme sertifikası asla). Kuru
+      liste geçici bir dalda push ile alındı (oturum / jeton gerekmedi; dal silindi): 14 sertifika, 11 iptal edilebilir, iptal YAPILMADI.
+      57.3: önce yalnız sertifika iş akışı `[skip ci]` ile; profil betiği de geçici dalda derlemesiz gerçek API'ye karşı denendi (profil
+      oluşturuldu, Push var; dal silindi); sonra TEK push (ff8a302) → iOS run 46638938764 YEŞİL: profil → arşiv → .ipa → İ kontrolü →
+      Apple doğrulaması → TestFlight'a yüklendi, build 293. Android ve Pages de yeşil.
+      Test: `docs/qa/gorev57/asc-test.mjs` 14 kontrol (JWT, profil seçimi, iptal süzgeci); gorev55 / 56 testleri bayrağı iki yönde
+      çevirecek şekilde uyarlandı, 49, 53, 54, 55, 56 geçiyor.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
@@ -1141,5 +1166,13 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
   villa sayfasında Sıradaki'nin üstünde soruluyor; Villalar'da etiket, Ajanda'dan ve bildirimden aynı kart açılıyor.
 - Bekliyor: iPhone'da deneme (TestFlight). TestFlight derlemesi hâlâ Apple sertifika sınırında düşüyor (son deneme: Görev 55);
   Zeyd eski "Apple Development" sertifikalarını iptal edince Görev 56 da TestFlight'a gider.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
+- Deneme linki: https://zeydusht.github.io/villa-takvimim/
+
+## 1 Aralık 2026 — Görev 57 özeti (Claude Code)
+- Build 293: TestFlight'ta Görev 51–56 + bildirim izni var. iOS iş akışı yeşil (Apple doğrulaması geçti, yüklendi; işlenmesi 10–30 dk).
+- Düzeltme: arşiv artık Secrets'taki dağıtım sertifikası + API ile alınan "VT AppStore CI" profiliyle elle imzalanıyor; CI bir daha
+  "Apple Development" sertifikası üretmez.
+- Sertifika temizliği: yalnız kuru liste yapıldı (11 CI sertifikası iptal edilebilir). Gerçek iptal PM'de (sil=evet).
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
 - Deneme linki: https://zeydusht.github.io/villa-takvimim/
