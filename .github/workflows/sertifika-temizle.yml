@@ -1,0 +1,29 @@
+name: Sertifika temizle (Apple Development)
+
+# Görev 57.2: Xcode'un eski otomatik imzasının CI'da ürettiği "Apple Development" sertifikalarını temizler.
+# - Varsayılan KURU çalıştırma: yalnız listeler (tür, son kullanma tarihi, ad). Hiçbir şeyi iptal etmez.
+# - Gerçek iptal yalnız elle: Actions → bu iş akışı → Run workflow → sil = evet (PM, Zeyd onay verince).
+# - Apple Distribution sertifikasına (Secrets'taki .p12) ve diğer türlere hiçbir durumda dokunulmaz.
+on:
+  workflow_dispatch:
+    inputs:
+      sil:
+        description: "Apple Development sertifikaları iptal edilsin mi? Yalnız 'evet' iptal eder; boş ya da başka değer = yalnız liste."
+        required: false
+        default: "hayir"
+
+jobs:
+  temizle:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      SIL: ${{ inputs.sil }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sertifikaları listele (sil=evet ise Apple Development'ları iptal et)
+        run: node ios/ci/sertifika-temizle.mjs
