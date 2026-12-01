@@ -28,14 +28,23 @@ Veritabanına dokunma, deploy etme, canlıya gönderme. Apple anahtarlarını / 
   "Apple Distribution". `-allowProvisioningUpdates` arşivden kaldırılsın (dışa aktarmada gerekmiyorsa oradan da).
 - `ios/ci/imza-duzelt.sh` (TEKİN'deki İ) aynen çalışmaya devam etmeli.
 
-## 57.2 — Dolmuş sertifikaları temizle (iptal yalnız Zeyd'in onayıyla; PM tetikler)
+## 57.2 — Dolmuş geliştirme sertifikalarını temizle (Zeyd 1 Aralık'ta ONAY VERDİ)
 
-App Store Connect API ile hesaptaki **yalnız Apple Development (DEVELOPMENT / IOS_DEVELOPMENT)** türündeki, CI'ın ürettiği sertifikaları
-listele ve iptal et (revoke). **Apple Distribution sertifikasına (Secrets'taki .p12, bitiş 27 Kasım 2027) KESİNLİKLE dokunma.**
-Bunu tek seferlik, elle tetiklenen ayrı bir iş akışı olarak yap (`.github/workflows/sertifika-temizle.yml`, `workflow_dispatch`),
-önce yalnız listeleyip (kuru çalıştırma) günlüğe tür + son kullanma tarihi + ad yazsın; sonra `sil=evet` girdisiyle iptal etsin.
-Sen yalnız KURU çalıştırmayı (listeleme) yap ve sonucu PROJE_DURUMU'na yaz. `sil=evet` ile gerçek iptali SEN ÇALIŞTIRMA:
-PM, Zeyd onay verince tetikler. 57.1 doğruysa derleme bu temizliği beklemeden yeşil olmalı.
+App Store Connect API ile hesaptaki **yalnız Apple Development (DEVELOPMENT / IOS_DEVELOPMENT)** türündeki sertifikaları iptal et
+(revoke). **Apple Distribution sertifikasına (Secrets'taki .p12, bitiş 27 Kasım 2027) KESİNLİKLE dokunma**; DISTRIBUTION /
+IOS_DISTRIBUTION türündeki hiçbir sertifikaya dokunma.
+- Tek seferlik, elle tetiklenen iş akışı: `.github/workflows/sertifika-temizle.yml` (`workflow_dispatch`, girdi `sil`: hayir/evet).
+- Elle tetiklenebilmesi için bu dosya main'de olmalı: yalnız bu dosyayı `[skip ci]` ile ayrı push et (derleme başlamaz).
+- Önce `sil=hayir` (kuru çalıştırma): tür + ad + son kullanma tarihi listesi günlüğe. Listeyi kontrol et: içinde Distribution varsa DUR.
+- Liste yalnız Development ise `sil=evet` ile çalıştır, sonra yeniden listeleyip hesapta Development kalmadığını doğrula.
+- Sonucu (kaç sertifika iptal edildi) PROJE_DURUMU'na yaz.
+
+## 57.3 — TEK derleme (Zeyd'in isteği: boşuna build yok)
+
+Bütün değişiklikleri (57.1 imzalama, entitlements, APNS_ACIK=true, sw sürümü) yerelde commit et, **main'e TEK push** yap; ara
+commit'leri ayrı ayrı push etme (her push bir TestFlight derlemesi başlatır). Yalnız belge değişen commit'lerde `[skip ci]`.
+Sertifika temizliği (57.2) bu push'tan ÖNCE yapılsın. Push'tan önce workflow dosyasını `actionlint` ya da en azından YAML
+doğrulamasıyla kontrol et, imza betiklerini kuru çalıştır; böylece derleme ilk denemede geçsin.
 
 ## Kontrol
 
