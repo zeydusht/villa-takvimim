@@ -647,6 +647,34 @@
   .depBtn{display:grid; gap:.5rem; margin-top:.75rem}
   .depBtn .big{margin:0}
   .depDurum{margin-top:1rem; font-size:.9375rem; color:var(--muted)}
+  /* 56.2 çıkan misafirin depozitosu (villa sayfasında Sıradaki'nin üstünde, Ajanda'da pencere) */
+  .depBek{background:var(--od-amber-zemin); border:2px solid var(--od-amber-kenar); border-radius:var(--kose); padding:.875rem 1rem 1rem;
+    margin:0 0 .75rem; transition:opacity .22s ease, transform .22s ease}
+  .depBek.dbKapan{opacity:0; transform:scale(.97)}
+  .depBek.dbParla{animation:dbParla 1.2s ease 1}
+  @keyframes dbParla{0%,100%{box-shadow:0 0 0 0 transparent} 35%{box-shadow:0 0 0 4px var(--od-amber-kenar)}}
+  .dbUst{display:flex; align-items:center; gap:.5rem; color:var(--od-amber-yazi)}
+  .dbIk{flex:none; display:inline-flex}
+  .dbBas{flex:1 1 auto; min-width:0; font-weight:600; font-size:1rem; line-height:1.3}
+  .dbSay{flex:none; font-size:.8125rem; font-weight:600; padding:.0625rem .5rem; border-radius:99px; background:#fff; border:1px solid var(--od-amber-kenar)}
+  .dbMetin{margin-top:.25rem; font-size:1rem; line-height:1.4}
+  .dbBtn{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin-top:.75rem}
+  .dbBtn .big{margin:0; min-width:0; min-height:var(--dokunma-yukseklik); padding:.5rem .375rem; font-size:.9375rem; line-height:1.2; white-space:normal;
+    background:#fff; flex-direction:column; gap:.25rem; hyphens:none; overflow-wrap:normal}
+  /* dar ekran ya da Çok büyük yazı: üç düğme alt alta (ikon solda) */
+  html[data-yazi="cokbuyuk"] .dbBtn{grid-template-columns:1fr}
+  html[data-yazi="cokbuyuk"] .dbBtn .big{flex-direction:row; justify-content:flex-start; padding:.5rem .875rem; gap:.5rem}
+  @media (max-width:359px){ .dbBtn{grid-template-columns:1fr} .dbBtn .big{flex-direction:row; justify-content:flex-start; padding:.5rem .875rem; gap:.5rem} }
+  .dbBtn .big[aria-expanded="true"]{box-shadow:inset 0 0 0 2px currentColor}
+  .dbKes{margin-top:.75rem; display:grid; gap:.5rem}
+  .dbKes .field{margin:0; display:block}
+  .dbKes .eyebrow{display:block; margin-bottom:.375rem}
+  .dbKes input{width:100%; background:#fff}
+  .dbKesAlt{display:flex; align-items:center; gap:1rem}
+  .dbKesAlt .big{margin:0; flex:1 1 auto}
+  @media (prefers-reduced-motion: reduce){ .depBek{transition:none} .depBek.dbParla{animation:none} }
+  .kart .depEt{display:inline-flex; align-items:center; gap:.3125rem; align-self:flex-start; margin-top:.375rem; font-size:.8235rem; font-weight:600;
+    padding:.1875rem .625rem .25rem; border-radius:99px; background:var(--od-amber-zemin); color:var(--od-amber-yazi); border:1px solid var(--od-amber-kenar)}
   .linkBtn{color:var(--ok); text-decoration:underline; text-underline-offset:2px; min-height:3rem; padding:0 .25rem}
   .ucretKart{border:var(--cerceve-kalinlik) solid var(--line); border-radius:var(--kose); padding:1rem; margin-top:.25rem}
   /* 40.8 ücret kartı tek ızgara: ad · tutar · Değiştir. Tutarlar aynı sütunda sağa yaslı (tabular-nums, kesilmez, ₺ bitişik);
@@ -1426,8 +1454,9 @@
   .belgeKutu{margin:0 0 1.25rem}
   .belgeDugme{width:100%; display:flex; align-items:center; gap:.75rem; text-align:left; padding:.75rem 1rem; min-height:var(--dokunma-yukseklik);
     border-radius:var(--kose); border:var(--cerceve-kalinlik) solid var(--r); background:var(--r12); color:var(--ry)}
-  .belgeDugme:active{background:var(--r22)}
-  .belgeDugme:disabled{opacity:.55}
+  /* 56.1: başlık yalnız başlık (dokunulmaz); seçenekler hep altında */
+  .bdBaslik{cursor:default; -webkit-user-select:none; user-select:none; border:0; background:none; padding:0 .125rem; min-height:0}
+  .bdSec.bdPasif{opacity:.45; pointer-events:none}
   .belgeDugme > svg.ik{color:var(--r)}
   .bdYazi{display:flex; flex-direction:column; min-width:0}
   .bdBas{font-weight:600; font-size:1rem; line-height:1.3}
@@ -2851,6 +2880,8 @@
     </div>
     <div class="kurulum hide" id="kurulum"></div>
     <div class="today" id="bugun"></div>
+    <!-- 56.2: çıkan misafirin depozitosu sorulmadıysa "Sıradaki"nin hemen üstünde -->
+    <div id="depBekYer"></div>
     <!-- 17.1: "Sıradaki" kartı villa başlığının hemen altında -->
     <div id="siradaki"></div>
 
@@ -5059,7 +5090,9 @@
       h+='<button class="kart" data-id="'+v.id+'" data-dolu="'+(ic?1:0)+'" data-ara="'+esc(araNorm((v.ad||"")+" "+((v.bilgi&&v.bilgi.konum)||"")))+'">'+kapak+
          '<span class="kartAlt"><span class="kad">'+esc(v.ad||cev("Villa"))+"</span>"+
          durumEtiket(!!ic, ic&&ic.guest)+
-         (alt?'<span class="kalt">'+esc(alt)+"</span>":"")+"</span></button>";
+         (alt?'<span class="kalt">'+esc(alt)+"</span>":"")+
+         (depBekleyenler(v).length?'<span class="depEt">'+ikon("cuzdan",{boy:14})+"<span>"+esc(cev("Depozito sorulmadı"))+"</span></span>":"")+   // 56.2
+         "</span></button>";
     });
     if(!S.villalar.length) h=bosHal("ev","Henüz villa eklemediniz.",'<button class="big" data-ik="arti" id="karsilamaEkle">'+esc(cev("Villa ekle"))+"</button>",
       "Villanızı ekleyin, gecelik fiyatları girin, rezervasyonları takvime işleyin.",
@@ -5877,6 +5910,7 @@
       if(k){ var x=kalanlar[+k.dataset.ak]; if(x) detayUstte(x.v,x.r); return; }
       var b=e.target.closest("[data-ai]"); if(!b) return;
       var o=olaylar[+b.dataset.ai]; if(!o) return;
+      if(!o.giris && depBekliyor(o.v,o.r)){ depBekPencere(o.v,o.r); return; }   // 56.2: "Depozito iadesi" → aynı kart
       detayUstte(o.v,o.r);
     };
   }
@@ -7280,6 +7314,7 @@
     // 12.4: en yakın olay ayrı kartta; listede tekrar etmez
     var tumYak=yaklasanlar(v), sir=siradakiOlay(v);
     var kalanlar=sir?tumYak.filter(function(r){ return r.id!==sir.r.id; }):tumYak, yak=kalanlar.slice(0,6);
+    depBekCiz(v);   // 56.2
     document.getElementById("siradaki").innerHTML=sir?siradakiHTML(v,sir):sirBosHTML(v);
     var lh="";
     if(!tumYak.length) lh=bosHal("takvim","Henüz rezervasyon yok.",duzenlenebilir()?'<button class="big" data-ik="takvim-arti" id="rezBosEkle">'+esc(cev("Rezervasyon ekle"))+"</button>":"",
@@ -7725,13 +7760,14 @@
   var rhKaydet=function(id,olay,metin){ return {hedef:rhTek(id), metin:metin||RM.kaydet, bekle:"olay", olay:olay}; };
 
   var REHBER={
-    // 49.2 "Belgeden doldur": tek ipucu (ilk "Yeni rezervasyon"da bir kez). 50.2: düğmeye dokunmak düğmeyi açar ve ipucu biter
+    // 49.2 "Belgeden doldur": tek ipucu (ilk "Yeni rezervasyon"da bir kez). 56.1: hedef seçenekler satırı; bir seçeneğe dokunmak o
+    // seçeneği açar ve ipucu biter
     // 53.4: ana ekrandan belge: "Nasıl?" içinde kısa açıklama (rehbere ayrı adım eklenmez)
     belgeAna:function(){ return {ad:"belgeAna", sormaz:true, bastan:true, adimlar:[
       {metin:"Platformun ya da misafirin gönderdiği belgeyi seçin (PDF, ekran görüntüsü ya da mesaj). Villayı ve tarihleri belgeden buluruz, size sorarız; form dolu açılır, Kaydet'e siz basarsınız.", bekle:"ileri"}
     ]}; },
     belge:function(){ return {ad:"belge", sormaz:true, adimlar:[
-      {hedef:function(){ return document.getElementById("bd-ac"); }, metin:RM.belgeIpucu, bekle:"ileri", dokununca_ilerle:true}
+      {hedef:function(){ return document.getElementById("bd-sec"); }, metin:RM.belgeIpucu, bekle:"ileri", dokununca_ilerle:true}
     ]}; },
     // 19.3 Rezervasyon
     rez:function(){ return {ad:"rez", basari:"Rezervasyon kaydedildi", bitis_olayi:"kaydedildi:rez", bitince:rhNabizKaldir,
@@ -9228,7 +9264,7 @@
         } }
     });
     // 49.2: tek ipucu, ilk kez "Yeni rezervasyon" açılınca bir kez (rezervasyon rehberi sürmüyorsa)
-    if(!rehberAc("rez",REHBER.rez) && document.getElementById("bd-ac")) rehberAc("belge",REHBER.belge);
+    if(!rehberAc("rez",REHBER.rez) && document.getElementById("bd-sec")) rehberAc("belge",REHBER.belge);
     // 33.2: dış satıştan açılan formda bir şey yazıldıysa kapatırken sorulur
     var fo=isim.closest(".overlay");
     if(t.dis && fo){
@@ -9310,13 +9346,12 @@
   function belgeKullanilir(){ return !!(window.VT && VT.girisli && VT.girisli() && S.cfg && S.cfg.url); }
   function belgeHTML(){
     if(!belgeKullanilir()) return "";
-    var sec=document.documentElement.classList.contains("native")
-      ? [["kamera","kamera","Fotoğraf çek"],["galeri","resimler","Galeriden seç"],["dosya","dosya","Dosya (PDF)"],["metin","yapistir","Metni yapıştır"]]
-      : [["dosya","dosya","Dosya ya da fotoğraf"],["metin","yapistir","Metni yapıştır"]];
+    // 56.1: seçenekler hep açık (uygulamada da webde de dört ayrı düğme); başlık yalnız başlık, dokunulmaz
+    var sec=[["kamera","kamera","Fotoğraf çek"],["galeri","resimler","Galeriden seç"],["dosya","dosya","Dosya (PDF)"],["metin","yapistir","Metni yapıştır"]];
     return '<div class="belgeKutu is-rez" id="bd">'+
-      '<button type="button" class="belgeDugme" id="bd-ac" aria-expanded="false" aria-controls="bd-sec">'+ikon("sihirli",{boy:24})+
-        '<span class="bdYazi"><span class="bdBas">'+esc(cev("Belgeden doldur"))+'</span><span class="bdAlt">'+esc(cev("PDF, ekran görüntüsü ya da mesaj"))+"</span></span></button>"+
-      '<div class="bdSec hide" id="bd-sec">'+sec.map(function(x){
+      '<div class="belgeDugme bdBaslik" id="bd-bas">'+ikon("sihirli",{boy:24})+
+        '<span class="bdYazi"><span class="bdBas">'+esc(cev("Belgeden doldur"))+'</span><span class="bdAlt">'+esc(cev("PDF, ekran görüntüsü ya da mesaj"))+"</span></span></div>"+
+      '<div class="bdSec" id="bd-sec" role="group" aria-labelledby="bd-bas">'+sec.map(function(x){
         return '<button type="button" class="big renkli is-rez" data-bd="'+x[0]+'">'+ikon(x[1],{boy:20})+"<span>"+esc(cev(x[2]))+"</span></button>"; }).join("")+"</div>"+
       '<div class="bdMetin hide" id="bd-metinAlan"><textarea id="bd-metin" maxlength="8000" aria-label="'+esc(cev("Mesaj metni"))+'" placeholder="'+
         esc(cev("Mesajı buraya yapıştırın"))+'"></textarea><button type="button" class="big" id="bd-oku">'+esc(cev("Oku"))+"</button></div>"+
@@ -9327,21 +9362,17 @@
   function belgeBagla(A){
     var kutu=document.getElementById("bd"); if(!kutu) return;
     A.kok=kutu;
-    var ac=document.getElementById("bd-ac"), sec=document.getElementById("bd-sec"), mA=document.getElementById("bd-metinAlan"), mt=document.getElementById("bd-metin");
-    ac.onclick=function(){
-      belgeOnay(function(){   // 49.3: ilk kullanımda bir kez bilgi
-        var acilsin=sec.classList.contains("hide");
-        sec.classList.toggle("hide",!acilsin); ac.setAttribute("aria-expanded",String(acilsin));
-        if(!acilsin) mA.classList.add("hide");
-        rhBildir("belge:acildi");
-      });
-    };
+    var sec=document.getElementById("bd-sec"), mA=document.getElementById("bd-metinAlan"), mt=document.getElementById("bd-metin");
+    // 56.1: her seçenek tek dokunuşla doğrudan açar. İlk kullanımda onay (49.3) bir kez; "Devam" deyince o seçenek hemen açılır.
     sec.addEventListener("click",function(e){
-      var b=e.target.closest("[data-bd]"); if(!b) return;
-      if(b.dataset.bd==="metin"){ mA.classList.remove("hide"); try{ mt.focus({preventScroll:true}); }catch(x){ mt.focus(); } return; }
-      // 52.6: uygulamada galeri / kamera doğrudan (Capacitor Camera); webde ve PDF'te dosya seçici
-      if((b.dataset.bd==="galeri" || b.dataset.bd==="kamera") && window.VTNative && VTNative.fotoAl){ belgeFoto(b.dataset.bd,A); return; }
-      belgeDosyaSec(b.dataset.bd,function(f){ belgeDosya(f,A); });
+      var b=e.target.closest("[data-bd]"); if(!b || b.disabled || BELGE.is) return;
+      var tur=b.dataset.bd;
+      belgeOnay(function(){
+        rhBildir("belge:acildi");
+        if(tur==="metin"){ mA.classList.remove("hide"); try{ mt.focus({preventScroll:true}); }catch(x){ mt.focus(); } return; }
+        mA.classList.add("hide");
+        belgeSecenekAc(tur,A);
+      });
     });
     document.getElementById("bd-oku").onclick=function(){
       var m=mt.value.trim(); if(!m){ try{ mt.focus(); }catch(x){} return; }
@@ -9354,6 +9385,13 @@
     // 52.5 / 53: başka yerde okunmuş belge bu formu bekliyorsa (çakışmada "Bilgileri ona ekle") form açılınca uygulanır
     if(BELGE.bekleyen && Date.now()-(BELGE.bekleyen.t||Date.now())>600000) BELGE.bekleyen=null;
     if(BELGE.bekleyen && !A.ana){ var bk=BELGE.bekleyen; BELGE.bekleyen=null; setTimeout(function(){ if(document.body.contains(kutu)) belgeUygula(bk.a,A,{onayli:true}); },60); }
+  }
+  // 56.1: uygulamada kamera ve galeri Capacitor Camera ile doğrudan (iPhone'un "Photo Library / Take Photo / Choose File" menüsü
+  // çıkmaz); PDF yalnız PDF kabul eden dosya seçiciyle: WebKit görüntü türü istenmeyince menüsüz doğrudan Dosyalar'ı açar.
+  // Webde: kamera capture="environment", galeri image/*, dosya application/pdf (galeride Safari kendi menüsünü gösterebilir).
+  function belgeSecenekAc(tur,A){
+    if((tur==="galeri" || tur==="kamera") && window.VTNative && VTNative.fotoAl){ belgeFoto(tur,A); return; }
+    belgeDosyaSec(tur,function(f){ belgeDosya(f,A); });
   }
   function belgeFoto(tur,A){
     VTNative.fotoAl(tur).then(function(f){
@@ -9377,7 +9415,7 @@
   function belgeDosyaSec(tur,cb){
     var i=document.createElement("input");
     i.type="file"; i.style.display="none";
-    i.accept = tur==="dosya" ? (document.documentElement.classList.contains("native") ? "application/pdf" : "application/pdf,image/*") : "image/*";
+    i.accept = tur==="dosya" ? "application/pdf" : "image/*";
     if(tur==="kamera") i.setAttribute("capture","environment");
     var kaldir=function(){ if(i.parentNode) i.parentNode.removeChild(i); };
     i.onchange=function(){ var f=i.files && i.files[0]; kaldir(); if(f) cb(f); };
@@ -9446,12 +9484,13 @@
     });
   }
   function belgeDurum(yukleniyor){
-    var y=document.getElementById("bd-yukle"), ac=document.getElementById("bd-ac");
+    var y=document.getElementById("bd-yukle"), sec=document.getElementById("bd-sec");
     if(y) y.classList.toggle("hide",!yukleniyor);
-    if(ac) ac.disabled=!!yukleniyor;
+    // 56.1: okunurken seçenekler yerinde kalır, soluk ve dokunulmaz
+    if(sec){ sec.classList.toggle("bdPasif",!!yukleniyor); sec.setAttribute("aria-disabled",String(!!yukleniyor));
+      Array.prototype.forEach.call(sec.querySelectorAll("button"),function(b){ b.disabled=!!yukleniyor; }); }
     if(yukleniyor){
-      ["bd-sec","bd-metinAlan"].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.add("hide"); });
-      if(ac) ac.setAttribute("aria-expanded","false");
+      var ma=document.getElementById("bd-metinAlan"); if(ma) ma.classList.add("hide");
       var s=document.getElementById("bd-sonuc"); if(s) s.innerHTML="";
     }
   }
@@ -9743,7 +9782,7 @@
       setTimeout(function(){ ab.classList.remove("vurgula"); },2600);
     }
   }
-  // belge seçme penceresi: menü (Fotoğraf çek / Galeriden seç / Dosya / Metni yapıştır) ve ilk kullanım onayı aynen
+  // belge seçme penceresi: seçenekler (Fotoğraf çek / Galeriden seç / Dosya (PDF) / Metni yapıştır) ve ilk kullanım onayı formdakiyle aynı
   function belgeAnaAc(secenek){
     var gelen=secenek && secenek.gelen;
     var o=perde('<div class="head"><h2>'+esc(cev("Belgeden rezervasyon ekle"))+"</h2>"+kapatBtn()+"</div>"+
@@ -9754,8 +9793,8 @@
     var A={ana:true, sonuc:function(a){ belgeEslesmeGoster(a); }};
     belgeBagla(A);
     rhSoru(REHBER.belgeAna);
-    if(gelen){ belgeOnay(function(){ gelen(A); }); return; }   // 54: paylaşılan belge: menü yok, onaydan sonra doğrudan okunur
-    var ac=document.getElementById("bd-ac"); if(ac) ac.click();   // menü hemen açık (ilk kullanımda önce onay)
+    if(gelen){ belgeOnay(function(){ gelen(A); }); return; }   // 54: paylaşılan belge: onaydan sonra doğrudan okunur
+    // 56.1: seçenekler zaten açık; ilk kullanım onayı ilk seçeneğe dokununca çıkar
   }
   // ================= 54 "PAYLAŞ → VILLA TAKVIMIM" =================
   // native.js gelen dosyanın adresini verir. Uygulama hazır olunca (giriş yapılmış, villalar yüklü, açılış perdesi ve açık pencere
@@ -10279,6 +10318,105 @@
     rehberAc("odeme",function(){ return REHBER.odemeAl(sor); });
   }
 
+  // ================= 56.2 ÇIKAN MİSAFİRİN DEPOZİTOSU: VİLLAYA GİRMEDEN SORULUR =================
+  // Çıkış saati (10:00) geçmiş ya da "çıktı" onayı verilmiş, elde depozito kalan (> 0) ve iade kaydı olmayan rezervasyonlar; son
+  // 30 gün. Kayıt 8.5'teki ile aynı yere (r.depIade → rezervasyon_mali); sonradan rezervasyonun içinden "değiştir" ile düzeltilir.
+  // Yetki: rezervasyon penceresindeki depozito sorusunu kim görüp yazabiliyorsa (bakıcı değil); kurallar değişmedi.
+  function depSorabilir(v){ return !!v && (!S.bulut || v.rol!=="bakici"); }
+  function depBekleyenler(v){
+    if(!depSorabilir(v)) return [];
+    var s=trSimdi(), sinir=fmt(addDays(parse(s.k),-30));
+    return (v.rez||[]).filter(function(r){
+      return !r.depIade && r.end<=s.k && r.end>=sinir && ciktiMi(r,s) && kalemler(v,r).eldeDep>0;
+    }).sort(function(a,b){ return a.end<b.end?-1:(a.end>b.end?1:0); });
+  }
+  function depBekliyor(v,r){ return depBekleyenler(v).indexOf(r)>=0; }
+  function depBekHTML(v,r,i,n){
+    var d=parse(r.end), elde=kalemler(v,r).eldeDep;
+    return '<div class="depBek" data-id="'+esc(r.id)+'" role="group" aria-label="'+esc(cev("Depozito iadesi"))+'">'+
+      '<div class="dbUst"><span class="dbIk">'+ikon("cuzdan",{boy:20})+"</span>"+
+        '<span class="dbBas">'+esc(cev(kisaAd(r.guest||"Misafir")+" çıktı ("+d.getDate()+" "+AYLAR[d.getMonth()]+")"))+"</span>"+
+        (n>1?'<span class="dbSay">'+(i+1)+"/"+n+"</span>":"")+"</div>"+
+      '<div class="dbMetin">'+esc(cev("Depozito "+para(elde)+" sizde. İade ettiniz mi?"))+"</div>"+
+      '<div class="dbBtn">'+
+        '<button class="big renkli is-para" type="button" data-ik="tik-daire" data-db="iade">'+esc(cev("İade ettim"))+"</button>"+
+        '<button class="big renkli is-para" type="button" data-ik="kalem" data-db="kes" aria-expanded="false">'+esc(cev("Bir kısmını kestim"))+"</button>"+
+        '<button class="big renkli is-para" type="button" data-ik="x-daire" data-db="yok">'+esc(cev("Hiç iade etmedim"))+"</button></div>"+
+      '<div class="dbKes hide">'+
+        '<label class="field"><span class="eyebrow">'+esc(cev("Kesilen tutar (₺)"))+'</span><input class="dbTutar" type="tel" inputmode="numeric" placeholder="'+
+          esc(cev("Sizdeki: "+para(elde)))+'"></label>'+
+        '<label class="field"><span class="eyebrow">'+esc(cev("Not"))+'</span><input class="dbNot" type="text" maxlength="120" placeholder="'+
+          esc(cev("İsteğe bağlı, örn. kırık bardak"))+'"></label>'+
+        '<div class="dbKesAlt"><button class="big" type="button" data-ik="tik" data-db="kaydet">'+esc(cev("Kaydet"))+"</button>"+
+        '<button class="linkBtn" type="button" data-db="vaz">'+esc(cev("Vazgeç"))+"</button></div></div>"+
+      "</div>";
+  }
+  // kart el içine çizilmiş olmalı; sonra(): kayıttan sonra çağrılır (ekranlar yeniden çizilir)
+  function depBekBagla(v,r,el,sonra){
+    var kart=el.querySelector(".depBek"); if(!kart) return;
+    var elde=kalemler(v,r).eldeDep, kes=kart.querySelector(".dbKes"), kb=kart.querySelector('[data-db="kes"]'), tut=kart.querySelector(".dbTutar");
+    sayiBicimle(tut);
+    var yaz=function(d,mesaj){
+      if(r.depIade) return;
+      r.depIade=d; kaydet();
+      bildir(cev(mesaj),null,"basari");   // 51.6: başarı kartı + titreşim
+      if(azHareket()) sonra();
+      else { kart.classList.add("dbKapan"); setTimeout(sonra,240); }
+    };
+    kart.addEventListener("click",function(e){
+      var b=e.target.closest("[data-db]"); if(!b) return;
+      var n=b.dataset.db;
+      if(n==="iade") yaz({durum:"iade", kesilen:0, tarih:fmt(today)},"Depozito iadesi kaydedildi.");
+      else if(n==="yok") yaz({durum:"tutuldu", kesilen:elde, tarih:fmt(today)},"Kaydedildi: depozito iade edilmedi.");
+      else if(n==="kes"){
+        var acik=kes.classList.contains("hide");
+        kes.classList.toggle("hide",!acik); kb.setAttribute("aria-expanded",String(acik)); kart.classList.toggle("dbKesAcik",acik);
+        if(acik) try{ tut.focus({preventScroll:false}); }catch(x){ tut.focus(); }
+      }
+      else if(n==="vaz"){ kes.classList.add("hide"); kb.setAttribute("aria-expanded","false"); kart.classList.remove("dbKesAcik"); }
+      else if(n==="kaydet"){
+        var x=sayi(tut.value);
+        if(!x){ uyari("Kesilen tutarı girin."); return; }
+        if(x>elde){ uyari("Kesilen tutar sizdeki depozitodan fazla olamaz."); return; }
+        try{ tut.blur(); }catch(y){}
+        yaz({durum:"kesildi", kesilen:x, not:kart.querySelector(".dbNot").value.trim(), tarih:fmt(today)},"Kesinti kaydedildi: "+para(x)+".");
+      }
+    });
+    tut.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); kart.querySelector('[data-db="kaydet"]').click(); } });
+  }
+  function depBekSonra(){
+    if(aktif()) ciz();
+    if(!document.getElementById("ana").classList.contains("hide")) cizAna();
+    if(!document.getElementById("kasa").classList.contains("hide")) cizKasa();
+    if(!document.getElementById("ajanda").classList.contains("hide")) cizAjanda();
+  }
+  // villa sayfası: en eskisi önce, birden fazlaysa "1/2"
+  function depBekCiz(v){
+    var yer=document.getElementById("depBekYer"); if(!yer) return;
+    var l=duzenlenebilir() ? depBekleyenler(v) : [], r=l[0], anahtar=r ? r.id+"|"+l.length : "";
+    // kesinti alanı açıkken (yazılıyor) arka plandaki yeniden çizim kartı silmesin
+    if(r && yer._id===anahtar && yer.querySelector(".dbKesAcik")) return;
+    yer._id=anahtar;
+    if(!r){ yer.innerHTML=""; return; }
+    yer.innerHTML=depBekHTML(v,r,0,l.length);
+    depBekBagla(v,r,yer,depBekSonra);
+  }
+  // Ajanda'dan (Takvim): aynı kart pencerede; altta rezervasyona gitme bağlantısı
+  function depBekPencere(v,r){
+    var l=depBekleyenler(v), i=Math.max(0,l.indexOf(r));
+    perde('<div class="head"><h2>'+esc(cev("Depozito iadesi"))+"</h2>"+kapatBtn()+"</div>"+
+      '<div id="dbPencere" style="margin-top:.75rem">'+depBekHTML(v,r,i,l.length)+"</div>"+
+      '<button type="button" class="linkBtn" id="dbRezAc">'+esc(cev("Rezervasyonu aç"))+"</button>");
+    depBekBagla(v,r,document.getElementById("dbPencere"),function(){ kapat(); depBekSonra(); });
+    document.getElementById("dbRezAc").onclick=function(){ detayUstte(v,r); };
+  }
+  // villa sayfasında kartı öne çıkar (bildirimden ve Villalar etiketinden gelince)
+  function depBekGoster(){
+    var k=document.querySelector("#depBekYer .depBek"); if(!k) return;
+    try{ k.scrollIntoView({block:"center", behavior:azHareket()?"auto":"smooth"}); }catch(e){}
+    k.classList.remove("dbParla"); void k.offsetWidth; k.classList.add("dbParla");
+  }
+
   // 8.5 Çıkışta depozito iadesi: çıkış günü geldiyse ve elde depozito varsa sorulur
   function depIadeKart(v,r){
     var k=kalemler(v,r), tk=fmt(today);
@@ -10713,6 +10851,8 @@
     PUSH_AC.d=null; if(VTNative.push) VTNative.push.bekleyenDokunus=null;
     ac(v.id);
     var r=(v.rez||[]).filter(function(x){ return x.id===d.rezervasyon_id; })[0];
+    // 56.2: çıkan misafirin depozitosu sorulmadıysa (11:00 "çıkış yaptı" bildirimi) villa sayfası, kart öne çıkar
+    if(r && depBekliyor(v,r)){ setTimeout(depBekGoster,350); return; }
     if(r){ var dd=parse(r.start); S.cursor=new Date(dd.getFullYear(),dd.getMonth(),1); ciz(); detay(r); }
   }
   // izin zaten verildiyse açılışta token tazelenir

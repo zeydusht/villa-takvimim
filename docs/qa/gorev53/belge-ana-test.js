@@ -68,7 +68,7 @@ const metin = (p, s) => p.evaluate(s => { const l = document.querySelectorAll(".
     await p.screenshot({ path: KLAS + "/531-villalar-dugme-390.png" });
     await p.evaluate(() => document.querySelector("#anaBelgeYer .belgeGiris").click()); await bekle(800);
     const menu = await p.evaluate(() => [...document.querySelectorAll(".overlay:not(.kapaniyor) [data-bd]")].filter(x => x.offsetParent).map(x => x.dataset.bd).join(","));
-    kontrol("53.1 dokununca belge menüsü hemen açık (sitede: dosya, metin)", menu === "dosya,metin", menu);
+    kontrol("53.1 / 56.1 dokununca belge seçenekleri açık (sitede de dört seçenek)", menu === "kamera,galeri,dosya,metin", menu);
     // bakıcı: düğme görünmez
     await p.evaluate(() => { const S = __S(); S.bulut = true; S.villalar.forEach(v => v.rol = "bakici"); }); await p.evaluate(() => document.querySelector(".overlay .x").click()); await bekle(500);
     await p.evaluate(() => { const t = [...document.querySelectorAll("#sekmeler button")]; t[1].click(); }); await bekle(400);

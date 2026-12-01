@@ -63,7 +63,7 @@ async function formAc(p) {
 }
 const oku = async p => {
   if (!(await p.evaluate(() => { const e = document.getElementById("bd-metin"); return !!e && e.offsetParent !== null; }))) {
-    await p.click("#bd-ac"); await bekle(250); await p.click('[data-bd="metin"]'); }
+    await p.click('[data-bd="metin"]'); await bekle(250); }
   await p.fill("#bd-metin", fs.readFileSync(path.join(__dirname, "../gorev49/ornekler/villasepeti-form.txt"), "utf8"));
   await p.click("#bd-oku"); await bekle(1200);
 };

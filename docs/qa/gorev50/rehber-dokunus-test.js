@@ -90,17 +90,17 @@ async function formAc(p) {
   await formAc(p);
   s = await rh(p);
   kontrol("rezervasyon rehberi açık", !!s, s && s.metin);
-  await p.evaluate(() => document.getElementById("bd-ac").click()); await bekle(500);   // rehberin üstünde pencere açılır
+  await p.evaluate(() => document.querySelector('[data-bd="metin"]').click()); await bekle(500);   // rehberin üstünde pencere açılır
   s = await rh(p);
   kontrol("onay penceresi açılınca rehber duraklıyor", !!(await p.$(".belgeOnayKatman")) && s && s.duraklat);
   await p.screenshot({ path: KLAS + "/502-onay-rehber-390.png" });
   await dokun(p, "#bo-vaz"); await bekle(500);
   s = await rh(p);
   kontrol("Vazgeç ilk dokunuşta kapatıyor; rehber kaldığı yerden sürüyor", !(await p.$(".belgeOnayKatman")) && s && !s.duraklat);
-  await p.evaluate(() => document.getElementById("bd-ac").click()); await bekle(500);
+  await p.evaluate(() => document.querySelector('[data-bd="metin"]').click()); await bekle(500);
   await dokun(p, "#bo-devam"); await bekle(500);
-  kontrol("Devam ilk dokunuşta çalışıyor (seçenekler açıldı, hatırlandı)", !(await p.$(".belgeOnayKatman")) &&
-    await p.evaluate(() => !document.getElementById("bd-sec").classList.contains("hide") && localStorage.getItem("vt-belge-onay") === "evet"));
+  kontrol("Devam ilk dokunuşta çalışıyor (seçilen seçenek hemen açıldı, hatırlandı)", !(await p.$(".belgeOnayKatman")) &&
+    await p.evaluate(() => !document.getElementById("bd-metinAlan").classList.contains("hide") && localStorage.getItem("vt-belge-onay") === "evet"));
   kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
   await p.context().close();
   // "Belgeden doldur" ipucu: düğmeye dokunmak ipucunu bitirir VE düğmeyi açar (onay penceresi ilk dokunuşta)
@@ -109,8 +109,8 @@ async function formAc(p) {
   await formAc(p);
   s = await rh(p);
   kontrol("belge ipucu açık", !!s && /Airbnb/.test(s.metin), s && s.metin);
-  await dokun(p, "#bd-ac"); await bekle(600);
-  kontrol("ipucundayken düğmeye 1 dokunuş: onay penceresi açıldı, ipucu bitti", !!(await p.$(".belgeOnayKatman")) && !(await rh(p)));
+  await dokun(p, '[data-bd="metin"]'); await bekle(600);
+  kontrol("ipucundayken seçeneğe 1 dokunuş: onay penceresi açıldı, ipucu bitti", !!(await p.$(".belgeOnayKatman")) && !(await rh(p)));
   await dokun(p, "#bo-vaz"); await bekle(400);
   kontrol("Vazgeç ilk dokunuşta", !(await p.$(".belgeOnayKatman")));
   await p.context().close();
@@ -121,7 +121,7 @@ async function formAc(p) {
   await formAc(p);
   const gor = sec => p.evaluate(sec => { const e = document.querySelector(sec); return !!e && e.offsetParent !== null; }, sec);
   const oku = async () => {
-    if (!(await gor("#bd-metin"))) { if (!(await gor('[data-bd="metin"]'))) { await p.click("#bd-ac"); await bekle(250); } await p.click('[data-bd="metin"]'); }
+    if (!(await gor("#bd-metin"))) await p.click('[data-bd="metin"]');
     await p.fill("#bd-metin", "deneme"); await p.click("#bd-oku"); await bekle(1200);
     return p.evaluate(() => document.getElementById("bd-sonuc").innerText.trim()); };
   await p.context().setOffline(true);

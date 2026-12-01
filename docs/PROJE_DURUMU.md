@@ -53,7 +53,10 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
 - [x] Görev 52 (PM, 1 Aralık): rezervasyon-oku v3 deploy edildi (açılış testi: anon JWT → 401 'Oturum bulunamadı', fonksiyon çalışıyor). Önceki not: YENİDEN DEPLOY edilmeli (Sonnet 5.5, 1000 token, yeni alanlar: villa_adi, gece, gecelik_fiyat,
       konaklama_tutari, ek_ucretler, depozito, platformdan_gelecek, kalan_odeme_tarihi, yil_yazili). Deploy edilene kadar uygulama eski
       alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
-- [ ] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md).
+- [x] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md) — yapıldı, canlıya gönderilmedi.
+- [ ] Görev 56 — Zeyd iPhone'da (TestFlight, derleme düzelince): "Belgeden doldur"da "Galeriden seç" galeriyi, "Fotoğraf çek" kamerayı,
+      "Dosya (PDF)" Dosyalar'ı arada menü OLMADAN açıyor mu. Webde (Safari) "Galeriden seç" Safari'nin kendi menüsünü gösterebilir: bunu
+      web sayfası engelleyemez (kamera ve PDF webde de doğrudan). Çıkan misafirin depozito kartı: villa sayfasında Sıradaki'nin üstünde.
 - [x] Görev 55 SQL (PM, 1 Aralık, Zeyd onayıyla): cihaz_token + RPC'ler + bildirim_kuyrugu_tum uygulandı, geri alınan işlemde denendi. "bildirim" function'ı HENÜZ deploy edilmedi (APNs anahtarı gelince PM deploy edip deneyecek).
 - [ ] Görev 52 veritabanı önerisi (UYGULANMADI, PM + Zeyd onayıyla): şimdilik "platformdan gelecek", "girişte alınacak (tarih)" ve
       ek ücretlerin adları rezervasyonun NOT alanına yazılıyor (ek ücretlerin toplamı mevcut `ek_ucret` sütununa). Ayrı saklamak için:
@@ -1010,6 +1013,22 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       → token silinir; diğer hata yalnız kod) + index.ts (bildirim_kuyrugu_tum yoksa eski kuyruk; sır yoksa APNs atlanır; Web Push aynı).
       Test: Deno 31/31 (apns_test 4), `docs/qa/gorev55/bildirim-test.js` webkit 9 kontrol 0 hata; gorev48 titreşim, 50, 51–54 testleri
       geçiyor. sw `vt-2026-12-01-55a`.
+- [x] Görev 56 — belge seçenekleri hep açık + çıkan misafirin depozitosu · Claude Code (1 Aralık). Veritabanı / deploy / canlı yok.
+      56.1: "Belgeden doldur" başlığı yalnız başlık (düğme değil, ok / aria-expanded yok); altında dört seçenek HEP açık (yeni form,
+      düzenleme formu, Görev 53 penceresi; webde de dört düğme): Fotoğraf çek (uygulama: Capacitor Camera CAMERA; web: capture=environment),
+      Galeriden seç (uygulama: Camera PHOTOS; web: image/*), Dosya (PDF) (yalnız application/pdf: WebKit görüntü türü istenmeyince iPhone
+      menüsü çıkmadan Dosyalar'ı açar), Metni yapıştır. İlk kullanım onayı ilk seçeneğe dokununca bir kez; "Devam" deyince o seçenek
+      hemen açılır. Okunurken seçenekler yerinde, soluk ve dokunulmaz; İptal görünür. Rehberdeki belge ipucunun hedefi seçenekler satırı.
+      56.2: depozitosu sorulmamış çıkmış misafir (çıkış saati 10:00 geçmiş ya da "çıktı" onayı; elde depozito > 0; iade kaydı yok; son
+      30 gün) → villa sayfasında Sıradaki'nin hemen üstünde amber kart: "Ahmet Y. çıktı (30 Kasım) · Depozito 5.000 ₺ sizde. İade ettiniz
+      mi?" [İade ettim] [Bir kısmını kestim] [Hiç iade etmedim]. İade / Hiç iade etmedim tek dokunuş; Bir kısmını kestim → kartın içinde
+      tutar + isteğe bağlı not + Kaydet (pencere açılmaz). Başarı bildirimi (51.6) + titreşim; kayıt 8.5 ile aynı yere (r.depIade →
+      rezervasyon_mali), rezervasyonun içindeki "değiştir" aynen. Birden fazlaysa en eskisi önce, "1/2". Villalar kartında amber
+      "Depozito sorulmadı" etiketi. Ajanda'da "Depozito iadesi" etiketli (çıkmış) satıra dokununca aynı kart pencerede (+ "Rezervasyonu
+      aç"). Bildirime dokununca (villa_id / rezervasyon_id) depozitosu bekleyen rezervasyonsa villa sayfası açılır, kart öne çıkar.
+      Yetki değişmedi: kart rezervasyon penceresindeki depozito sorusuyla aynı kurala göre (bakıcıya ve salt okunur görünüme çıkmaz).
+      Test: `docs/qa/gorev56/gorev56-test.js` webkit 31 kontrol 0 hata (web + sahte Capacitor; normal, büyük ve çok büyük yazı);
+      49, 50, 52, 53 testleri yeni yapıya uyarlandı ve geçiyor; 48 rehber / titreşim, 51, 54, 55 geçiyor. sw `vt-2026-12-01-56a`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
@@ -1114,5 +1133,13 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
   - Görev 54.2: paylaşım uzantısı. Yalnız iPhone denemesinde Villa Takvimim paylaşım listesinde çıkmazsa gerekir.
   - Görev 55: Apple'da APNs anahtarı ve Push yeteneği (Zeyd), SQL ve deploy (PM), ardından entitlement bağlanır ve bayrak açılır.
   - ACİL: TestFlight derlemesi Apple sertifika sınırında düşüyor. Zeyd eski "Apple Development" sertifikalarını iptal etmeli.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
+- Deneme linki: https://zeydusht.github.io/villa-takvimim/
+
+## 1 Aralık 2026 — Görev 56 özeti (Claude Code)
+- Bitti: Görev 56. "Belgeden doldur"da dört seçenek hep açık, her biri tek dokunuşla doğrudan açılıyor. Çıkan misafirin depozitosu
+  villa sayfasında Sıradaki'nin üstünde soruluyor; Villalar'da etiket, Ajanda'dan ve bildirimden aynı kart açılıyor.
+- Bekliyor: iPhone'da deneme (TestFlight). TestFlight derlemesi hâlâ Apple sertifika sınırında düşüyor (son deneme: Görev 55);
+  Zeyd eski "Apple Development" sertifikalarını iptal edince Görev 56 da TestFlight'a gider.
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
 - Deneme linki: https://zeydusht.github.io/villa-takvimim/

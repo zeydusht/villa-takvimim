@@ -60,12 +60,12 @@ async function formAc(p) {
   }
 }
 const dosyaSec = async (p, tur, dosya) => {
-  await p.click("#bd-ac"); await bekle(250);
+  // 56.1: seçenekler hep açık; her biri doğrudan seçiciyi açar
   const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click('[data-bd="' + tur + '"]')]);
   await fc.setFiles(path.join(ORN, dosya));
 };
 const metinOku = async (p, metin) => {
-  await p.click("#bd-ac"); await bekle(250); await p.click('[data-bd="metin"]'); await p.fill("#bd-metin", metin); await p.click("#bd-oku");
+  await p.click('[data-bd="metin"]'); await bekle(250); await p.fill("#bd-metin", metin); await p.click("#bd-oku");
 };
 const durum = p => p.evaluate(() => ({
   ad: document.getElementById("f-guest").value, tel: document.getElementById("f-phone").value, kisi: document.getElementById("f-people").value,
@@ -164,19 +164,18 @@ const goster = (p, sec) => p.evaluate(s => { const e = document.querySelector(s)
 
   // ---------- 5) İlk kullanım onayı ----------
   p = await sayfa(b, { onaysiz: true }); await formAc(p);
-  await p.click("#bd-ac"); await bekle(400);
+  await p.click('[data-bd="metin"]'); await bekle(400);
   const onay = await p.evaluate(() => document.querySelector(".belgeOnayKatman p")?.textContent);
   await p.click("#bo-vaz"); await bekle(300);
-  const kapali = await p.evaluate(() => document.getElementById("bd-sec").classList.contains("hide") && !localStorage.getItem("vt-belge-onay"));
-  await p.click("#bd-ac"); await bekle(400); await p.click("#bo-devam"); await bekle(300);
-  kontrol("ilk kullanımda onay; Vazgeç bir şey açmaz, Devam hatırlanır",
+  const kapali = await p.evaluate(() => document.getElementById("bd-metinAlan").classList.contains("hide") && !localStorage.getItem("vt-belge-onay"));
+  await p.click('[data-bd="metin"]'); await bekle(400); await p.click("#bo-devam"); await bekle(300);
+  kontrol("ilk kullanımda onay; Vazgeç bir şey açmaz, Devam hatırlanır ve seçenek hemen açılır (56.1)",
     onay === "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?" && kapali &&
-    await p.evaluate(() => !document.getElementById("bd-sec").classList.contains("hide") && localStorage.getItem("vt-belge-onay") === "evet"));
+    await p.evaluate(() => !document.getElementById("bd-metinAlan").classList.contains("hide") && localStorage.getItem("vt-belge-onay") === "evet"));
   await p.context().close();
 
   // ---------- 6) 320 + Çok büyük yazı: taşma yok, ekran görüntüleri ----------
   p = await sayfa(b, { gen: 320, yazi: "cokbuyuk" }); await formAc(p);
-  await p.click("#bd-ac"); await bekle(300);
   const tasan = await p.evaluate(() => { const k = document.getElementById("bd");
     return [k, ...k.querySelectorAll("button:not(.hide)")].filter(x => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map(x => x.id || x.textContent.trim()); });
   kontrol("320 + Çok büyük: düğme ve seçenekler taşmıyor", !tasan.length, tasan.join(", "));
