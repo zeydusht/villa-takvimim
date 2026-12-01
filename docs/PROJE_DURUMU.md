@@ -55,7 +55,7 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
 - [x] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md) — yapıldı, canlıya gönderilmedi.
 - [x] Görev 57: iOS derlemesi düzeldi (docs/GOREV57.md) — arşiv dağıtım imzasıyla, build 293 TestFlight'a yüklendi (1 Aralık).
-- [ ] Görev 57.2 — PM (Zeyd onayıyla): GitHub → Actions → "Sertifika temizle (Apple Development)" → Run workflow → sil = evet.
+- [x] Görev 57.2 — PM 1 Aralık'ta çalıştırdı (Zeyd onayıyla, run 46683111854): 11 "Created via API" Apple Development iptal edildi; Zeyd'in kendi Development'ı ve 2 Distribution'a dokunulmadı. Eski not: GitHub → Actions → "Sertifika temizle (Apple Development)" → Run workflow → sil = evet.
       Claude Code yalnız KURU listeledi (Zeyd'in mesajı: "iptali sen çalıştırma"). Liste (1 Aralık): toplam 14; 11 × "Apple Development:
       Created via API" (CI'ın ürettiği, bitiş 27–30 Kasım 2027) iptal edilecek; "Apple Development: Zeyd TEKİN" (bitiş 29 Ekim 2027) ve
       2 × "Apple Distribution: Zeyd TEKİN" (bitiş 29 Ekim 2027 ve 27 Kasım 2027 = Secrets'taki) DOKUNULMAZ. Derleme bu temizliği
