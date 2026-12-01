@@ -50,9 +50,11 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       dönünce dev sayı çıkmamalı. Titreşim: ekran kaydı alırken iPhone titreşimleri susturuyor olabilir, kayıt DIŞINDA denenmeli
       (kodda titreşimler yerinde, bildirim kartlarına da eklendi).
 - [x] Görev 52: Belgeden doldur doğru okusun, galeri doğrudan açılsın, çakışmaya çözüm (docs/GOREV52.md) — yapıldı, canlıya gönderilmedi.
-- [ ] Görev 52 (PM): rezervasyon-oku YENİDEN DEPLOY edilmeli (Sonnet 5.5, 1000 token, yeni alanlar: villa_adi, gece, gecelik_fiyat,
+- [x] Görev 52 (PM, 1 Aralık): rezervasyon-oku v3 deploy edildi (açılış testi: anon JWT → 401 'Oturum bulunamadı', fonksiyon çalışıyor). Önceki not: YENİDEN DEPLOY edilmeli (Sonnet 5.5, 1000 token, yeni alanlar: villa_adi, gece, gecelik_fiyat,
       konaklama_tutari, ek_ucretler, depozito, platformdan_gelecek, kalan_odeme_tarihi, yil_yazili). Deploy edilene kadar uygulama eski
       alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
+- [ ] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md).
+- [x] Görev 55 SQL (PM, 1 Aralık, Zeyd onayıyla): cihaz_token + RPC'ler + bildirim_kuyrugu_tum uygulandı, geri alınan işlemde denendi. "bildirim" function'ı HENÜZ deploy edilmedi (APNs anahtarı gelince PM deploy edip deneyecek).
 - [ ] Görev 52 veritabanı önerisi (UYGULANMADI, PM + Zeyd onayıyla): şimdilik "platformdan gelecek", "girişte alınacak (tarih)" ve
       ek ücretlerin adları rezervasyonun NOT alanına yazılıyor (ek ücretlerin toplamı mevcut `ek_ucret` sütununa). Ayrı saklamak için:
       `alter table rezervasyon_mali add column ek_ucretler jsonb, add column platformdan_gelecek numeric, add column kalan_odeme_tarihi date;`
