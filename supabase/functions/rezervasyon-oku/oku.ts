@@ -371,6 +371,11 @@ export async function modeleSor(b: Belge, ortam: Ortam): Promise<Alanlar> {
   try { d = await r.json(); } catch { clearTimeout(zaman); throw new OkumaHatasi(502, "bozuk_cevap", H.genel); }
   clearTimeout(zaman);
   if (!r.ok) {
+    // PM 1 Aralık: 400'ün nedenini görmek için Anthropic'in hata türü + mesajı (belge içeriği değil; alan yolu / kural metni) günlüğe
+    try {
+      const he = (d as { error?: { type?: string; message?: string } }).error;
+      console.error("rezervasyon-oku: anthropic_" + r.status + " " + String(he?.type || "") + " " + String(he?.message || "").slice(0, 300));
+    } catch (_e) { /* yok say */ }
     if (r.status === 429 || r.status === 529 || r.status >= 500) throw new OkumaHatasi(503, "anthropic_" + r.status, H.yogun);
     if (r.status === 400 && /too large|too long|pages/i.test(JSON.stringify(d))) throw new OkumaHatasi(413, "anthropic_400_boyut", H.buyuk);
     throw new OkumaHatasi(502, "anthropic_" + r.status, H.genel);
