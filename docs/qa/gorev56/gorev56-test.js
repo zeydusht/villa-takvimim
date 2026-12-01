@@ -30,7 +30,7 @@ async function sayfa(b, o) {
   const ctx = await b.newContext({ viewport: { width: o.gen || 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   await ctx.route(u => { const x = new URL(u); return x.pathname === "/" || x.pathname.endsWith("/index.html"); }, async r => {
     const res = await r.fetch(); let t = await res.text();
-    t = t.replace("  var APNS_ACIK=false;", "  var APNS_ACIK=" + (o.native ? "true" : "false") + "; window.__S=function(){ return S; }; window.__dep=function(v){ return depBekleyenler(v); };");
+    t = t.replace(/  var APNS_ACIK=(true|false);/, "  var APNS_ACIK=" + (o.native ? "true" : "false") + "; window.__S=function(){ return S; }; window.__dep=function(v){ return depBekleyenler(v); };");
     r.fulfill({ response: res, body: t });
   });
   await ctx.addInitScript(([native, onayli, yazi]) => {

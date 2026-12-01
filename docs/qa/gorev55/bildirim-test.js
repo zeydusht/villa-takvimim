@@ -12,7 +12,7 @@ async function sayfa(b, acik = true) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   await ctx.route(u => { const x = new URL(u); return x.pathname === "/" || x.pathname.endsWith("/index.html"); }, async r => {
     const res = await r.fetch(); let t = await res.text();
-    if (acik) t = t.replace("  var APNS_ACIK=false;", "  var APNS_ACIK=true; window.__S=function(){ return S; };");
+    t = t.replace(/  var APNS_ACIK=(true|false);/, "  var APNS_ACIK=" + (acik ? "true" : "false") + "; window.__S=function(){ return S; };");
     r.fulfill({ response: res, body: t });
   });
   await ctx.addInitScript(() => {

@@ -3,6 +3,7 @@ name: Sertifika temizle (Apple Development)
 # Görev 57.2: Xcode'un eski otomatik imzasının CI'da ürettiği "Apple Development" sertifikalarını temizler.
 # - Varsayılan KURU çalıştırma: yalnız listeler (tür, son kullanma tarihi, ad). Hiçbir şeyi iptal etmez.
 # - Gerçek iptal yalnız elle: Actions → bu iş akışı → Run workflow → sil = evet (PM, Zeyd onay verince).
+#   Yalnız CI'ın ürettiği ("Created via API") Apple Development sertifikaları iptal edilir.
 # - Apple Distribution sertifikasına (Secrets'taki .p12) ve diğer türlere hiçbir durumda dokunulmaz.
 on:
   workflow_dispatch:

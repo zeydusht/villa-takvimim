@@ -10825,7 +10825,7 @@
   // ================= 55.1 iPHONE BİLDİRİMLERİ (APNs) =================
   // APNS_ACIK: Apple'da App ID'ye Push Notifications yeteneği açılıp uygulamaya aps-environment entitlement'ı bağlanınca true
   // (docs/PROJE_DURUMU.md, Görev 55). O zamana kadar uygulamada bildirimle ilgili hiçbir şey görünmez (Apple 2.1: yarım özellik yok).
-  var APNS_ACIK=false;
+  var APNS_ACIK=true;
   var PUSH_TOKEN="vt-push-token", PUSH_SORULDU="vt-bildirim-soruldu";
   function pushHazir(){ return APNS_ACIK && !!(window.VTNative && VTNative.push) && document.documentElement.classList.contains("native"); }
   function pushTokenKaydet(t){

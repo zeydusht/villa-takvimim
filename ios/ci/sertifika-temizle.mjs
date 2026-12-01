@@ -1,5 +1,6 @@
-// Görev 57.2: Hesaptaki sertifikaları listeler; SIL=evet ise YALNIZ Apple Development (DEVELOPMENT / IOS_DEVELOPMENT) türündekileri
-// iptal eder. Apple Distribution (Secrets'taki .p12) ve diğer türlere hiçbir durumda dokunmaz.
+// Görev 57.2: Hesaptaki sertifikaları listeler; SIL=evet ise YALNIZ CI'ın (Xcode otomatik imzasının) API ile ürettiği Apple Development
+// sertifikalarını ("Created via API"; tür DEVELOPMENT / IOS_DEVELOPMENT) iptal eder. Apple Distribution (Secrets'taki .p12),
+// Zeyd'in kendi adıyla oluşturduğu geliştirme sertifikası ve diğer türlere hiçbir durumda dokunmaz.
 // Varsayılan kuru çalıştırma: yalnız listeler (tür, son kullanma tarihi, ad).
 // Kullanım: SIL=hayir node ios/ci/sertifika-temizle.mjs
 import fs from "node:fs";
@@ -8,8 +9,10 @@ import { asc, hepsi, hata, q } from "./asc.mjs";
 
 export const SILINEBILIR = ["DEVELOPMENT", "IOS_DEVELOPMENT"];
 export function silinebilirMi(c) {
-  const t = String(c.attributes && c.attributes.certificateType || "");
-  return SILINEBILIR.includes(t) && !t.includes("DISTRIBUTION");
+  const a = c.attributes || {};
+  const t = String(a.certificateType || "");
+  const ciUretti = /Created via API/i.test(String(a.displayName || "") + " " + String(a.name || ""));
+  return SILINEBILIR.includes(t) && !t.includes("DISTRIBUTION") && ciUretti;
 }
 
 async function ana() {
@@ -23,7 +26,7 @@ async function ana() {
   };
   const liste = sertler.map(satir);
   const adet = sertler.filter(silinebilirMi).length;
-  const ozet = "Toplam " + sertler.length + " sertifika; Apple Development (iptal edilebilir): " + adet + ".";
+  const ozet = "Toplam " + sertler.length + " sertifika; CI'ın ürettiği Apple Development (iptal edilebilir): " + adet + ".";
   console.log(ozet);
   liste.forEach(s => console.log("  " + s));
   // Günlüğe ek olarak tek bir not (annotation): giriş yapmadan da okunabilsin
@@ -40,7 +43,7 @@ async function ana() {
       .then(() => { iptal++; console.log("İptal edildi: " + satir(c)); })
       .catch(e => console.log("::warning::İptal edilemedi: " + satir(c) + " (" + e.message + ")"));
   }
-  console.log("::notice title=Sertifika iptali::" + iptal + " Apple Development sertifikası iptal edildi. Apple Distribution'a dokunulmadı.");
+  console.log("::notice title=Sertifika iptali::" + iptal +  " CI Apple Development sertifikası iptal edildi. Apple Distribution'a dokunulmadı.");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href)
