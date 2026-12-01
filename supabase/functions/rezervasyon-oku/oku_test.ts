@@ -53,7 +53,7 @@ Deno.test("PDF: doğru istek (Sonnet 5.5, zorunlu araç, document bloğu, 1000 t
   const g = JSON.parse(String(k.istekler[0].init.body));
   const h = k.istekler[0].init.headers as Record<string, string>;
   esit([k.istekler[0].url, h["anthropic-version"], h["x-api-key"]], ["https://api.anthropic.com/v1/messages", "2023-06-01", "test-anahtar"]);
-  esit([g.model, g.max_tokens, g.tool_choice], ["claude-sonnet-5-5", 1000, { type: "tool", name: "rezervasyon_bilgisi" }]);
+  esit([g.model, g.max_tokens, g.tool_choice], ["claude-sonnet-5-5", 1000, { type: "auto" }]);
   esit([g.messages[0].content[0].type, g.messages[0].content[0].source.media_type], ["document", "application/pdf"]);
   dogru(/2027-08-12/.test(g.messages[0].content[1].text), "ipucu tarihleri iletilir");
   dogru(/asla tahmin etme/i.test(g.system) && /ev sahibi kazancı/.test(g.system), "sistem talimatı");

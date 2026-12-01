@@ -37,6 +37,22 @@ altta küçük bir "Ayarlar'dan açabilirsiniz" yazısı çıkıyor; fark edilmi
   Hesap → Bildirimler'den açılır.
 - İzin zaten verilmişse kart hiç çıkmaz.
 
+## 58.3 — Galeri: hiç izin istemeyelim (iPhone'un seçicisi zaten güvenli)
+
+Zeyd iPhone'da "Sınırlı erişim" seçti ama galeride yine bütün fotoğrafları gördü. Bu iPhone'un kendi seçicisi (PHPicker): uygulamanın
+dışında çalışır, hepsini gösterir ama uygulamaya YALNIZ seçilen fotoğraf gelir; izin gerektirmez. O yüzden galeri için izin sormak
+hem gereksiz hem kafa karıştırıcı.
+- "Galeriden seç" iOS 14+ seçicisini (PHPicker) izin İSTEMEDEN açsın. Capacitor Camera `getPhoto({source: Photos})` izin
+  istiyorsa izin gerektirmeyen yolu kullan (`Camera.pickImages({limit:1})` ya da eşdeğeri) ve doğrula: izin penceresi hiç çıkmamalı.
+- Galeri için 58.1'deki ön soru kartı ve "izin kapalı" kutusu GEREKMEZ (yalnız kamera ve bildirim için kalır).
+- Info.plist'te NSPhotoLibraryUsageDescription artık gerekmiyorsa kaldır (App Store incelemesi gereksiz izin metnini sorgulayabilir);
+  NSPhotoLibraryAddUsageDescription vb. başka yerde kullanılıyorsa dokunma.
+
+## 58.4 — Takvim sekmesindeki "Belgeden rezervasyon ekle" kalksın
+
+Görev 53'te hem Villalar'a hem Takvim (Ajanda) sekmesine eklendi. Zeyd yalnız **Villalar**'da istiyor. Takvim'deki kartı (`#ajBelgeYer`)
+kaldır; Villalar'daki kalsın. Rezervasyon formlarındaki "Belgeden doldur" aynen kalır.
+
 ## Test (kısa, 15 dakikayı geçme)
 
 Sahte ortamda izin durumları (prompt / granted / denied / limited) taklit edilerek ekran görüntüleri: ön soru kartı, reddedildi kutusu,

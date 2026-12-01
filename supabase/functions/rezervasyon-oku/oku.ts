@@ -232,13 +232,14 @@ export function istekGovdesi(b: Belge, simdi: Date) {
     yazi += " Takvimde seçili tarihler: giriş " + (b.ipucu.giris || "?") + ", çıkış " + (b.ipucu.cikis || "?") +
       ". Bunlar yalnız yıl ve bağlam için ipucu; belgedeki tarihleri belgede yazdığı gibi çıkar.";
   }
-  yazi += " Bu belgedeki rezervasyon bilgilerini çıkar.";
+  yazi += " Bu belgedeki rezervasyon bilgilerini çıkar. Cevabını yalnız rezervasyon_bilgisi aracını çağırarak ver; düz metin yazma.";
   return {
     model: MODEL,
     max_tokens: EN_FAZLA_TOKEN,
     system: SISTEM,
     tools: [ARAC],
-    tool_choice: { type: "tool", name: ARAC.name },
+    // Sonnet 5.5 zorunlu araç seçimini ("tool" / "any") desteklemiyor (400). "auto" + talimat: cevap yalnız araçla.
+    tool_choice: { type: "auto" },
     messages: [{ role: "user", content: [blok, { type: "text", text: yazi }] }],
   };
 }
