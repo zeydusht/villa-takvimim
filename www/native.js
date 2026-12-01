@@ -177,6 +177,25 @@
       });
     };
   }
+  // 58.1: izin önce okunur (sayfa iPhone'un penceresinden önce kendi kısa sorusunu gösterir). tur: "kamera" | "galeri".
+  // Sonuç "granted" | "limited" (yalnız galeri, sınırlı erişim) | "denied" | "prompt" (Android "prompt-with-rationale" da prompt).
+  if (P.Camera && P.Camera.checkPermissions && P.Camera.requestPermissions) {
+    var fotoIzinAd = function (tur) { return tur === "kamera" ? "camera" : "photos"; };
+    var fotoIzinDurum = function (x) { return x === "granted" || x === "limited" || x === "denied" ? x : "prompt"; };
+    window.VTNative.fotoIzin = function (tur) {
+      return P.Camera.checkPermissions().then(function (r) { return fotoIzinDurum(r && r[fotoIzinAd(tur)]); });
+    };
+    window.VTNative.fotoIzinIste = function (tur) {
+      return P.Camera.requestPermissions({ permissions: [fotoIzinAd(tur)] })
+        .then(function (r) { return fotoIzinDurum(r && r[fotoIzinAd(tur)]); });
+    };
+  }
+  // 58.1: uygulama öne gelince (ör. Ayarlar'dan izin açılıp dönünce) sayfa izinleri yeniden denetler
+  if (P.App && P.App.addListener) {
+    P.App.addListener("appStateChange", function (s) {
+      if (s && s.isActive) { try { window.dispatchEvent(new CustomEvent("vt-one-geldi")); } catch (e) {} }
+    });
+  }
   // 54.1: WhatsApp / Dosyalar → "Paylaş" → Villa Takvimim. iOS dosyayı uygulamanın Inbox klasörüne kopyalayıp file:// adresiyle açar
   // (Android: ACTION_VIEW, content://). Uygulama kapalıyken açıldıysa adres getLaunchUrl'den gelir. Sayfa hazır olunca
   // "vt-belge-gelen" olayıyla (ya da VTNative.gelenBelge'den) alır.
@@ -225,15 +244,23 @@
     push.durum = function () {
       return PN.checkPermissions().then(function (r) { var x = r && r.receive; return x === "granted" || x === "denied" ? x : "prompt"; });
     };
+    // 58.2: yalnız iPhone'un izin penceresi; sonuç "granted" | "denied" | "prompt" (kayıt ayrı: kaydol)
+    push.izinIste = function () {
+      return PN.requestPermissions().then(function (r) { var x = r && r.receive; return x === "granted" || x === "denied" ? x : "prompt"; });
+    };
+    // APNs'e kaydolur, token'ı döndürür (izin verilmiş olmalı)
+    push.kaydol = function () {
+      return new Promise(function (ok, no) {
+        kayitBekleyen = { ok: ok, no: no };
+        PN.register().catch(no);
+        setTimeout(function () { if (kayitBekleyen) { kayitBekleyen.no(new Error("zaman")); kayitBekleyen = null; } }, 20000);
+      });
+    };
     // izin ister, kaydolur, token'ı döndürür
     push.ac = function () {
-      return PN.requestPermissions().then(function (r) {
-        if (!r || r.receive !== "granted") throw new Error("izin");
-        return new Promise(function (ok, no) {
-          kayitBekleyen = { ok: ok, no: no };
-          PN.register().catch(no);
-          setTimeout(function () { if (kayitBekleyen) { kayitBekleyen.no(new Error("zaman")); kayitBekleyen = null; } }, 20000);
-        });
+      return push.izinIste().then(function (d) {
+        if (d !== "granted") throw new Error("izin");
+        return push.kaydol();
       });
     };
     push.kapat = function () { return (PN.unregister ? PN.unregister() : Promise.resolve()).catch(function () {}); };

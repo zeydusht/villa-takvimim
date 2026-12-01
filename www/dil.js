@@ -148,6 +148,15 @@
     "Bildirim açılamadı. Biraz sonra tekrar deneyin.":"Couldn't turn on notifications. Try again in a moment.",
     "Bildirime izin verilmemiş. iPhone Ayarlar → Villa Takvimim → Bildirimler'den açabilirsiniz.":"Notifications aren't allowed. Turn them on in iPhone Settings → Villa Takvimim → Notifications.",
     "İzin isteniyor…":"Asking for permission…",
+    // Görev 58
+    "Belgenin fotoğrafını çekmek için kameraya izin vermeniz gerekiyor.":"To take a photo of the document, please allow camera access.",
+    "Belgenin ekran görüntüsünü seçmek için fotoğraflarınıza erişim gerekiyor. Yalnız seçtiğiniz fotoğraf okunur.":"To choose a screenshot of the document, we need access to your photos. Only the photo you choose is read.",
+    "Kamera izni kapalı.":"Camera access is off.", "Belgenin fotoğrafını çekmek için Ayarlar'dan Kamera'yı açın.":"To take a photo of the document, turn on Camera in Settings.",
+    "Fotoğraflar izni kapalı.":"Photos access is off.", "Belgenin ekran görüntüsünü seçmek için Ayarlar'dan Fotoğraflar'ı açın.":"To choose a screenshot of the document, turn on Photos in Settings.",
+    "Bildirim izni kapalı.":"Notifications are off.", "Ayarlar'dan Bildirimler'i açın.":"Turn on Notifications in Settings.",
+    "Ayarlar'ı aç":"Open Settings", "Rezervasyon yaklaşınca haber verelim mi?":"Shall we let you know when a booking is coming up?",
+    "Misafir gelmeden önce ve çıkış günü telefonunuza bildirim gelir.":"You'll get a notification before guests arrive and on check-out day.",
+    "Evet, haber ver":"Yes, let me know", "Bildirimler açık":"Notifications are on",
     // Görev 53
     "Belgeden rezervasyon ekle":"Add booking from document", "Bu rezervasyon mu?":"Is this the booking?", "Evet, doldur":"Yes, fill it in",
     "Yine de doldur":"Fill in anyway", "Başka villa seç":"Choose another villa", "Hangi villa?":"Which villa?", "Takvimde göster":"Show on calendar",

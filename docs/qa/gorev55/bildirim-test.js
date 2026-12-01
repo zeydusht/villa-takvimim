@@ -74,13 +74,14 @@ async function rezKaydet(p) {
   await p.waitForSelector(".overlay:not(.kapaniyor) .pushKart", { timeout: 8000 }).catch(() => {});
   await bekle(500);
   const kart = await p.evaluate(() => { const e = document.querySelector(".overlay:not(.kapaniyor) .pushKart"); return e ? e.innerText.replace(/\s+/g, " ") : ""; });
-  kontrol("ilk rezervasyondan sonra kart: 'Misafir gelmeden 1 saat önce haber verelim mi?' [Bildirimleri aç] [Şimdi değil]",
-    /Misafir gelmeden 1 saat önce haber verelim mi\?/.test(kart) && /Bildirimleri aç/.test(kart) && /Şimdi değil/.test(kart), kart);
+  // Görev 58.2: metin değişti (kart kaydetle aynı anda; ayrıntı docs/qa/gorev58)
+  kontrol("ilk rezervasyondan sonra kart: 'Rezervasyon yaklaşınca haber verelim mi?' [Evet, haber ver] [Şimdi değil]",
+    /Rezervasyon yaklaşınca haber verelim mi\?/.test(kart) && /Evet, haber ver/.test(kart) && /Şimdi değil/.test(kart), kart);
   await p.screenshot({ path: KLAS + "/551-izin-karti-390.png" });
   await p.click("#push-ac"); await bekle(900);
   const P = await p.evaluate(() => __P);
   const kay = p.rpc.filter(x => x.ad === "cihaz_token_kaydet")[0];
-  kontrol("'Bildirimleri aç' → iOS izni, kayıt, token sunucuya (cihaz_token_kaydet: ios / production)", P.istek === 1 && P.kayit === 1 && kay &&
+  kontrol("'Evet, haber ver' → iOS izni, kayıt, token sunucuya (cihaz_token_kaydet: ios / production)", P.istek === 1 && P.kayit === 1 && kay &&
     kay.govde.p_token === TOKEN && kay.govde.p_platform === "ios" && kay.govde.p_ortam === "production", JSON.stringify(kay));
   // ---------- uygulama açıkken gelen bildirim: uygulamanın kartı ----------
   await p.evaluate(() => __P.dinle.pushNotificationReceived({ title: "Villa Zeytin", body: "16:00'da Ayşe Demir gelecek · 1 saat kaldı", data: {} }));

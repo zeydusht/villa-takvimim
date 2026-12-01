@@ -55,6 +55,9 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
 - [x] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md) — yapıldı, canlıya gönderilmedi.
 - [x] Görev 57: iOS derlemesi düzeldi (docs/GOREV57.md) — arşiv dağıtım imzasıyla, build 293 TestFlight'a yüklendi (1 Aralık).
+- [ ] Görev 58 hazır, push bekliyor (docs/GOREV58.md): izinler önce bizim kısa sorumuzla, reddedilince yol gösteren kutu; bildirim
+      kartı kaydetle aynı anda. Yerelde commit edildi, main'e PUSH EDİLMEDİ (Zeyd birkaç görevi tek TestFlight derlemesinde istiyor;
+      PM ne zaman push edileceğini söyleyecek). Push edilince → TestFlight; Zeyd iPhone'da `docs/qa/gorev58/README.md` sonundaki 3 adımı dener.
 - [x] Görev 57.2 — PM 1 Aralık'ta çalıştırdı (Zeyd onayıyla, run 46683111854): 11 "Created via API" Apple Development iptal edildi; Zeyd'in kendi Development'ı ve 2 Distribution'a dokunulmadı. Eski not: GitHub → Actions → "Sertifika temizle (Apple Development)" → Run workflow → sil = evet.
       Claude Code yalnız KURU listeledi (Zeyd'in mesajı: "iptali sen çalıştırma"). Liste (1 Aralık): toplam 14; 11 × "Apple Development:
       Created via API" (CI'ın ürettiği, bitiş 27–30 Kasım 2027) iptal edilecek; "Apple Development: Zeyd TEKİN" (bitiş 29 Ekim 2027) ve
@@ -1054,6 +1057,23 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       Apple doğrulaması → TestFlight'a yüklendi, build 293. Android ve Pages de yeşil.
       Test: `docs/qa/gorev57/asc-test.mjs` 14 kontrol (JWT, profil seçimi, iptal süzgeci); gorev55 / 56 testleri bayrağı iki yönde
       çevirecek şekilde uyarlandı, 49, 53, 54, 55, 56 geçiyor.
+- [x] Görev 58 — izni önce biz soralım, reddedilince yol gösterelim · Claude Code (1 Aralık). Yerelde commit, PUSH YOK.
+      Veritabanı / deploy / canlı yok. 58.1 (yalnız uygulama; webde kart yok): "Fotoğraf çek" / "Galeriden seç" önce izni okur
+      (`VTNative.fotoIzin` = Camera.checkPermissions). prompt → belge kartının içinde yumuşak açılan ön soru [Devam] [Vazgeç]; Devam →
+      iPhone penceresi (`fotoIzinIste`) → izin verilirse kamera / galeri HEMEN açılır. denied → kart içinde amber, simgeli kutu
+      ("Kamera izni kapalı. …" / "Fotoğraflar izni kapalı. …") + büyük [Ayarlar'ı aç]; kutu görünürken tekrar basınca 300 ms 3 salınım
+      + uyarı titreşimi + düğmede nabız (hareket azaltılmışsa yalnız titreşim + kenar koyulaşır). Uygulama öne gelince (App
+      appStateChange → "vt-one-geldi", ayrıca visibilitychange) yeniden okunur, izin açıldıysa kutu kaybolur. limited → doğrudan,
+      uyarı yok. Dosya (PDF) izin istemez, kart yok. Eski küçük "Ayarlar'dan açabilirsiniz" yazısı kalktı.
+      58.2: bildirim kartı kaydetle aynı anda (2,6 sn gecikme kalktı; perde katman, form kapanışı bozulmaz; "Rezervasyon kaydedildi"
+      kartın üstüne taşınır). Metin "Rezervasyon yaklaşınca haber verelim mi?" / "Misafir gelmeden önce ve çıkış günü telefonunuza
+      bildirim gelir." [Evet, haber ver] [Şimdi değil]. Evet → iPhone izni (`push.izinIste`); verildi → "Bildirimler açık" + başarı
+      titreşimi, kayıt ve token arkadan (`push.kaydol`); reddedildi → kart içinde amber kutu + [Ayarlar'ı aç], dönünce izin açıldıysa
+      kart kapanır. "Şimdi değil" → 3 rezervasyon ya da 7 gün sonra bir kez daha; ikinciden sonra yalnız Hesap → Bildirimler
+      (`vt-bildirim-soruldu` = {n, t, r}; 55.1'in eski "1" kaydı bir kez soruldu sayılır). İzin verilmiş / reddedilmişse kart yok.
+      Test: `docs/qa/gorev58/gorev58-test.js` webkit 36 kontrol 0 hata (sahte izin durumları prompt / granted / denied / limited;
+      ekran görüntüleri: ön soru, reddedildi kutusu, sallanma iki kare, bildirim kartı kaydetle aynı anda, bildirim reddedildi).
+      55 testi yeni metne uyarlandı; 49, 53, 54, 55, 56 geçiyor. sw `vt-2026-12-01-58a`; `npx cap sync` yapıldı.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
@@ -1176,3 +1196,10 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Sertifika temizliği: yalnız kuru liste yapıldı (11 CI sertifikası iptal edilebilir). Gerçek iptal PM'de (sil=evet).
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
 - Deneme linki: https://zeydusht.github.io/villa-takvimim/
+
+## 1 Aralık 2026 — Görev 58 özeti (Claude Code)
+- Görev 58 hazır, push bekliyor: yerelde commit edildi, main'e push edilmedi (PM söyleyince tek TestFlight derlemesiyle gidecek).
+- Kamera / galeri: önce bizim kısa sorumuz, sonra iPhone'unki; izin verilince kamera hemen açılır. Reddedildiyse belge kartında amber
+  kutu + "Ayarlar'ı aç"; tekrar basınca kutu sallanır ve titrer; Ayarlar'dan dönünce kendiliğinden kaybolur.
+- Bildirim kartı kaydetle aynı anda, yeni metinle; reddedilince kart içinde "Ayarlar'ı aç"; "Şimdi değil" en çok bir kez daha sorulur.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.

@@ -1523,6 +1523,36 @@
   .pushIk{width:4rem; height:4rem; margin:0 auto 1rem; border-radius:99px; background:var(--basili-zemin); color:var(--ok); display:flex; align-items:center; justify-content:center}
   .pushBas{font-size:1.5rem; line-height:1.25; margin:0 0 .5rem}
   .pushAlt{margin:0 0 1.25rem; line-height:1.45}
+  /* 58 izin ön sorusu / izin kapalı kutusu (belge kartının ve bildirim kartının içinde). Yumuşak açılır: yükseklik grid 0fr → 1fr,
+     kutu saydamlık + 4 px kayma. Açılış bitince (.tam) taşma serbest: sallanma ve nabız kırpılmaz. */
+  .bdIzinYer{display:grid; grid-template-rows:0fr; transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1)}
+  .bdIzinYer.acik{grid-template-rows:1fr}
+  .bdIzinIc{min-height:0; overflow:hidden}
+  .bdIzinYer.tam .bdIzinIc{overflow:visible}
+  .bdIzin{margin-top:.75rem; padding:.875rem 1rem 1rem; border-radius:var(--kose); text-align:left; opacity:0; transform:translateY(-.25rem);
+    transition:opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1)}
+  .bdIzinYer.acik .bdIzin{opacity:1; transform:none}
+  .bdOnSoru{background:var(--soft); border:var(--cerceve-kalinlik) solid var(--line); color:var(--ink)}
+  .bdRed{background:var(--od-amber-zemin); border:2px solid var(--od-amber-kenar); color:var(--od-amber-yazi)}
+  .bdIzinUst{display:flex; gap:.75rem; align-items:flex-start}
+  .bdIzinIk{flex:none; width:2.25rem; height:2.25rem; border-radius:99px; display:flex; align-items:center; justify-content:center; background:#fff; color:var(--ok)}
+  .bdRed .bdIzinIk{background:var(--od-amber-kenar); color:#2E2100}
+  .bdIzinMetin{margin:0; padding-top:.3125rem; font-size:1rem; line-height:1.45; min-width:0}
+  .bdIzinDug{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.75rem}
+  .bdIzinDug .big{flex:1 1 7rem; margin:0}
+  .bdAyar{width:100%; margin:.75rem 0 0; gap:.5rem}
+  .pushRedYer .bdIzin{margin:0 0 1rem}
+  /* tekrar basılınca: 3 salınımlı yatay sallanma (300 ms), ardından Ayarlar düğmesinde bir nabız */
+  .bdRed.salla{animation:bdSalla .3s linear 1}
+  .bdRed.salla .bdAyar.nabiz{animation:bdNabiz .5s ease .3s 1}
+  @keyframes bdSalla{0%,100%{transform:translateX(0)} 16.6%{transform:translateX(-6px)} 33.3%{transform:translateX(6px)}
+    50%{transform:translateX(-5px)} 66.6%{transform:translateX(5px)} 83.3%{transform:translateX(-3px)}}
+  @keyframes bdNabiz{0%,100%{transform:scale(1); box-shadow:0 0 0 0 rgba(227,164,0,0)} 45%{transform:scale(1.04); box-shadow:0 0 0 6px rgba(227,164,0,.4)}}
+  @keyframes bdKenar{0%,100%{border-color:var(--od-amber-kenar)} 25%,70%{border-color:var(--od-amber-yazi)}}
+  @media (prefers-reduced-motion: reduce){
+    .bdIzinYer, .bdIzin{transition:none} .bdIzin{transform:none}
+    .bdRed.salla{animation:bdKenar .6s ease 1} .bdRed.salla .bdAyar.nabiz{animation:none}
+  }
   .belgeDoldu::after{content:""; position:absolute; inset:-.375rem -.5rem; border-radius:var(--kose); background:var(--od-amber-zemin);
     z-index:-1; pointer-events:none; opacity:0; animation:bdSari 2.6s ease-out}
   @keyframes bdSari{0%,45%{opacity:1} to{opacity:0}}
@@ -3388,6 +3418,7 @@
     dokun:"hafif", kart:"hafif", pencere:"hafif", geri_esik:"hafif", // 48.2: ana düğme, kart, pencere açıldı, kenardan geri eşiği
     cek_esik:"orta",                                                 // 48.2: pencere aşağı çekilip kapanma eşiği geçildi
     belge_tamam:"basari", belge_hata:"uyari",                        // 49.2: belge okundu / okunamadı
+    izin_kapali:"uyari",                                             // 58: izin kapalı kutusu (ve tekrar basınca sallanma)
     rehber_kapandi:"hafif",                                          // 50.2: gri alana dokunuldu, rehber kapandı
     bildir_basari:"basari", bildir_uyari:"uyari", bildir_hata:"hata", bildir_bilgi:"hafif",   // 51.6: her bildirim kartı
     uzun_bas:"hafif", oturdu:"hafif"                                 // uzun basma başladı, sürükleme bir yere oturdu
@@ -9312,7 +9343,7 @@
       rhBildir("kaydedildi:rez");
       tamam(cev("Rezervasyon kaydedildi"));
       ilkAn("rez");
-      setTimeout(pushSor,2600);   // 55.1: ilk rezervasyondan sonra bir kez bildirim izni sorulur
+      pushSor();   // 58.2: bildirim izni kaydetle aynı anda sorulur (gecikme yok)
       // 15.4: opsiyondan dönüştüyse opsiyon kalkar
       if(t.opsiyon && v.bilgi && Array.isArray(v.bilgi.opsiyonlar)){
         v.bilgi.opsiyonlar=v.bilgi.opsiyonlar.filter(function(x){ return x.id!==t.opsiyon.id; }); kaydet(); ciz();
@@ -9353,6 +9384,7 @@
         '<span class="bdYazi"><span class="bdBas">'+esc(cev("Belgeden doldur"))+'</span><span class="bdAlt">'+esc(cev("PDF, ekran görüntüsü ya da mesaj"))+"</span></span></div>"+
       '<div class="bdSec" id="bd-sec" role="group" aria-labelledby="bd-bas">'+sec.map(function(x){
         return '<button type="button" class="big renkli is-rez" data-bd="'+x[0]+'">'+ikon(x[1],{boy:20})+"<span>"+esc(cev(x[2]))+"</span></button>"; }).join("")+"</div>"+
+      '<div class="bdIzinYer" id="bd-izin"><div class="bdIzinIc"></div></div>'+   // 58.1: izin ön sorusu / izin kapalı kutusu
       '<div class="bdMetin hide" id="bd-metinAlan"><textarea id="bd-metin" maxlength="8000" aria-label="'+esc(cev("Mesaj metni"))+'" placeholder="'+
         esc(cev("Mesajı buraya yapıştırın"))+'"></textarea><button type="button" class="big" id="bd-oku">'+esc(cev("Oku"))+"</button></div>"+
       '<div class="bdYukle hide" id="bd-yukle" role="status"><div class="bdCubuk" aria-hidden="true"><i></i></div><span>'+esc(cev("Belge okunuyor…"))+"</span>"+
@@ -9362,6 +9394,7 @@
   function belgeBagla(A){
     var kutu=document.getElementById("bd"); if(!kutu) return;
     A.kok=kutu;
+    belgeIzinBagla(A);   // 58.1
     var sec=document.getElementById("bd-sec"), mA=document.getElementById("bd-metinAlan"), mt=document.getElementById("bd-metin");
     // 56.1: her seçenek tek dokunuşla doğrudan açar. İlk kullanımda onay (49.3) bir kez; "Devam" deyince o seçenek hemen açılır.
     sec.addEventListener("click",function(e){
@@ -9369,9 +9402,9 @@
       var tur=b.dataset.bd;
       belgeOnay(function(){
         rhBildir("belge:acildi");
-        if(tur==="metin"){ mA.classList.remove("hide"); try{ mt.focus({preventScroll:true}); }catch(x){ mt.focus(); } return; }
+        if(tur==="metin"){ belgeIzinKapat(); mA.classList.remove("hide"); try{ mt.focus({preventScroll:true}); }catch(x){ mt.focus(); } return; }
         mA.classList.add("hide");
-        belgeSecenekAc(tur,A);
+        belgeIzinliAc(tur,A);
       });
     });
     document.getElementById("bd-oku").onclick=function(){
@@ -9400,18 +9433,107 @@
     },function(e){
       var m=String((e && e.message) || e || "");
       if(/cancel/i.test(m)) return;   // kullanıcı vazgeçti: sessiz
-      if(/denied|permission|not authorized|restricted/i.test(m)) return belgeIzinHata(A,tur);
+      if(/denied|permission|not authorized|restricted/i.test(m)) return belgeIzinGoster(A,tur,"red");
       belgeHata(A,cev(/simulator/i.test(m) ? "Kamera bu cihazda kullanılamıyor." : "Bu fotoğraf açılamadı. Ekran görüntüsü ya da JPEG deneyin."));
     });
   }
-  // 52.6: izin reddedildi → kısa açıklama + "Ayarları aç"
-  function belgeIzinHata(A,tur){
-    var s=document.getElementById("bd-sonuc"); if(!s) return;
-    s.innerHTML='<div class="bdHata" role="alert"><span></span>'+(window.VTNative && VTNative.ayarlariAc ? ' <button type="button" class="linkBtn" id="bd-ayarlar">'+esc(cev("Ayarları aç"))+"</button>" : "")+"</div>";
-    s.firstChild.firstChild.textContent=cev(tur==="kamera" ? "Kameraya izin verilmedi. Ayarlar'dan açabilirsiniz." : "Fotoğraflara izin verilmedi. Ayarlar'dan açabilirsiniz.");
-    var ay=document.getElementById("bd-ayarlar"); if(ay) ay.onclick=function(){ VTNative.ayarlariAc(); };
-    titret("belge_hata");
+  // ================= 58.1 KAMERA / GALERİ İZNİ =================
+  // Yalnız uygulamada (Capacitor Camera; webde kart yok, tarayıcı kendi davranışı). İzin önce okunur:
+  //   granted / limited (galeride sınırlı erişim) → doğrudan açılır, ek uyarı yok
+  //   prompt → önce belge kartının içinde bizim kısa sorumuz [Devam] [Vazgeç]; Devam → iPhone'un penceresi → izin verilirse HEMEN açılır
+  //   denied → kart içinde amber "izin kapalı" kutusu + [Ayarlar'ı aç]; kutu görünürken tekrar basılırsa sallanır (+ uyarı titreşimi,
+  //            düğmede nabız; hareket azaltılmışsa yalnız titreşim + kenar bir an koyulaşır)
+  //   Uygulama öne gelince (Ayarlar'dan dönüş) yeniden denetlenir; izin açıldıysa kutu kendiliğinden kapanır.
+  // Dosya (PDF) izin istemez (iPhone'un dosya seçicisi), onda kart yok.
+  var IZIN_METIN={
+    kamera:{ ik:"kamera", soru:"Belgenin fotoğrafını çekmek için kameraya izin vermeniz gerekiyor.",
+      red:"Kamera izni kapalı.", redAlt:"Belgenin fotoğrafını çekmek için Ayarlar'dan Kamera'yı açın." },
+    galeri:{ ik:"resimler", soru:"Belgenin ekran görüntüsünü seçmek için fotoğraflarınıza erişim gerekiyor. Yalnız seçtiğiniz fotoğraf okunur.",
+      red:"Fotoğraflar izni kapalı.", redAlt:"Belgenin ekran görüntüsünü seçmek için Ayarlar'dan Fotoğraflar'ı açın." },
+    bildirim:{ ik:"zil", red:"Bildirim izni kapalı.", redAlt:"Ayarlar'dan Bildirimler'i açın." }
+  };
+  // izin kutusunun yeri (.bdIzinYer > .bdIzinIc): yükseklik 0'dan açılır (grid 0fr → 1fr) + saydamlık; açılınca taşma serbest (sallanma kırpılmasın)
+  function izinYerAc(y,html,durum,tur){
+    var ic=y.firstChild;
+    clearTimeout(y._t); y.classList.remove("tam");
+    ic.innerHTML=html; y.dataset.durum=durum; y.dataset.tur=tur||"";
+    void y.offsetWidth;
+    y.classList.add("acik");
+    y._t=setTimeout(function(){ if(y.classList.contains("acik")) y.classList.add("tam"); },azHareket()?0:300);
   }
+  function izinYerKapat(y){
+    if(!y || !y.classList.contains("acik")) return;
+    clearTimeout(y._t); y.classList.remove("tam","acik"); y.dataset.durum=""; y.dataset.tur="";
+    y._t=setTimeout(function(){ if(!y.classList.contains("acik")) y.firstChild.innerHTML=""; },azHareket()?0:320);
+  }
+  function izinRedHTML(m){
+    return '<div class="bdIzin bdRed" role="alert"><div class="bdIzinUst"><span class="bdIzinIk">'+ikon("unlem",{boy:22})+"</span>"+
+      '<p class="bdIzinMetin"><b>'+esc(cev(m.red))+"</b> "+esc(cev(m.redAlt))+"</p></div>"+
+      (window.VTNative && VTNative.ayarlariAc ? '<button type="button" class="big bdAyar" data-izin="ayar">'+ikon("ayarlar",{boy:20})+
+        "<span>"+esc(cev("Ayarlar'ı aç"))+"</span></button>" : "")+"</div>";
+  }
+  // kutu zaten görünürken tekrar basıldı: kısa yatay sallanma + uyarı titreşimi + düğmede bir nabız
+  function izinDikkat(y){
+    var k=y && y.querySelector(".bdRed"); if(!k) return;
+    var b=k.querySelector(".bdAyar");
+    clearTimeout(k._t); k.classList.remove("salla"); if(b) b.classList.remove("nabiz");
+    void k.offsetWidth;
+    k.classList.add("salla"); if(b) b.classList.add("nabiz");
+    titret("izin_kapali");
+    k._t=setTimeout(function(){ k.classList.remove("salla"); if(b) b.classList.remove("nabiz"); },900);
+  }
+  function belgeIzinGoster(A,tur,durum){
+    var y=document.getElementById("bd-izin"), m=IZIN_METIN[tur]; if(!y || !m) return;
+    if(y.classList.contains("acik") && y.dataset.durum===durum && y.dataset.tur===tur){ if(durum==="red") izinDikkat(y); return; }
+    if(durum==="soru"){
+      izinYerAc(y,'<div class="bdIzin bdOnSoru" role="group"><div class="bdIzinUst"><span class="bdIzinIk">'+ikon(m.ik,{boy:22})+"</span>"+
+        '<p class="bdIzinMetin">'+esc(cev(m.soru))+"</p></div>"+
+        '<div class="bdIzinDug"><button type="button" class="big" data-izin="devam">'+esc(cev("Devam"))+"</button>"+
+        '<button type="button" class="big ghost" data-izin="vazgec">'+esc(cev("Vazgeç"))+"</button></div></div>","soru",tur);
+      return;
+    }
+    izinYerAc(y,izinRedHTML(m),"red",tur);
+    titret("izin_kapali");
+  }
+  function belgeIzinKapat(){ izinYerKapat(document.getElementById("bd-izin")); }
+  function belgeIzinliAc(tur,A){
+    var N=window.VTNative;
+    if(!((tur==="kamera" || tur==="galeri") && N && N.fotoAl && N.fotoIzin)){ belgeIzinKapat(); belgeSecenekAc(tur,A); return; }
+    N.fotoIzin(tur).then(function(d){
+      if(d==="granted" || d==="limited"){ belgeIzinKapat(); belgeSecenekAc(tur,A); return; }
+      belgeIzinGoster(A,tur,d==="denied"?"red":"soru");
+    },function(){ belgeIzinKapat(); belgeSecenekAc(tur,A); });
+  }
+  // kutunun düğmeleri (belgeBagla bir kez bağlar)
+  function belgeIzinBagla(A){
+    var y=document.getElementById("bd-izin"); if(!y) return;
+    y.addEventListener("click",function(e){
+      var b=e.target.closest("[data-izin]"); if(!b || b.disabled) return;
+      var tur=y.dataset.tur, is=b.dataset.izin;
+      if(is==="vazgec") return belgeIzinKapat();
+      if(is==="ayar"){ if(window.VTNative && VTNative.ayarlariAc) VTNative.ayarlariAc(); return; }
+      if(is==="devam"){
+        b.disabled=true;
+        VTNative.fotoIzinIste(tur).then(function(d){
+          b.disabled=false;
+          if(d==="granted" || d==="limited"){ belgeIzinKapat(); belgeSecenekAc(tur,A); return; }
+          if(d==="denied") return belgeIzinGoster(A,tur,"red");
+          belgeIzinKapat();
+        },function(){ b.disabled=false; belgeIzinKapat(); });
+      }
+    });
+  }
+  // uygulama öne gelince: izin kapalı kutusu açıksa izin yeniden okunur; açıldıysa kutu kaybolur
+  function izinTazele(){
+    var N=window.VTNative, y=document.getElementById("bd-izin");
+    if(y && y.dataset.durum==="red" && N && N.fotoIzin){
+      var tur=y.dataset.tur;
+      N.fotoIzin(tur).then(function(d){ if((d==="granted" || d==="limited") && y.dataset.durum==="red" && y.dataset.tur===tur) belgeIzinKapat(); },function(){});
+    }
+    pushRedTazele();
+  }
+  window.addEventListener("vt-one-geldi",izinTazele);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) izinTazele(); });
   function belgeDosyaSec(tur,cb){
     var i=document.createElement("input");
     i.type="file"; i.style.display="none";
@@ -10857,20 +10979,76 @@
   }
   // izin zaten verildiyse açılışta token tazelenir
   function pushBaslat(){ if(pushHazir() && VT.girisli && VT.girisli()) VTNative.push.tazele().catch(function(){}); pushRezAc(); }
-  // ilk rezervasyon kaydedildikten sonra bir kez: "Misafir gelmeden 1 saat önce haber verelim mi?" (ilk açılışta DEĞİL)
+  // 58.2: "Rezervasyonu kaydet"e basılınca, başarı bildirimiyle aynı anda sorulur (ilk açılışta DEĞİL, gecikme yok).
+  // İzin verilmiş ya da reddedilmişse kart çıkmaz. "Şimdi değil" (ya da kartı kapatmak) → 3 rezervasyon ya da 7 gün sonra bir kez daha;
+  // ikinci kez de açılmazsa yalnız Hesap → Bildirimler'den. Kayıt (vt-bildirim-soruldu): {n: kaç kez soruldu, t: son soru (ms), r: o zamandan
+  // beri kaydedilen rezervasyon}. 55.1'in eski "1" kaydı = bir kez soruldu.
+  var PUSH_TEKRAR_REZ=3, PUSH_TEKRAR_GUN=7;
+  function pushSoruDurum(){
+    var x=store.get(PUSH_SORULDU), o=null;
+    if(x==="1") o={n:1, t:Date.now(), r:0};
+    else { try{ o=x ? JSON.parse(x) : null; }catch(e){ o=null; } }
+    if(!o || typeof o!=="object") o={n:0, t:0, r:0};
+    return { n:+o.n||0, t:+o.t||0, r:+o.r||0 };
+  }
   function pushSor(){
-    if(!pushHazir() || store.get(PUSH_SORULDU)) return;
+    if(!pushHazir()) return;
+    var o=pushSoruDurum();
+    if(o.n>=2) return;
+    if(o.n===1){
+      o.r++; store.set(PUSH_SORULDU,JSON.stringify(o));
+      if(o.r<PUSH_TEKRAR_REZ && Date.now()-o.t<PUSH_TEKRAR_GUN*864e5) return;
+    }
     VTNative.push.durum().then(function(d){
       if(d!=="prompt") return;
-      if(document.querySelector(".overlay:not(.kapaniyor)") || (window.Rehber && Rehber.aktif && Rehber.aktif())){ setTimeout(pushSor,2500); return; }
-      store.set(PUSH_SORULDU,"1");
-      perde('<div class="pushKart"><div class="pushIk">'+ikon("zil",{boy:28})+"</div>"+
-        '<h2 class="pushBas">'+esc(cev("Misafir gelmeden 1 saat önce haber verelim mi?"))+"</h2>"+
-        '<p class="sm muted pushAlt">'+esc(cev("Giriş, çıkış ve yerleştirme hatırlatmaları telefonunuza gelir. İstediğiniz zaman Hesap → Bildirimler'den kapatabilirsiniz."))+"</p>"+
-        '<button class="big" data-ik="zil" id="push-ac">'+esc(cev("Bildirimleri aç"))+"</button>"+
-        '<button class="big ghost" id="push-sonra" style="margin-top:.5rem">'+esc(cev("Şimdi değil"))+"</button></div>",false);
-      document.getElementById("push-sonra").onclick=function(){ kapat(); };
-      document.getElementById("push-ac").onclick=function(){ kapat(); pushAcIs(); };
+      if(window.Rehber && Rehber.aktif && Rehber.aktif()) return;   // rehber sürerken sorulmaz (sayılmaz; sonraki kayıtta)
+      o.n++; o.t=Date.now(); o.r=0; store.set(PUSH_SORULDU,JSON.stringify(o));
+      // kaydedilen form kapanırken (katman: kapanış animasyonu bozulmaz) kart aşağıdan gelir
+      var ov=perde('<div class="pushKart" id="pushKart"><div class="pushIk">'+ikon("zil",{boy:28})+"</div>"+
+        '<h2 class="pushBas">'+esc(cev("Rezervasyon yaklaşınca haber verelim mi?"))+"</h2>"+
+        '<p class="sm muted pushAlt">'+esc(cev("Misafir gelmeden önce ve çıkış günü telefonunuza bildirim gelir."))+"</p>"+
+        '<div class="bdIzinYer pushRedYer" id="push-red"><div class="bdIzinIc"></div></div>'+
+        '<button class="big" data-ik="zil" id="push-ac">'+esc(cev("Evet, haber ver"))+"</button>"+
+        '<button class="big ghost" id="push-sonra" style="margin-top:.5rem">'+esc(cev("Şimdi değil"))+"</button></div>",false,{katman:true});
+      var evet=ov.querySelector("#push-ac");
+      // "Rezervasyon kaydedildi" bildirimi kartın düğmelerini örtmesin: kartın hemen üstüne çıkar
+      var sh=ov.querySelector(".sheet");
+      Array.prototype.forEach.call(document.querySelectorAll(".bildirim.bkart"),function(x){ x.style.bottom="calc("+sh.offsetHeight+"px + .75rem)"; });
+      ov.querySelector("#push-sonra").onclick=function(){ kapatOverlay(ov); };
+      ov.querySelector("#push-red").addEventListener("click",function(e){
+        if(e.target.closest('[data-izin="ayar"]') && VTNative.ayarlariAc) VTNative.ayarlariAc(); });
+      evet.onclick=function(){
+        if(evet.disabled) return; evet.disabled=true;
+        VTNative.push.izinIste().then(function(d2){
+          evet.disabled=false;
+          if(d2==="granted"){ kapatOverlay(ov); pushAcildi(); return; }
+          if(d2==="denied") return pushRedGoster(ov);
+          kapatOverlay(ov);
+        },function(){ evet.disabled=false; kapatOverlay(ov); bildir(cev("Bildirim açılamadı. Biraz sonra tekrar deneyin."),4000,"uyari"); });
+      };
+    },function(){});
+  }
+  // iPhone izni verildi: kısa başarı bildirimi + titreşim; APNs kaydı ve token arkadan
+  function pushAcildi(){
+    olc("bildirim_izni",{verildi:true});
+    bildir(cev("Bildirimler açık"),null,"basari");
+    VTNative.push.kaydol().then(pushTokenKaydet,function(){});
+  }
+  // iPhone izni reddedildi: kart içinde amber kutu + [Ayarlar'ı aç]; "Evet" gizlenir, "Şimdi değil" → "Kapat"
+  function pushRedGoster(ov){
+    olc("bildirim_izni",{verildi:false});
+    var y=ov.querySelector("#push-red"); if(!y) return;
+    izinYerAc(y,izinRedHTML(IZIN_METIN.bildirim),"red","bildirim");
+    ov.querySelector("#push-ac").classList.add("hide");
+    ov.querySelector("#push-sonra").textContent=cev("Kapat");
+    titret("izin_kapali");
+  }
+  // Ayarlar'dan dönünce: kart hâlâ açıksa ve izin verildiyse kart kapanır, bildirimler açılır
+  function pushRedTazele(){
+    var y=document.querySelector(".overlay:not(.kapaniyor) #push-red.acik"); if(!y || !pushHazir()) return;
+    VTNative.push.durum().then(function(d){
+      var ov=y.closest(".overlay");
+      if(d==="granted" && ov && !ov.classList.contains("kapaniyor")){ kapatOverlay(ov); pushAcildi(); }
     },function(){});
   }
   function pushAcIs(){
