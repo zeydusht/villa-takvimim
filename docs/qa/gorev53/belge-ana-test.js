@@ -64,7 +64,8 @@ const metin = (p, s) => p.evaluate(s => { const l = document.querySelectorAll(".
     const aj = await p.evaluate(() => !!document.querySelector("#ajBelgeYer .belgeGiris"));
     await p.evaluate(() => { const t = [...document.querySelectorAll("#sekmeler button")]; t[0] && t[0].click(); }); await bekle(500);
     const ana = await p.evaluate(() => { const e = document.querySelector("#anaBelgeYer .belgeGiris"); return e && e.innerText.replace(/\s+/g, " "); });
-    kontrol("53.1 Villalar ekranında 'Belgeden rezervasyon ekle' (alt yazıyla) ve Takvim sekmesinde aynı düğme", /Belgeden rezervasyon ekle PDF, ekran görüntüsü ya da mesaj/.test(ana || "") && aj, ana);
+    // 58.4: Takvim sekmesindeki düğme kaldırıldı (yalnız Villalar'da)
+    kontrol("53.1 Villalar ekranında 'Belgeden rezervasyon ekle' (alt yazıyla); 58.4: Takvim sekmesinde YOK", /Belgeden rezervasyon ekle PDF, ekran görüntüsü ya da mesaj/.test(ana || "") && !aj, ana);
     await p.screenshot({ path: KLAS + "/531-villalar-dugme-390.png" });
     await p.evaluate(() => document.querySelector("#anaBelgeYer .belgeGiris").click()); await bekle(800);
     const menu = await p.evaluate(() => [...document.querySelectorAll(".overlay:not(.kapaniyor) [data-bd]")].filter(x => x.offsetParent).map(x => x.dataset.bd).join(","));

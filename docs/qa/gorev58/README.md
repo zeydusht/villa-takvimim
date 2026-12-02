@@ -6,26 +6,35 @@
 # www/ 8765'te sunulur; webkit. Sahte Capacitor: Camera (izin durumları prompt / granted / denied / limited), PushNotifications,
 # Haptics, App (öne gelme). Sunucu çağrıları sahte, veritabanı yok.
 node docs/qa/gorev58/gorev58-test.js http://127.0.0.1:8765/ docs/appstore/demo-yedek.json docs/qa/gorev58
+# 58.3 yaması (sunucu gerekmez):
+node docs/qa/gorev58/kamera-yama-test.js
 ```
 
 ## Ne değişti
 
-**58.1 Kamera / galeri izni** (yalnız uygulamada; webde kart yok, tarayıcı kendi davranışını gösterir)
+**58.1 Kamera izni** (yalnız uygulamada; webde kart yok, tarayıcı kendi davranışını gösterir)
 
 - İzin, `Camera.checkPermissions()` ile önce okunuyor (`VTNative.fotoIzin`).
 - İzin hiç sorulmadıysa (prompt): belge kartının içinde, yumuşak açılan küçük bir kart çıkıyor. Kartta kendi metnimiz, [Devam] ve [Vazgeç] var.
   - "Devam" iPhone'un izin penceresini açıyor (`VTNative.fotoIzinIste`).
-  - İzin verilirse kamera ya da galeri hemen açılıyor; kullanıcının tekrar basması gerekmiyor.
-- İzin reddedildiyse (denied): kartın içinde amber, simgeli bir kutu çıkıyor. Kutuda "Kamera izni kapalı. …" (ya da "Fotoğraflar izni kapalı. …") yazıyor ve büyük bir [Ayarlar'ı aç] düğmesi var.
+  - İzin verilirse kamera hemen açılıyor; kullanıcının tekrar basması gerekmiyor.
+- İzin reddedildiyse (denied): kartın içinde amber, simgeli bir kutu çıkıyor. Kutuda "Kamera izni kapalı. …" yazıyor ve büyük bir [Ayarlar'ı aç] düğmesi var.
 - Kutu görünürken aynı düğmeye tekrar basılırsa:
   - Kutu 300 ms'de 3 kez yatay sallanıyor.
   - `uyari` titreşimi çalışıyor.
   - Ardından [Ayarlar'ı aç] düğmesinde bir kez nabız atıyor.
   - Hareket azaltma açıksa sallanma ve nabız olmuyor; yalnız titreşim çalışıyor ve kutunun kenarı bir an koyulaşıyor.
 - Uygulama öne gelince (Ayarlar'dan dönüş: `appStateChange` ya da `visibilitychange`) izin yeniden okunuyor. İzin açıldıysa kutu kendiliğinden kayboluyor.
-- Galeride sınırlı erişim (limited) varsa galeri doğrudan açılıyor, ek uyarı yok.
 - Dosya (PDF) izin istemiyor (iPhone'un dosya seçicisi), onda kart yok.
 - Eski küçük "Ayarlar'dan açabilirsiniz" yazısı kaldırıldı.
+
+**58.3 Galeri izinsiz** (58.1'in galeri kısmının yerine geçti)
+
+- "Galeriden seç" iPhone'un fotoğraf seçicisini (PHPicker) doğrudan açıyor: ne bizim kartımız ne iPhone'un izin penceresi çıkıyor.
+- @capacitor/camera galeri için önce fotoğraf izni istiyordu. `scripts/kamera-yama.js` eklentinin `showPhotos()`'unu seçiciyi doğrudan açacak şekilde değiştiriyor; `npm ci` sonrası `postinstall` ile kendiliğinden çalışıyor (CI'da da). Eklenti güncellenip beklenen kod bulunamazsa hata veriyor, sessizce geçmiyor.
+- Info.plist'teki `NSPhotoLibraryUsageDescription` kaldı: eklentinin `getPhoto`'su üç izin metninden biri eksikse hiç çalışmıyor. Artık izin penceresi açılmadığı için kullanıcı bu metni görmüyor.
+
+**58.4** Takvim'deki "Belgeden rezervasyon ekle" kartı kaldırıldı; belgeden ekleme ana ekranda duruyor.
 
 **58.2 Bildirim izni**
 
@@ -48,14 +57,13 @@ node docs/qa/gorev58/gorev58-test.js http://127.0.0.1:8765/ docs/appstore/demo-y
   - Bu durum `vt-bildirim-soruldu` = `{n, t, r}` olarak saklanıyor. Görev 55'in eski `"1"` kaydı "bir kez soruldu" sayılıyor.
 - İzin zaten verilmişse (ya da reddedilmişse) kart hiç çıkmıyor.
 
-## Sonuç: 36 kontrol, hepsi geçti
+## Sonuç: 34 kontrol + yama testi 7 kontrol, hepsi geçti
 
-Eski testler de geçti: Görev 55 (bildirim; metinler güncellendi), 56, 49, 53, 54.
+Eski testler de geçti: Görev 55 (bildirim; metinler güncellendi), 56, 49, 53 (Takvim'de düğme artık beklenmiyor), 54.
 
 | Ekran | Dosya |
 |---|---|
 | Kamera izni: bizim ön sorumuz (belge kartının içinde) | 581-on-soru-kamera-390.png |
-| Galeri izni: ön soru | 582-on-soru-galeri-390.png |
 | Kamera reddedildi: amber kutu + Ayarlar'ı aç | 583-reddedildi-kamera-390.png |
 | Tekrar basınca sallanma, iki kare (sola / sağa) | 584a-sallanma-kare1-390.png, 584b-sallanma-kare2-390.png |
 | Bildirim kartı kaydetle aynı anda ("Rezervasyon kaydedildi" kartın üstünde) | 585-bildirim-kaydetle-390.png |
@@ -67,4 +75,6 @@ Eski testler de geçti: Görev 55 (bildirim; metinler güncellendi), 56, 49, 53,
 
 1. "Fotoğraf çek"e basın. Önce bizim kartımız çıkmalı. "Devam"a basınca iPhone'un penceresi çıkmalı; "İzin ver" denince kamera kendiliğinden açılmalı.
 2. Yeniden kurun ve 1. adımı tekrarlayın, bu kez "İzin verme" deyin. Amber kutu çıkmalı. "Fotoğraf çek"e tekrar basınca kutu sallanmalı ve telefon titremeli. "Ayarlar'ı aç" uygulamanın ayar sayfasını açmalı. Kamera'yı açıp geri dönünce kutu kendiliğinden kaybolmalı.
-3. Rezervasyon kaydedin. Bildirim kartı hemen, "Rezervasyon kaydedildi" ile birlikte çıkmalı.
+3. "Galeriden seç"e basın. Hiç izin penceresi çıkmadan fotoğraf seçici açılmalı; seçilen fotoğraf okunmalı.
+4. Takvim'de "Belgeden rezervasyon ekle" kartı olmamalı.
+5. Rezervasyon kaydedin. Bildirim kartı hemen, "Rezervasyon kaydedildi" ile birlikte çıkmalı.

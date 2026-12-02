@@ -1499,7 +1499,7 @@
   .bdDugmeler{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.625rem}
   .bdDugmeler .big{flex:1 1 9rem; margin:0}
   /* 53 ana ekrandan belge */
-  #anaBelgeYer .maKart, #ajBelgeYer .maKart{margin:.75rem 0 .5rem}
+  #anaBelgeYer .maKart{margin:.75rem 0 .5rem}
   .belgeGiris.vurgula{animation:bgVurgu 1.2s var(--egri-giris) 2}
   @keyframes bgVurgu{0%,100%{box-shadow:0 0 0 0 rgba(11,91,87,0)} 50%{box-shadow:0 0 0 6px rgba(11,91,87,.18)}}
   @media (prefers-reduced-motion: reduce){ .belgeGiris.vurgula{animation:none} }
@@ -2764,7 +2764,6 @@
     <div id="ajandaBolum">
     <!-- 27.1: "Hangi villam boş?" (müsaitlik arama) — giriş/çıkış listesinin üstünde -->
     <div id="maKartYer"></div>
-    <div id="ajBelgeYer"></div>
     <!-- 18.19: tek cümle özet -->
     <div class="ajOzet" id="ajOzet"></div>
     <div class="seg" id="ajSeg" style="margin-top:1rem">
@@ -9435,13 +9434,15 @@
     },function(e){
       var m=String((e && e.message) || e || "");
       if(/cancel/i.test(m)) return;   // kullanıcı vazgeçti: sessiz
-      if(/denied|permission|not authorized|restricted/i.test(m)) return belgeIzinGoster(A,tur,"red");
+      if(tur==="kamera" && /denied|permission|not authorized|restricted/i.test(m)) return belgeIzinGoster(A,tur,"red");
       belgeHata(A,cev(/simulator/i.test(m) ? "Kamera bu cihazda kullanılamıyor." : "Bu fotoğraf açılamadı. Ekran görüntüsü ya da JPEG deneyin."));
     });
   }
-  // ================= 58.1 KAMERA / GALERİ İZNİ =================
-  // Yalnız uygulamada (Capacitor Camera; webde kart yok, tarayıcı kendi davranışı). İzin önce okunur:
-  //   granted / limited (galeride sınırlı erişim) → doğrudan açılır, ek uyarı yok
+  // ================= 58.1 KAMERA İZNİ =================
+  // 58.3: galeri izin İSTEMEZ (iPhone'un seçicisi PHPicker uygulamanın dışında çalışır, yalnız seçilen fotoğrafı verir; eklentideki
+  // izin adımı scripts/kamera-yama.js ile kaldırıldı): "Galeriden seç" her zaman doğrudan açılır, ön soru / izin kutusu yok.
+  // Yalnız uygulamada (Capacitor Camera; webde kart yok, tarayıcı kendi davranışı). Kamera izni önce okunur:
+  //   granted → doğrudan açılır
   //   prompt → önce belge kartının içinde bizim kısa sorumuz [Devam] [Vazgeç]; Devam → iPhone'un penceresi → izin verilirse HEMEN açılır
   //   denied → kart içinde amber "izin kapalı" kutusu + [Ayarlar'ı aç]; kutu görünürken tekrar basılırsa sallanır (+ uyarı titreşimi,
   //            düğmede nabız; hareket azaltılmışsa yalnız titreşim + kenar bir an koyulaşır)
@@ -9450,8 +9451,6 @@
   var IZIN_METIN={
     kamera:{ ik:"kamera", soru:"Belgenin fotoğrafını çekmek için kameraya izin vermeniz gerekiyor.",
       red:"Kamera izni kapalı.", redAlt:"Belgenin fotoğrafını çekmek için Ayarlar'dan Kamera'yı açın." },
-    galeri:{ ik:"resimler", soru:"Belgenin ekran görüntüsünü seçmek için fotoğraflarınıza erişim gerekiyor. Yalnız seçtiğiniz fotoğraf okunur.",
-      red:"Fotoğraflar izni kapalı.", redAlt:"Belgenin ekran görüntüsünü seçmek için Ayarlar'dan Fotoğraflar'ı açın." },
     bildirim:{ ik:"zil", red:"Bildirim izni kapalı.", redAlt:"Ayarlar'dan Bildirimler'i açın." }
   };
   // izin kutusunun yeri (.bdIzinYer > .bdIzinIc): yükseklik 0'dan açılır (grid 0fr → 1fr) + saydamlık; açılınca taşma serbest (sallanma kırpılmasın)
@@ -9500,7 +9499,7 @@
   function belgeIzinKapat(){ izinYerKapat(document.getElementById("bd-izin")); }
   function belgeIzinliAc(tur,A){
     var N=window.VTNative;
-    if(!((tur==="kamera" || tur==="galeri") && N && N.fotoAl && N.fotoIzin)){ belgeIzinKapat(); belgeSecenekAc(tur,A); return; }
+    if(!(tur==="kamera" && N && N.fotoAl && N.fotoIzin)){ belgeIzinKapat(); belgeSecenekAc(tur,A); return; }   // 58.3: galeri izinsiz
     N.fotoIzin(tur).then(function(d){
       if(d==="granted" || d==="limited"){ belgeIzinKapat(); belgeSecenekAc(tur,A); return; }
       belgeIzinGoster(A,tur,d==="denied"?"red":"soru");
@@ -9884,13 +9883,13 @@
     };
   }
   // ================= 53 ANA EKRANDAN "BELGEDEN REZERVASYON EKLE" =================
-  // Villalar ekranında (arama kutusunun üstünde) ve Takvim sekmesinde ("Hangi villam boş?" altında) düğme. Belge okunur, villa ve
+  // Villalar ekranında (arama kutusunun üstünde) düğme (58.4: Takvim sekmesindeki kaldırıldı; formlardaki "Belgeden doldur" aynen). Belge okunur, villa ve
   // tarihler bulunur (53.2), tek kartta onay istenir (53.3); "Evet, doldur" formu belgeyle dolu açar. Hiçbir şey kendiliğinden kaydedilmez.
   // Bakıcı hesaplarında (rezervasyon giremeyen) görünmez.
   function belgeVillalari(){ return S.villalar.filter(function(v){ return !S.bulut || v.rol!=="bakici"; }); }
   function belgeGirisCiz(){
     var gor=belgeKullanilir() && belgeVillalari().length>0;
-    [["anaBelgeYer","ana"],["ajBelgeYer","aj"]].forEach(function(x){
+    [["anaBelgeYer","ana"]].forEach(function(x){
       var yer=document.getElementById(x[0]); if(!yer) return;
       var h=gor ? '<button type="button" class="maKart belgeGiris" data-bg="'+x[1]+'">'+
         '<span class="maKartIk">'+ikon("sihirli",{boy:24})+"</span>"+

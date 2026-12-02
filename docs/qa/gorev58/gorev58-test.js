@@ -115,23 +115,11 @@ async function kutuResim(p, ad) {
     y = await izinYer(p); k = await K(p);
     kontrol("Devam → iPhone izni (camera) → izin verildi → kamera HEMEN açıldı (tekrar basmadan), kart kapandı",
       k.istek.join() === "camera" && k.foto.join() === "CAMERA" && !y.acik, JSON.stringify({ istek: k.istek, foto: k.foto, acik: y.acik }));
-    // galeri: Vazgeç
-    await p.click('[data-bd="galeri"]'); await bekle(450);
-    y = await izinYer(p);
-    kontrol("galeri izni sorulmadı: kendi metniyle kart ('Yalnız seçtiğiniz fotoğraf okunur.')",
-      y.acik && y.tur === "galeri" && /Belgenin ekran görüntüsünü seçmek için fotoğraflarınıza erişim gerekiyor\. Yalnız seçtiğiniz fotoğraf okunur\./.test(y.metin), y.metin);
-    await kutuResim(p, "582-on-soru-galeri-390.png");
-    await p.click('#bd-izin [data-izin="vazgec"]'); await bekle(450);
-    y = await izinYer(p); k = await K(p);
-    kontrol("Vazgeç → kart kapandı, iPhone penceresi ve galeri açılmadı", !y.acik && k.istek.join() === "camera" && k.foto.join() === "CAMERA");
-    // galeri: Devam → sınırlı erişim (limited) → galeri açılır; sonra hep doğrudan, ek uyarı yok
-    await p.evaluate(() => { __K.cevap.photos = "limited"; });
-    await p.click('[data-bd="galeri"]'); await bekle(400); await p.click('#bd-izin [data-izin="devam"]'); await bekle(500);
-    k = await K(p);
-    kontrol("Sınırlı erişim (limited) verildi → galeri hemen açıldı", k.istek.join() === "camera,photos" && k.foto.join() === "CAMERA,PHOTOS", JSON.stringify(k.foto));
+    // 58.3: galeri izin SORMAZ: izin hiç sorulmamış (prompt) olsa da kart yok, iPhone penceresi yok, seçici doğrudan
     await p.click('[data-bd="galeri"]'); await bekle(450);
     y = await izinYer(p); k = await K(p);
-    kontrol("limited iken tekrar: kart / uyarı yok, galeri doğrudan", !y.acik && k.foto.join() === "CAMERA,PHOTOS,PHOTOS" && k.istek.length === 2);
+    kontrol("58.3 galeri (izin hiç sorulmamış): ön soru kartı yok, izin istenmedi, iPhone'un seçicisi doğrudan açıldı (PHOTOS)",
+      !y.acik && k.istek.join() === "camera" && k.foto.join() === "CAMERA,PHOTOS", JSON.stringify({ istek: k.istek, foto: k.foto }));
     kontrol("Dosya (PDF) izin sormuyor: doğrudan PDF seçici", await (async () => {
       const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null), p.click('[data-bd="dosya"]')]);
       const a = fc && await fc.element().evaluate(e => e.accept); return a === "application/pdf" && !(await izinYer(p)).acik; })());
@@ -172,14 +160,15 @@ async function kutuResim(p, ad) {
     await bekle(950);
     await p.click('#bd-izin [data-izin="ayar"]'); await bekle(200);
     kontrol("Ayarlar'ı aç → uygulamanın ayar sayfası (VTNative.ayarlariAc)", (await K(p)).ayar === 1);
-    // galeri reddedilmiş: kutu metni değişir
+    // 58.3: Fotoğraflar izni kapalı olsa da galeri kutu göstermeden doğrudan açılır
     await p.click('[data-bd="galeri"]'); await bekle(500);
-    y = await izinYer(p);
-    kontrol("galeri reddedilmiş: 'Fotoğraflar izni kapalı. … Ayarlar'dan Fotoğraflar'ı açın.'", y.tur === "galeri" && /Fotoğraflar izni kapalı\./.test(y.metin) && /Ayarlar'dan Fotoğraflar'ı açın\./.test(y.metin), y.metin);
-    // Ayarlar'dan izin açılıp dönüldü: kutu kendiliğinden kaybolur
-    await p.evaluate(() => { __K.photos = "granted"; __K.dinle["app:appStateChange"]({ isActive: true }); }); await bekle(500);
     y = await izinYer(p); k = await K(p);
-    kontrol("Ayarlar'dan dönünce (uygulama öne geldi) izin açıksa kutu kendiliğinden kayboldu, galeri kendiliğinden açılmadı", !y.acik && !k.foto.length);
+    kontrol("58.3 Fotoğraflar izni kapalıyken de galeri doğrudan açılıyor; kamera kutusu kapandı, galeri kutusu yok", !y.acik && k.foto.join() === "PHOTOS", JSON.stringify(k.foto));
+    // Ayarlar'dan kamera izni açılıp dönüldü: kutu kendiliğinden kaybolur
+    await p.click('[data-bd="kamera"]'); await bekle(500);
+    await p.evaluate(() => { __K.foto = []; __K.kamera = "granted"; __K.dinle["app:appStateChange"]({ isActive: true }); }); await bekle(500);
+    y = await izinYer(p); k = await K(p);
+    kontrol("Ayarlar'dan dönünce (uygulama öne geldi) kamera izni açıksa kutu kendiliğinden kayboldu, kamera kendiliğinden açılmadı", !y.acik && !k.foto.length);
     kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
     await p.context().close();
   }
@@ -197,9 +186,14 @@ async function kutuResim(p, ad) {
     kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
     await p.context().close();
   }
-  // ================= 58.1 web: kart yok (tarayıcı kendi davranışı) =================
+  // ================= 58.1 web: kart yok (tarayıcı kendi davranışı) + 58.4 Takvim'de belge kartı yok =================
   {
     const p = await sayfa(b, { native: false });
+    await p.evaluate(() => document.querySelectorAll("#sekmeler button")[1].click()); await bekle(600);
+    const tk = await p.evaluate(() => ({ aj: !!document.querySelector("#ajBelgeYer, #ajanda .belgeGiris") }));
+    await p.evaluate(() => document.querySelectorAll("#sekmeler button")[0].click()); await bekle(600);
+    const ana = await p.evaluate(() => !!document.querySelector("#anaBelgeYer .belgeGiris"));
+    kontrol("58.4 Takvim sekmesinde 'Belgeden rezervasyon ekle' yok, Villalar'da var", !tk.aj && ana, JSON.stringify({ tk, ana }));
     await formAc(p);
     const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null), p.click('[data-bd="kamera"]')]);
     kontrol("web: kart yok, kamera doğrudan tarayıcının seçicisiyle", !!fc && !(await izinYer(p)).acik);

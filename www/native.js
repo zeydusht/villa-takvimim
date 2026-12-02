@@ -177,7 +177,8 @@
       });
     };
   }
-  // 58.1: izin önce okunur (sayfa iPhone'un penceresinden önce kendi kısa sorusunu gösterir). tur: "kamera" | "galeri".
+  // 58.1: izin önce okunur (sayfa iPhone'un penceresinden önce kendi kısa sorusunu gösterir). Sayfa yalnız "kamera" için kullanır:
+  // 58.3'ten beri galeri izin istemez (scripts/kamera-yama.js; iPhone'un seçicisi PHPicker izinsiz çalışır).
   // Sonuç "granted" | "limited" (yalnız galeri, sınırlı erişim) | "denied" | "prompt" (Android "prompt-with-rationale" da prompt).
   if (P.Camera && P.Camera.checkPermissions && P.Camera.requestPermissions) {
     var fotoIzinAd = function (tur) { return tur === "kamera" ? "camera" : "photos"; };

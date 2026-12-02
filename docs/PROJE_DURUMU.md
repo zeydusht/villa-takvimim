@@ -55,12 +55,11 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
 - [x] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md) — yapıldı, canlıya gönderilmedi.
 - [x] Görev 57: iOS derlemesi düzeldi (docs/GOREV57.md) — arşiv dağıtım imzasıyla, build 293 TestFlight'a yüklendi (1 Aralık).
-- [ ] Görev Demo hazır, push bekliyor (docs/GOREV_DEMO.md): `?demo=1` → girişsiz demo, 4 fotoğraflı örnek villa, bellekte veri.
-      Yerelde commit edildi. Link (https://zeydusht.github.io/villa-takvimim/?demo=1) main'e push edilince çalışır; o push iOS
-      derlemesini de başlatır ve Görev 58'i de götürür. Ne zaman push edileceğine Zeyd / PM karar verir.
-- [ ] Görev 58 hazır, push bekliyor (docs/GOREV58.md): izinler önce bizim kısa sorumuzla, reddedilince yol gösteren kutu; bildirim
-      kartı kaydetle aynı anda. Yerelde commit edildi, main'e PUSH EDİLMEDİ (Zeyd birkaç görevi tek TestFlight derlemesinde istiyor;
-      PM ne zaman push edileceğini söyleyecek). Push edilince → TestFlight; Zeyd iPhone'da `docs/qa/gorev58/README.md` sonundaki 3 adımı dener.
+- [x] Görev Demo (docs/GOREV_DEMO.md): `?demo=1` → girişsiz demo, 4 fotoğraflı örnek villa, bellekte veri. Zeyd'in onayıyla main'e
+      push edildi (2 Aralık). Link: https://zeydusht.github.io/villa-takvimim/?demo=1
+- [x] Görev 58 (docs/GOREV58.md, 58.1–58.4): kamera izni önce bizim kısa sorumuzla, reddedilince yol gösteren kutu; galeri izinsiz
+      (PHPicker); bildirim kartı kaydetle aynı anda; Takvim'deki "Belgeden rezervasyon ekle" kartı kalktı. Zeyd'in onayıyla main'e push
+      edildi (2 Aralık) → TestFlight; Zeyd iPhone'da `docs/qa/gorev58/README.md` sonundaki adımları dener.
 - [x] Görev 57.2 — PM 1 Aralık'ta çalıştırdı (Zeyd onayıyla, run 46683111854): 11 "Created via API" Apple Development iptal edildi; Zeyd'in kendi Development'ı ve 2 Distribution'a dokunulmadı. Eski not: GitHub → Actions → "Sertifika temizle (Apple Development)" → Run workflow → sil = evet.
       Claude Code yalnız KURU listeledi (Zeyd'in mesajı: "iptali sen çalıştırma"). Liste (1 Aralık): toplam 14; 11 × "Apple Development:
       Created via API" (CI'ın ürettiği, bitiş 27–30 Kasım 2027) iptal edilecek; "Apple Development: Zeyd TEKİN" (bitiş 29 Ekim 2027) ve
@@ -1060,7 +1059,7 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       Apple doğrulaması → TestFlight'a yüklendi, build 293. Android ve Pages de yeşil.
       Test: `docs/qa/gorev57/asc-test.mjs` 14 kontrol (JWT, profil seçimi, iptal süzgeci); gorev55 / 56 testleri bayrağı iki yönde
       çevirecek şekilde uyarlandı, 49, 53, 54, 55, 56 geçiyor.
-- [x] Görev 58 — izni önce biz soralım, reddedilince yol gösterelim · Claude Code (1 Aralık). Yerelde commit, PUSH YOK.
+- [x] Görev 58 — izni önce biz soralım, reddedilince yol gösterelim · Claude Code (1–2 Aralık). Push: 2 Aralık (Zeyd onayıyla).
       Veritabanı / deploy / canlı yok. 58.1 (yalnız uygulama; webde kart yok): "Fotoğraf çek" / "Galeriden seç" önce izni okur
       (`VTNative.fotoIzin` = Camera.checkPermissions). prompt → belge kartının içinde yumuşak açılan ön soru [Devam] [Vazgeç]; Devam →
       iPhone penceresi (`fotoIzinIste`) → izin verilirse kamera / galeri HEMEN açılır. denied → kart içinde amber, simgeli kutu
@@ -1077,7 +1076,17 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       Test: `docs/qa/gorev58/gorev58-test.js` webkit 36 kontrol 0 hata (sahte izin durumları prompt / granted / denied / limited;
       ekran görüntüleri: ön soru, reddedildi kutusu, sallanma iki kare, bildirim kartı kaydetle aynı anda, bildirim reddedildi).
       55 testi yeni metne uyarlandı; 49, 53, 54, 55, 56 geçiyor. sw `vt-2026-12-01-58a`; `npx cap sync` yapıldı.
-- [x] Görev Demo — CV için demo modu (`?demo=1`) · Claude Code (2 Aralık). Yerelde commit, PUSH YOK. Veritabanı / deploy / canlı yok.
+      58.3 / 58.4 (push sırasında uzak GOREV58.md'de çıktı; tek TestFlight derlemesi olsun diye push'tan önce yapıldı):
+      58.3 galeri izinsiz: "Galeriden seç" ön soru da iPhone izin penceresi de olmadan PHPicker'ı açar. @capacitor/camera 8.2.7 galeri
+      için seçiciden önce PHPhotoLibrary izni istiyordu (getPhoto da pickImages da showPhotos'tan geçiyor); yeni bağımlılık eklemek yerine
+      `scripts/kamera-yama.js` showPhotos()'u doğrudan seçiciyi açacak şekilde değiştirir (package.json postinstall → npm ci sonrası,
+      CI'da da; tekrar çalışınca dokunmaz; eklenti değişip kod bulunamazsa HATA verir). İzin yokken eklenti yalnız EXIF'i boş bırakır.
+      NSPhotoLibraryUsageDescription Info.plist'te KALDI: eklentinin getPhoto'su (kamera dahil) üç izin metninden biri eksikse hiç
+      çalışmıyor; artık izin penceresi açılmadığı için kullanıcı görmez. Sayfada galeri için ön soru / kutu / IZIN_METIN.galeri silindi.
+      58.4: Takvim'deki "Belgeden rezervasyon ekle" kartı (`#ajBelgeYer`) kaldırıldı; ana ekrandaki giriş duruyor.
+      Test: gorev58-test 34 kontrol (galeri prompt / denied iken doğrudan açılır, kart yok; 58.4 kontrolü), `kamera-yama-test.js` 7
+      kontrol, 53 testi Takvim'de düğme beklemeyecek şekilde uyarlandı; 49, 53, 54, 55, 56, demo geçiyor. sw `vt-2026-12-02-58c`.
+- [x] Görev Demo — CV için demo modu (`?demo=1`) · Claude Code (2 Aralık). Push: 2 Aralık (Zeyd onayıyla). Veritabanı / deploy / canlı yok.
       `www/demo.js` yalnız adres demo=1 içerince yüklenir (index.html'in ilk satırı; normal açılışta hiçbir şey indirilmez), sayfanın
       bütün kodlarından önce çalışır: localStorage / sessionStorage bellekteki kopyayla değişir (değişmezse demo açılmaz), VT.kurulu()
       false (veri.js) → uygulamanın "yalnız bu cihazda" yolu: giriş ekranı, senkron, otomatik yayın yok; fetch / XHR / sendBeacon başka
@@ -1213,14 +1222,14 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Deneme linki: https://zeydusht.github.io/villa-takvimim/
 
 ## 1 Aralık 2026 — Görev 58 özeti (Claude Code)
-- Görev 58 hazır, push bekliyor: yerelde commit edildi, main'e push edilmedi (PM söyleyince tek TestFlight derlemesiyle gidecek).
+- Görev 58 yapıldı; 2 Aralık'ta Zeyd'in onayıyla Demo ve 58.3 / 58.4 ile birlikte tek push (tek TestFlight derlemesi).
 - Kamera / galeri: önce bizim kısa sorumuz, sonra iPhone'unki; izin verilince kamera hemen açılır. Reddedildiyse belge kartında amber
   kutu + "Ayarlar'ı aç"; tekrar basınca kutu sallanır ve titrer; Ayarlar'dan dönünce kendiliğinden kaybolur.
 - Bildirim kartı kaydetle aynı anda, yeni metinle; reddedilince kart içinde "Ayarlar'ı aç"; "Şimdi değil" en çok bir kez daha sorulur.
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
 
 ## 2 Aralık 2026 — Görev Demo özeti (Claude Code)
-- Görev Demo hazır, push bekliyor: `?demo=1` ile giriş ekranı olmadan örnek villa sahibi ekranı (4 fotoğraflı villa, dolu takvimler).
+- Görev Demo yapıldı ve push edildi (2 Aralık): `?demo=1` ile giriş ekranı olmadan örnek villa sahibi ekranı (4 fotoğraflı villa, dolu takvimler).
 - Gerçek veriye dokunmaz: her şey bellekte, sunucuya istek yok, bildirim izni yok; yenileyince demo baştan.
-- Demo linki (push edilince): https://zeydusht.github.io/villa-takvimim/?demo=1
+- Demo linki: https://zeydusht.github.io/villa-takvimim/?demo=1
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.

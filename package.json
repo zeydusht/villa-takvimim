@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "alan-adi": "node scripts/alan-adi.js"
+    "alan-adi": "node scripts/alan-adi.js",
+    "postinstall": "node scripts/kamera-yama.js"
   },
   "keywords": [],
   "author": "",
