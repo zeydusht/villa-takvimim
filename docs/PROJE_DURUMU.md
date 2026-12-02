@@ -56,10 +56,12 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
 - [x] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md) — yapıldı, canlıya gönderilmedi.
 - [x] Görev 57: iOS derlemesi düzeldi (docs/GOREV57.md) — arşiv dağıtım imzasıyla, build 293 TestFlight'a yüklendi (1 Aralık).
 - [x] Görev Demo (docs/GOREV_DEMO.md): `?demo=1` → girişsiz demo, 4 fotoğraflı örnek villa, bellekte veri. Zeyd'in onayıyla main'e
-      push edildi (2 Aralık). Link: https://zeydusht.github.io/villa-takvimim/?demo=1
+      push edildi (2 Aralık); canlı linkte telefon ve bilgisayar boyutunda denendi (giriş yok, 4 villa, Supabase'e 0 istek).
+      Link: https://zeydusht.github.io/villa-takvimim/?demo=1
 - [x] Görev 58 (docs/GOREV58.md, 58.1–58.4): kamera izni önce bizim kısa sorumuzla, reddedilince yol gösteren kutu; galeri izinsiz
       (PHPicker); bildirim kartı kaydetle aynı anda; Takvim'deki "Belgeden rezervasyon ekle" kartı kalktı. Zeyd'in onayıyla main'e push
-      edildi (2 Aralık) → TestFlight; Zeyd iPhone'da `docs/qa/gorev58/README.md` sonundaki adımları dener.
+      edildi (2 Aralık) → TestFlight build 294 (iOS, Android, Pages yeşil; CI'da kamera-yama "yamalandı"). Zeyd iPhone'da
+      `docs/qa/gorev58/README.md` sonundaki adımları dener.
 - [x] Görev 57.2 — PM 1 Aralık'ta çalıştırdı (Zeyd onayıyla, run 46683111854): 11 "Created via API" Apple Development iptal edildi; Zeyd'in kendi Development'ı ve 2 Distribution'a dokunulmadı. Eski not: GitHub → Actions → "Sertifika temizle (Apple Development)" → Run workflow → sil = evet.
       Claude Code yalnız KURU listeledi (Zeyd'in mesajı: "iptali sen çalıştırma"). Liste (1 Aralık): toplam 14; 11 × "Apple Development:
       Created via API" (CI'ın ürettiği, bitiş 27–30 Kasım 2027) iptal edilecek; "Apple Development: Zeyd TEKİN" (bitiş 29 Ekim 2027) ve
@@ -1222,7 +1224,7 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Deneme linki: https://zeydusht.github.io/villa-takvimim/
 
 ## 1 Aralık 2026 — Görev 58 özeti (Claude Code)
-- Görev 58 yapıldı; 2 Aralık'ta Zeyd'in onayıyla Demo ve 58.3 / 58.4 ile birlikte tek push (tek TestFlight derlemesi).
+- Görev 58 yapıldı; 2 Aralık'ta Zeyd'in onayıyla Demo ve 58.3 / 58.4 ile birlikte tek push (tek TestFlight derlemesi: build 294).
 - Kamera / galeri: önce bizim kısa sorumuz, sonra iPhone'unki; izin verilince kamera hemen açılır. Reddedildiyse belge kartında amber
   kutu + "Ayarlar'ı aç"; tekrar basınca kutu sallanır ve titrer; Ayarlar'dan dönünce kendiliğinden kaybolur.
 - Bildirim kartı kaydetle aynı anda, yeni metinle; reddedilince kart içinde "Ayarlar'ı aç"; "Şimdi değil" en çok bir kez daha sorulur.
