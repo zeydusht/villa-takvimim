@@ -57,7 +57,8 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
 - [x] Görev 57: iOS derlemesi düzeldi (docs/GOREV57.md) — arşiv dağıtım imzasıyla, build 293 TestFlight'a yüklendi (1 Aralık).
 - [x] Görev Demo2 (docs/GOREV_DEMO2.md): demo villaları Kalkan / Kaş, tek depozito sorusu, örnek belgeyle "Belgeden rezervasyon
       ekle" (yapay zekâya istek yok); uygulamada da: Sıradaki kartı en üstte koyu yeşil, listede ilk 3; bilgisayarda açılış da ortadaki
-      telefon boyutlu sütunda. Zeyd'in onayıyla main'e push edildi (3 Aralık).
+      telefon boyutlu sütunda. Zeyd'in onayıyla main'e push edildi (3 Aralık) → TestFlight build 295; iOS, Android, Pages yeşil;
+      canlı linkte demo2 (132) ve açılış testleri geçti. Link: https://zeydusht.github.io/villa-takvimim/?demo=1
 - [x] Görev Demo (docs/GOREV_DEMO.md): `?demo=1` → girişsiz demo, 4 fotoğraflı örnek villa, bellekte veri. Zeyd'in onayıyla main'e
       push edildi (2 Aralık); canlı linkte telefon ve bilgisayar boyutunda denendi (giriş yok, 4 villa, Supabase'e 0 istek).
       Link: https://zeydusht.github.io/villa-takvimim/?demo=1
@@ -1258,7 +1259,7 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
 
 ## 3 Aralık 2026 — Görev Demo2 özeti (Claude Code)
-- Görev Demo2 yapıldı ve Zeyd'in onayıyla push edildi; bilgisayarda açılış da ortadaki telefon boyutlu çerçevede.
+- Görev Demo2 yapıldı ve Zeyd'in onayıyla push edildi (TestFlight build 295); bilgisayarda açılış da ortadaki telefon boyutlu çerçevede.
 - Demo: villalar Kalkan / Kaş, tarihler bugüne göre, tek depozito sorusu, örnek belgeyle "Belgeden rezervasyon ekle" (sunucuya istek yok).
 - Uygulamada da: "Sıradaki" kartı en üstte, koyu yeşil ve büyük; yaklaşan listede ilk 3.
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
