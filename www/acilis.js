@@ -89,7 +89,13 @@
     "#acilis .acKilit p{margin:0 0 .25rem;font-size:.95rem;opacity:.85}" +
     "#acilis .acKilit button{width:100%;max-width:20rem;min-height:3.25rem;border-radius:999px;font:inherit;font-size:1rem;" +
       "font-weight:500;border:1.5px solid rgba(159,232,112,.55);background:transparent;color:#9FE870;cursor:pointer;text-align:center}" +
-    "#acilis .acKilit button.acAna{background:#9FE870;color:#163300;border-color:#9FE870}";
+    "#acilis .acKilit button.acAna{background:#9FE870;color:#163300;border-color:#9FE870}" +
+    /* Demo2 (bilgisayar / geniş ekran): perde uygulamanın sütunuyla aynı genişlikte (.wrap gibi 28rem, ortada); iki yan beyaz kalır,
+       açılış ve ardından gelen ana ekran aynı telefon boyutlu çerçevede görünür. Logonun boyu da sütuna göre (ekranın genişliğine
+       göre değil). Hareketin bütün ölçüleri perdenin kendi genişlik / yüksekliğinden hesaplandığı için başka değişiklik gerekmez.
+       Telefonlarda (30rem = 480 px altı) hiçbir şey değişmez. */
+    "@media (min-width:30rem){#acilis{left:max(0px,calc(50% - 14rem));right:max(0px,calc(50% - 14rem))}" +
+      "#acilis .acLogo{top:calc(50% - 13.5 / 2732 * max(28rem,100vh));width:calc(382 / 2732 * max(28rem,100vh))}}";
 
   // uygulama sembolü (assets/sembol-acik.svg ile aynı şekil), rengi currentColor (#9FE870); pencereleri saydam (daire
   // arkasına gelince pencerelerde daire görünür: logo dairenin içindeki ikon olur)

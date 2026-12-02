@@ -35,6 +35,12 @@ node docs/qa/demo2/demo2-test.js http://127.0.0.1:8765/ docs/qa/demo2
    - "Belge Anthropic'e gönderilir" onayı demoda sorulmuyor, çünkü hiçbir şey gönderilmiyor.
    - Formdaki "Belgeden doldur" da demoda aynı örnek belgeyi kullanıyor.
 7. Pencere açıkken üstteki "Demo" etiketi gizleniyor; önceden pencerenin "Kapat" düğmesinin üstüne biniyordu.
+8. Bilgisayarda açılış (uygulamanın kendisinde de, geniş ekranda):
+   - Açılış perdesi (ev logosu, yükselen daire, desen) artık bütün ekranı kaplamıyor; ortadaki uygulama sütununda (28rem) oynuyor ve iki yan beyaz kalıyor.
+   - İlk kare de öyle: sayfa yüklenirken yalnız ortadaki sütun koyu.
+   - Logonun boyu sütuna göre hesaplanıyor, ardından uygulama aynı çerçevede beliriyor.
+   - Telefonlarda (480 px altı) hiçbir şey değişmedi.
+   - Test: `node docs/qa/demo2/acilis-test.js http://127.0.0.1:8765/ docs/qa/demo2`. webkit ve chromium'da, telefon ve bilgisayarda çalışıyor. Açılışın 7 anından kareler: acilis-bilgisayar-1…7.png, acilis-telefon-1…7.png.
 
 ## Sonuç: 132 kontrol, hepsi geçti
 

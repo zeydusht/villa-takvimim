@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <!-- GÖREV DEMO: yalnız ?demo=1 ile demo.js yüklenir (bellekte örnek veri, sunucu kapalı); normal açılışta hiçbir şey indirilmez -->
 <script>if(/[?&]demo=1(&|$)/.test(location.search))document.write('<script src="demo.js"><\/script>');</script>
-<style id="vtIlkZemin">html:root,html:root body{background:#10180D!important}</style>
+<style id="vtIlkZemin">html:root,html:root body{background:#10180D!important}
+/* Demo2: geniş ekranda ilk kare de yalnız ortadaki uygulama sütununda koyu (açılış perdesi orada), iki yan beyaz */
+@media (min-width:30rem){html:root,html:root body{background:linear-gradient(90deg,#fff calc(50% - 14rem),#10180D calc(50% - 14rem),#10180D calc(50% + 14rem),#fff calc(50% + 14rem))!important}}</style>
 <!-- 26.7: yazı boyutu (Hesap → Görünüm) ilk kareden önce: bütün uygulama yazıları rem, kök ölçekle büyür -->
 <script>try{var vtY={buyuk:"119.53125%",cokbuyuk:"132.8125%"}[localStorage.getItem("vt-yazi")];if(vtY){document.documentElement.style.fontSize=vtY;document.documentElement.setAttribute("data-yazi",localStorage.getItem("vt-yazi"));}}catch(e){}</script>
 <meta name="theme-color" content="#10180D" data-normal="#0B5B57">

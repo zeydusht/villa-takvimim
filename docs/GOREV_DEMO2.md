@@ -15,5 +15,8 @@ Dil Türkçe kalacak. Gerçek veritabanına hiçbir istek gitmeyecek. Telefonda 
    çağrısı YAPILMASIN (link herkese açık; maliyet ve kötüye kullanım riski). Hazır bir örnek rezervasyon belgesi gösterilsin; kısa
    bir "okunuyor…" animasyonundan sonra villa, tarih, misafir ve fiyat alanları dolsun; onaylayınca rezervasyon demo takvimine
    eklensin. Akış gerçek uygulamadaki gibi görünsün.
+7. (Zeyd, ek) Bilgisayardan açılınca açılış animasyonu (ev logosu, yükselen daire, desen) bütün ekranı kaplıyor, sonra ortada
+   telefon boyutunda uygulama çıkıyor. En baştan telefon boyutunda olsun: açılış da ortadaki telefon boyutlu çerçevede oynasın,
+   sağ ve sol kenarlar beyaz kalabilir. Bu yapıldıktan sonra push edilsin.
 
 Bitince mesajın en altına çok kısa özet ve demo linki: https://zeydusht.github.io/villa-takvimim/?demo=1
