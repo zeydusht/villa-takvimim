@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<!-- GÖREV DEMO: yalnız ?demo=1 ile demo.js yüklenir (bellekte örnek veri, sunucu kapalı); normal açılışta hiçbir şey indirilmez -->
+<script>if(/[?&]demo=1(&|$)/.test(location.search))document.write('<script src="demo.js"><\/script>');</script>
 <style id="vtIlkZemin">html:root,html:root body{background:#10180D!important}</style>
 <!-- 26.7: yazı boyutu (Hesap → Görünüm) ilk kareden önce: bütün uygulama yazıları rem, kök ölçekle büyür -->
 <script>try{var vtY={buyuk:"119.53125%",cokbuyuk:"132.8125%"}[localStorage.getItem("vt-yazi")];if(vtY){document.documentElement.style.fontSize=vtY;document.documentElement.setAttribute("data-yazi",localStorage.getItem("vt-yazi"));}}catch(e){}</script>
@@ -10949,7 +10951,7 @@
   // (docs/PROJE_DURUMU.md, Görev 55). O zamana kadar uygulamada bildirimle ilgili hiçbir şey görünmez (Apple 2.1: yarım özellik yok).
   var APNS_ACIK=true;
   var PUSH_TOKEN="vt-push-token", PUSH_SORULDU="vt-bildirim-soruldu";
-  function pushHazir(){ return APNS_ACIK && !!(window.VTNative && VTNative.push) && document.documentElement.classList.contains("native"); }
+  function pushHazir(){ return APNS_ACIK && !window.VILLA_DEMO && !!(window.VTNative && VTNative.push) && document.documentElement.classList.contains("native"); }
   function pushTokenKaydet(t){
     if(!t || !(window.VT && VT.girisli && VT.girisli() && VT.cihazTokenKaydet)) return;
     var eski=store.get(PUSH_TOKEN);

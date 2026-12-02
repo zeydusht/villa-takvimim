@@ -55,6 +55,9 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
 - [x] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md) — yapıldı, canlıya gönderilmedi.
 - [x] Görev 57: iOS derlemesi düzeldi (docs/GOREV57.md) — arşiv dağıtım imzasıyla, build 293 TestFlight'a yüklendi (1 Aralık).
+- [ ] Görev Demo hazır, push bekliyor (docs/GOREV_DEMO.md): `?demo=1` → girişsiz demo, 4 fotoğraflı örnek villa, bellekte veri.
+      Yerelde commit edildi. Link (https://zeydusht.github.io/villa-takvimim/?demo=1) main'e push edilince çalışır; o push iOS
+      derlemesini de başlatır ve Görev 58'i de götürür. Ne zaman push edileceğine Zeyd / PM karar verir.
 - [ ] Görev 58 hazır, push bekliyor (docs/GOREV58.md): izinler önce bizim kısa sorumuzla, reddedilince yol gösteren kutu; bildirim
       kartı kaydetle aynı anda. Yerelde commit edildi, main'e PUSH EDİLMEDİ (Zeyd birkaç görevi tek TestFlight derlemesinde istiyor;
       PM ne zaman push edileceğini söyleyecek). Push edilince → TestFlight; Zeyd iPhone'da `docs/qa/gorev58/README.md` sonundaki 3 adımı dener.
@@ -1074,6 +1077,18 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       Test: `docs/qa/gorev58/gorev58-test.js` webkit 36 kontrol 0 hata (sahte izin durumları prompt / granted / denied / limited;
       ekran görüntüleri: ön soru, reddedildi kutusu, sallanma iki kare, bildirim kartı kaydetle aynı anda, bildirim reddedildi).
       55 testi yeni metne uyarlandı; 49, 53, 54, 55, 56 geçiyor. sw `vt-2026-12-01-58a`; `npx cap sync` yapıldı.
+- [x] Görev Demo — CV için demo modu (`?demo=1`) · Claude Code (2 Aralık). Yerelde commit, PUSH YOK. Veritabanı / deploy / canlı yok.
+      `www/demo.js` yalnız adres demo=1 içerince yüklenir (index.html'in ilk satırı; normal açılışta hiçbir şey indirilmez), sayfanın
+      bütün kodlarından önce çalışır: localStorage / sessionStorage bellekteki kopyayla değişir (değişmezse demo açılmaz), VT.kurulu()
+      false (veri.js) → uygulamanın "yalnız bu cihazda" yolu: giriş ekranı, senkron, otomatik yayın yok; fetch / XHR / sendBeacon başka
+      adrese gitmez; Notification.requestPermission ve push aboneliği pencere açmaz; pushHazir demoda false. Veri bugüne göre üretilir
+      (sabit tohum): 4 villa (Bodrum, Kaş, Kalkan, Fethiye), her birinde 3 Unsplash fotoğrafı (ücretsiz lisans, images.unsplash.com'dan;
+      repoya dosya eklenmedi), 70 gün önceden 150 gün sonrasına rezervasyonlar (kanal, kapora, ödeme, depozito), sezon fiyatları,
+      giderler, villa bilgileri. Tanıtım turu, yazı sorusu, ipuçları ve "Ana ekrana ekleyin" kartı demoda yok. Üstte sağda küçük amber
+      "Demo" etiketi (bilgisayarda uygulama sütununun içinde); dokununca "değişiklikler kaydedilmez" açıklaması. Yenileyince demo baştan.
+      Test: `docs/qa/demo/demo-test.js` 49 kontrol 0 hata (webkit + chromium/Edge, telefon 390×844 + bilgisayar 1280×800: giriş yok,
+      4 fotoğraflı villa, takvim dolu, Supabase'e 0 istek, gerçek localStorage birebir aynı, bildirim izni yok, uygulama içinde bildirim
+      kartı yok). Gerçek iPhone'da denenmedi (push edilmediği için link henüz çalışmıyor). sw `vt-2026-12-02-demo`.
 
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
@@ -1202,4 +1217,10 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Kamera / galeri: önce bizim kısa sorumuz, sonra iPhone'unki; izin verilince kamera hemen açılır. Reddedildiyse belge kartında amber
   kutu + "Ayarlar'ı aç"; tekrar basınca kutu sallanır ve titrer; Ayarlar'dan dönünce kendiliğinden kaybolur.
 - Bildirim kartı kaydetle aynı anda, yeni metinle; reddedilince kart içinde "Ayarlar'ı aç"; "Şimdi değil" en çok bir kez daha sorulur.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
+
+## 2 Aralık 2026 — Görev Demo özeti (Claude Code)
+- Görev Demo hazır, push bekliyor: `?demo=1` ile giriş ekranı olmadan örnek villa sahibi ekranı (4 fotoğraflı villa, dolu takvimler).
+- Gerçek veriye dokunmaz: her şey bellekte, sunucuya istek yok, bildirim izni yok; yenileyince demo baştan.
+- Demo linki (push edilince): https://zeydusht.github.io/villa-takvimim/?demo=1
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.

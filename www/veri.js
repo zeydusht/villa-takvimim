@@ -14,7 +14,7 @@
   var VT = {
     oturum: null,
     profil: null,
-    kurulu: function () { return !!(URL_ && KEY); },
+    kurulu: function () { return !window.VILLA_DEMO && !!(URL_ && KEY); },   // demo (?demo=1): sunucu hiç kullanılmaz
     girisli: function () { return !!(VT.oturum && VT.oturum.access_token); }
   };
 
