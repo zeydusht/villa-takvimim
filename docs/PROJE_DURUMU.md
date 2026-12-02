@@ -55,6 +55,9 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       alanlarla da çalışır (yeni alanlar boş gelir). Claude Code deploy etmedi.
 - [x] Görev 56: belge seçenekleri hep açık + çıkan misafirin depozitosu villa sayfasında (docs/GOREV56.md) — yapıldı, canlıya gönderilmedi.
 - [x] Görev 57: iOS derlemesi düzeldi (docs/GOREV57.md) — arşiv dağıtım imzasıyla, build 293 TestFlight'a yüklendi (1 Aralık).
+- [ ] Görev Demo2 hazır, push bekliyor (docs/GOREV_DEMO2.md): demo villaları Kalkan / Kaş, tek depozito sorusu, örnek belgeyle
+      "Belgeden rezervasyon ekle" (yapay zekâya istek yok); uygulamada da: Sıradaki kartı en üstte koyu yeşil, listede ilk 3. Yerelde
+      commit edildi; push'u Zeyd onaylar (push iOS derlemesini de başlatır).
 - [x] Görev Demo (docs/GOREV_DEMO.md): `?demo=1` → girişsiz demo, 4 fotoğraflı örnek villa, bellekte veri. Zeyd'in onayıyla main'e
       push edildi (2 Aralık); canlı linkte telefon ve bilgisayar boyutunda denendi (giriş yok, 4 villa, Supabase'e 0 istek).
       Link: https://zeydusht.github.io/villa-takvimim/?demo=1
@@ -1101,6 +1104,21 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       4 fotoğraflı villa, takvim dolu, Supabase'e 0 istek, gerçek localStorage birebir aynı, bildirim izni yok, uygulama içinde bildirim
       kartı yok). Gerçek iPhone'da denenmedi (push edilmediği için link henüz çalışmıyor). sw `vt-2026-12-02-demo`.
 
+- [x] Görev Demo2 — demo düzeltmeleri · Claude Code (3 Aralık). Yerelde commit, PUSH YOK. Veritabanı / deploy / canlı yok.
+      Demo (www/demo.js): villalar Kızıltaş / Kalamar, Kalkan ve Çukurbağ / Limanağzı, Kaş (Antalya); "bugün" Türkiye saatiyle (UTC+3,
+      uygulamayla aynı); depozito: yalnız en son çıkan misafir için tek bekleyen soru, eskiler depIade "iade", bugün çıkanın depozitosu
+      yok; örnek belge (VILLA_DEMO_BELGE: Villa Lavanta, Laura Bennett, 21. günden 5 gece; o günler boş tutulur), "vt-belge-onay" evet.
+      index.html: belgeKullanilir() demoda örnek belge varsa true; belgeIstek demoda istek atmaz (demoBelgeIstek 1,8 sn sonra alanları
+      verir); belgeHTML demoda kâğıt görünümlü örnek belge + "Bu belgeyi oku" (dört seçenek de örneği okur), okunurken tarama çizgisi.
+      Akış gerçekteki gibi: Bu rezervasyon mu? → Evet, doldur → form → kaydet. Pencere açıkken "Demo" etiketi gizli.
+      Uygulamanın kendisinde de (Zeyd'in istediği görünüm): "Sıradaki" kartı depozito kartının ÜSTÜNDE (56.2'de altındaydı), koyu
+      yeşil dolu, büyük saat + isim, sağ üstte belirgin kalan gün etiketi (Bugün sarı); 43.1 ödeme durumu kartın rengi yerine
+      içerdeki beyaz etikette (ikon + yazı + renk). Yaklaşan rezervasyonlar listesinde ilk 3 (önce 6), "Tümünü gör (N)". Hesap'taki
+      yazı boyutu örneği sabit "23 Kasım" yerine bugün + 3 gün.
+      Test: `docs/qa/demo2/demo2-test.js` 132 kontrol 0 hata (webkit + chromium/Edge, telefon + bilgisayar, saat 15 Mart ve
+      30 Temmuz 2027'ye çekilerek de; Supabase / functions / Anthropic'e 0 istek). demo, 58, 56 (sıra uyarlandı), 53, 55, 49, 54
+      geçiyor; 42 okunabilirlik (villa sayfası, rezervasyon, ana) yeni sorun yok. sw `vt-2026-12-03-demo2`; `npx cap sync` yapıldı.
+
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
    ```sql
@@ -1234,4 +1252,10 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Görev Demo yapıldı ve push edildi (2 Aralık): `?demo=1` ile giriş ekranı olmadan örnek villa sahibi ekranı (4 fotoğraflı villa, dolu takvimler).
 - Gerçek veriye dokunmaz: her şey bellekte, sunucuya istek yok, bildirim izni yok; yenileyince demo baştan.
 - Demo linki: https://zeydusht.github.io/villa-takvimim/?demo=1
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
+
+## 3 Aralık 2026 — Görev Demo2 özeti (Claude Code)
+- Görev Demo2 hazır, push bekliyor: yerelde commit edildi; link push edilince güncellenir.
+- Demo: villalar Kalkan / Kaş, tarihler bugüne göre, tek depozito sorusu, örnek belgeyle "Belgeden rezervasyon ekle" (sunucuya istek yok).
+- Uygulamada da: "Sıradaki" kartı en üstte, koyu yeşil ve büyük; yaklaşan listede ilk 3.
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.

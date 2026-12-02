@@ -407,7 +407,7 @@
   /* takvim */
   .monthbar{display:flex; align-items:center; justify-content:space-between}
   /* 18.6: üstteki "Villanızı hazırlayın" kartıyla arada en az 24 px (okların 48 px dokunma alanı çakışmasın) */
-  #kurulum:not(.hide) + .adimSerit + .monthbar, #siradaki:not(:empty) + .adimSerit + .monthbar{margin-top:1.5rem}
+  #kurulum:not(.hide) + .adimSerit + .monthbar, #siradaki:not(:empty) + #depBekYer + .adimSerit + .monthbar{margin-top:1.5rem}
   .monthbar .m{font-family:var(--serif); font-size:1.1875rem; letter-spacing:var(--harf-serif)}
   .nav{display:flex; gap:.25rem}
   .nav button{width:3rem; height:3rem; border-radius:99px; line-height:0; color:var(--ink);
@@ -649,7 +649,7 @@
   .depBtn{display:grid; gap:.5rem; margin-top:.75rem}
   .depBtn .big{margin:0}
   .depDurum{margin-top:1rem; font-size:.9375rem; color:var(--muted)}
-  /* 56.2 çıkan misafirin depozitosu (villa sayfasında Sıradaki'nin üstünde, Ajanda'da pencere) */
+  /* 56.2 çıkan misafirin depozitosu (villa sayfasında Sıradaki'nin altında, Ajanda'da pencere) */
   .depBek{background:var(--od-amber-zemin); border:2px solid var(--od-amber-kenar); border-radius:var(--kose); padding:.875rem 1rem 1rem;
     margin:0 0 .75rem; transition:opacity .22s ease, transform .22s ease}
   .depBek.dbKapan{opacity:0; transform:scale(.97)}
@@ -1500,6 +1500,27 @@
   .bdDugmeler .big{flex:1 1 9rem; margin:0}
   /* 53 ana ekrandan belge */
   #anaBelgeYer .maKart{margin:.75rem 0 .5rem}
+  /* Demo2: demodaki örnek belge (kâğıt görünümü; okunurken üstünden tarama çizgisi geçer) */
+  .dmbYer{margin:.25rem 0 1rem}
+  .dmbNot{display:flex; align-items:center; gap:.5rem; font-size:.9375rem; line-height:1.35; color:#7A5200; background:#FFF3D1;
+    border:1px solid #E3A400; border-radius:var(--kose); padding:.5rem .75rem; margin-bottom:.75rem}
+  .dmbNot .ik{flex:none}
+  .dmbKagit{position:relative; overflow:hidden; background:#fff; border:1px solid var(--line); border-radius:.5rem; padding:1rem 1.125rem;
+    box-shadow:0 6px 18px -6px rgba(16,22,19,.22); font-size:.9375rem; line-height:1.35; transform:rotate(-.6deg); margin:0 .25rem}
+  .dmbBas{display:flex; justify-content:space-between; gap:.5rem; font-size:.75rem; letter-spacing:.1em; color:var(--muted); font-weight:600;
+    border-bottom:2px solid var(--ink); padding-bottom:.5rem; margin-bottom:.625rem}
+  .dmbVilla{font-family:var(--serif); font-size:1.25rem; margin-bottom:.5rem}
+  .dmbVilla span{display:block; font-family:inherit; font-size:.875rem; color:var(--muted)}
+  .dmbSatir{display:flex; justify-content:space-between; gap:.75rem; padding:.25rem 0; border-bottom:1px dashed var(--line)}
+  .dmbSatir:last-of-type{border-bottom:0}
+  .dmbSatir span{color:var(--muted)}
+  .dmbSatir b{font-weight:600; text-align:right}
+  .dmbTara{position:absolute; left:0; right:0; top:-30%; height:30%; pointer-events:none; opacity:0;
+    background:linear-gradient(180deg,rgba(11,91,87,0),rgba(11,91,87,.16) 70%,rgba(11,91,87,.55) 100%)}
+  .dmbKagit.okunuyor .dmbTara{opacity:1; animation:dmbTara 1.1s linear infinite}
+  @keyframes dmbTara{from{top:-30%} to{top:100%}}
+  @media (prefers-reduced-motion: reduce){ .dmbKagit.okunuyor .dmbTara{animation:none; top:0; height:100%; opacity:.25} }
+  .dmbYer > .big{margin-top:.875rem}
   .belgeGiris.vurgula{animation:bgVurgu 1.2s var(--egri-giris) 2}
   @keyframes bgVurgu{0%,100%{box-shadow:0 0 0 0 rgba(11,91,87,0)} 50%{box-shadow:0 0 0 6px rgba(11,91,87,.18)}}
   @media (prefers-reduced-motion: reduce){ .belgeGiris.vurgula{animation:none} }
@@ -2261,39 +2282,41 @@
   /* 12.7 paylaş panelinde tehlikeli işten önce ayraç */
   .lsAyrac{border-top:1px solid var(--line); margin:2rem 0 1.25rem}
   /* 12.4 "Sıradaki" kartı: en yakın giriş/çıkış, büyük ve açık yeşil */
-  .sirKart{display:block; width:100%; text-align:left; padding:1rem 1.125rem 1.0625rem; background:#E3EFEC;
-    border:2px solid var(--ok); border-radius:var(--kose); color:var(--ink); touch-action:manipulation;
+  .sirKart{display:block; width:100%; text-align:left; padding:1.125rem 1.25rem 1.25rem; background:var(--ok);
+    border:0; border-radius:calc(var(--kose) + .25rem); color:#fff; touch-action:manipulation;
+    box-shadow:0 10px 28px -8px rgba(11,91,87,.55), 0 2px 6px rgba(11,91,87,.18);
     transition:transform var(--bas-sure,var(--hiz-birak)) var(--egri-giris), background-color var(--gecis)}
-  .sirKart:active{background:#CFE3DD; transform:scale(var(--basili-olcek))}
-  /* 43.1 kartın rengi ödeme durumu (odGor): tam yeşil · eksik / hiç amber · fazla kırmızı · çıkış ya da tutar yok nötr. :active koyu */
-  .sirKart.od-tam{background:var(--od-tam-zemin); border-color:var(--od-tam-kenar)}
-  .sirKart.od-eksik{background:var(--od-amber-zemin); border-color:var(--od-amber-kenar)}
-  .sirKart.od-eksik:active{background:var(--od-amber-basili)}
-  .sirKart.od-eksik .sirBas{color:var(--od-amber-yazi)}
-  .sirKart.od-fazla{background:var(--od-fazla-zemin); border-color:var(--od-fazla-kenar)}
-  .sirKart.od-fazla:active{background:#F5DDE4}
-  .sirKart.od-fazla .sirBas{color:var(--od-fazla-yazi)}
-  .sirKart.notr{background:var(--sir-notr-zemin); border-color:var(--sir-notr-cerceve)}
-  .sirKart.notr:active{background:#E1E8E4}
-  .sirKart.notr .sirBas{color:#3F4843}
-  .sirDurum{display:flex; align-items:center; gap:.5rem; margin-top:.625rem; font-size:1rem; line-height:1.35}
-  .sirDurum .ik{flex:none}
-  .sirYer{display:flex; align-items:center; gap:.375rem; margin-top:.625rem; font-size:1rem; line-height:1.35; color:var(--ink)}
-  .sirYer .ik{flex:none; color:var(--ok)}
-  .sirYer + .sirDurum{margin-top:.375rem}
-  /* 17.1: "SIRADAKİ" ve hemen yanında zaman etiketi; tarih satırı yok */
-  .sirUst{display:flex; align-items:center; justify-content:flex-start; gap:.5rem}
-  .sirBas{font-size:.8235rem; letter-spacing:.09em; text-transform:uppercase; color:var(--ok); font-weight:500}
-  .sirNe{font-size:.8235rem; white-space:nowrap; border-radius:99px; padding:.125rem .5625rem .1875rem;
-    background:var(--lacivert-zemin); color:var(--lacivert); border:1.5px solid var(--lacivert-cerceve)}
-  .sirNe.bugun{background:var(--ok); color:#fff; border-color:var(--ok)}
-  .sirAlt{display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:.625rem; flex-wrap:wrap}
-  .sirAd{display:flex; align-items:center; gap:.5rem; font-size:1.125rem; line-height:1.3; min-width:0}
-  .sirAd .ik.gir{color:var(--ok)} .sirAd .ik.cik{color:#8A948F}
-  .sirTutar{display:inline-flex; align-items:center; gap:.3125rem; font-size:.9375rem; line-height:1.3}
+  .sirKart:active{background:var(--ana-basili); transform:scale(var(--basili-olcek))}
+  /* Demo2: kart her durumda koyu yeşil; ödeme durumu (43.1) içerdeki beyaz etikette (.sirTutar, ikon + yazı + renk) */
+  .sirUst{display:flex; align-items:center; justify-content:space-between; gap:.75rem}
+  .sirBas{font-size:.875rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.86); font-weight:600}
+  .sirNe{display:inline-flex; align-items:center; gap:.375rem; flex:none; white-space:nowrap; border-radius:99px; padding:.3125rem .875rem .375rem;
+    background:#fff; color:var(--ok); font-size:1rem; font-weight:700; line-height:1.2; box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .sirNe .ik{flex:none}
+  .sirNe.bugun{background:#FFD45C; color:#3D2A00}
+  .sirOrta{display:flex; align-items:center; gap:1rem; margin-top:.875rem; min-width:0}
+  .sirSaat{flex:none; font-family:var(--serif); font-size:2.75rem; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums;
+    padding-right:1rem; border-right:1px solid rgba(255,255,255,.3)}
+  .sirKim{display:flex; flex-direction:column; gap:.3125rem; min-width:0}
+  .sirAdi{font-family:var(--serif); font-size:1.625rem; line-height:1.15; overflow-wrap:anywhere}
+  .sirFiil{display:flex; align-items:center; gap:.375rem; font-size:.9375rem; line-height:1.3; color:rgba(255,255,255,.88)}
+  .sirFiil .ik{flex:none}
+  .sirAlt{display:flex; align-items:center; flex-wrap:wrap; gap:.5rem .75rem; margin-top:1rem}
+  .sirTutar{display:inline-flex; align-items:center; gap:.375rem; padding:.375rem .75rem .4375rem; border-radius:99px; background:#fff;
+    font-size:.9375rem; font-weight:600; line-height:1.3}
   .sirTutar .ik{flex:none}
+  .sirTutar.od-eksik{background:var(--od-amber-zemin); box-shadow:inset 0 0 0 1.5px var(--od-amber-kenar)}
+  .sirTutar.od-fazla{background:var(--od-fazla-zemin); box-shadow:inset 0 0 0 1.5px var(--od-fazla-kenar)}
+  .sirYer{display:inline-flex; align-items:center; gap:.375rem; font-size:.9375rem; line-height:1.35; color:#fff}
+  .sirYer .ik{flex:none}
+  /* dar ekran / Çok büyük yazı: saat adın üstüne iner */
+  html[data-yazi="cokbuyuk"] .sirOrta{flex-direction:column; align-items:flex-start; gap:.5rem}
+  html[data-yazi="cokbuyuk"] .sirSaat{border-right:0; padding-right:0}
+  @media (max-width:339px){ .sirOrta{flex-direction:column; align-items:flex-start; gap:.5rem} .sirSaat{border-right:0; padding-right:0} }
   #siradaki:not(:empty){margin:0 0 1.5rem}
-  .sirKart.sirBos{background:#fff; border-style:dashed}
+  .sirKart.sirBos{background:#fff; color:var(--ink); border:2px dashed var(--ok); border-radius:var(--kose); box-shadow:none}
+  .sirBos .sirUst{justify-content:flex-start; gap:.5rem}
+  .sirBos .sirBas{color:var(--ok)}
   /* 18.22: dokunma alanı en az 48 px */
   .ucDegis{min-height:3rem !important}
   /* 20.4: satır içi düzenleme: alan + Tamam */
@@ -2911,10 +2934,10 @@
     </div>
     <div class="kurulum hide" id="kurulum"></div>
     <div class="today" id="bugun"></div>
-    <!-- 56.2: çıkan misafirin depozitosu sorulmadıysa "Sıradaki"nin hemen üstünde -->
-    <div id="depBekYer"></div>
-    <!-- 17.1: "Sıradaki" kartı villa başlığının hemen altında -->
+    <!-- 17.1: "Sıradaki" kartı villa başlığının hemen altında; Demo2: sayfada ilk göze çarpan, depozito sorusunun da üstünde -->
     <div id="siradaki"></div>
+    <!-- 56.2: çıkan misafirin depozitosu sorulmadıysa "Sıradaki"nin hemen altında -->
+    <div id="depBekYer"></div>
 
     <div class="adimSerit hide" id="adimSerit"></div>
     <div class="monthbar">
@@ -7090,24 +7113,29 @@
     var renkli = od.d!=="yok" && (o.giris || !!o.r.girisOnay);
     return {hal:renkli?g.s:"notr", od:od, g:g};
   }
+  // Demo2: kart sayfanın en göze çarpan öğesi: koyu yeşil dolu; üstte "SIRADAKİ" ve sağda belirgin kalan gün etiketi, ortada büyük saat
+  // ve misafir adı. Ödeme durumu (43.1) artık kartın rengi değil, kartın içindeki beyaz etikette: ikon + yazı + renk (tam yeşil · eksik /
+  // hiç amber · fazla kırmızı); çıkışta yerleşme onayı / tutar yoksa etiket yok. data-hal aynı kararı taşır.
   function siradakiHTML(v,o){
     var r=o.r, d=parse(o.k), gf=Math.round((d-parse(trBugun()))/86400000);
-    var ne=gf<=0?"Bugün":(gf===1?"Yarın":(gf<7?gf+" gün sonra":kisa(o.k)));
-    var sh=sirHal(v,o), od=sh.od, g=sh.g, sag="", durum="";
+    var ne=gf<=0?"Bugün":(gf===1?"Yarın":gf+" gün sonra");
+    var tarih=d.getDate()+" "+AYLAR[d.getMonth()]+" "+gunUzun(d);
+    var sh=sirHal(v,o), od=sh.od, g=sh.g, etk="", durum="";
     if(sh.hal!=="notr"){
       if(o.giris){
         var yz = od.d==="tam" ? cev("Ödeme alındı") : (od.d==="fazla" ? cev(para(od.fazla)+" fazla alındı") : cev(para(od.kalan)+" alınacak"));
-        sag='<span class="sirTutar odRenk '+g.s+'">'+ikon(g.ik,{boy:18})+"<span>"+esc(yz)+"</span></span>";
+        etk='<span class="sirTutar odRenk '+g.s+'">'+ikon(g.ik,{boy:18})+"<span>"+esc(yz)+"</span></span>";
       } else {
-        durum='<span class="sirYer">'+ikon("tik",{boy:16,kalinlik:2.5})+"<span>"+esc(cev("Yerleşti")+" · "+trSaat(r.girisOnay))+"</span></span>"+
-          '<span class="sirDurum odRenk '+g.s+'">'+ikon(g.ik,{boy:20})+"<span>"+esc(odYazi(od))+"</span></span>";
+        durum='<span class="sirYer">'+ikon("tik",{boy:16,kalinlik:2.5})+"<span>"+esc(cev("Yerleşti")+" · "+trSaat(r.girisOnay))+"</span></span>";
+        etk='<span class="sirTutar odRenk '+g.s+'">'+ikon(g.ik,{boy:18})+"<span>"+esc(odYazi(od))+"</span></span>";
       }
     }
     return '<button class="sirKart '+sh.hal+yeniCls(r.id)+'" data-id="'+r.id+'" data-olay="'+(o.giris?"giris":"cikis")+'" data-hal="'+sh.hal+'">'+
-      '<span class="sirUst"><span class="sirBas">'+esc(cev("Sıradaki"))+'</span><span class="sirNe'+(gf<=0?" bugun":"")+'">'+esc(cev(ne))+"</span></span>"+
-      '<span class="sirAlt"><span class="sirAd">'+ikon(o.giris?"giris":"cikis",{boy:20,sinif:o.giris?"gir":"cik"})+
-        "<span>"+esc(o.saat)+" · <span>"+esc(r.guest||"—")+"</span> <span>"+esc(cev(o.giris?"girecek":"çıkacak"))+"</span></span></span>"+
-        sag+"</span>"+durum+
+      '<span class="sirUst"><span class="sirBas">'+esc(cev("Sıradaki"))+'</span><span class="sirNe'+(gf<=0?" bugun":"")+'">'+ikon("saat",{boy:16})+"<span>"+esc(cev(ne))+"</span></span></span>"+
+      '<span class="sirOrta"><span class="sirSaat">'+esc(o.saat)+"</span>"+
+        '<span class="sirKim"><span class="sirAdi">'+esc(r.guest||"—")+"</span>"+
+        '<span class="sirFiil">'+ikon(o.giris?"giris":"cikis",{boy:18})+"<span>"+esc(cev(o.giris?"girecek":"çıkacak"))+" · "+esc(tarih)+"</span></span></span></span>"+
+      ((etk||durum)?'<span class="sirAlt">'+durum+etk+"</span>":"")+
       "</button>";
   }
   // 18.5: rezervasyon yoksa da kart aynı yerde: "SIRADAKİ · Henüz rezervasyon yok" + "Nasıl yapılır?" (takvim turu)
@@ -7342,10 +7370,10 @@
 
     takvimCiz(v);
 
-    // Bugünden sonraki ilk 6 rezervasyon; fazlası "Tümünü gör" panelinde (ay ay)
+    // Bugünden sonraki ilk 3 rezervasyon (Demo2; önce 6); fazlası "Tümünü gör" panelinde (ay ay)
     // 12.4: en yakın olay ayrı kartta; listede tekrar etmez
     var tumYak=yaklasanlar(v), sir=siradakiOlay(v);
-    var kalanlar=sir?tumYak.filter(function(r){ return r.id!==sir.r.id; }):tumYak, yak=kalanlar.slice(0,6);
+    var kalanlar=sir?tumYak.filter(function(r){ return r.id!==sir.r.id; }):tumYak, yak=kalanlar.slice(0,3);
     depBekCiz(v);   // 56.2
     document.getElementById("siradaki").innerHTML=sir?siradakiHTML(v,sir):sirBosHTML(v);
     var lh="";
@@ -7353,7 +7381,9 @@
       "Takvimden tarih aralığı seçerek başlayın.");
     else yak.forEach(function(r){ lh+=rezKartHTML(v,r,true); });
     // 16.6: "Tümünü gör" alttaki buton yerine başlıkta
-    document.querySelector('#listeBas [data-tumu="rez"]').classList[kalanlar.length>6?"remove":"add"]("hide");
+    var tumuRez=document.querySelector('#listeBas [data-tumu="rez"]');
+    tumuRez.classList[kalanlar.length>3?"remove":"add"]("hide");
+    tumuRez.textContent=cev("Tümünü gör")+(kalanlar.length>3?" ("+tumYak.length+")":"");
     document.getElementById("listeBas").classList[(sir && !kalanlar.length)?"add":"remove"]("hide");
     document.getElementById("liste").innerHTML=lh;
 
@@ -9375,7 +9405,22 @@
   //   kisi / tutar / kapora: { alan, oku(), yaz(n), elle() } (yoksa null) · kaporaNotYeri: kapora alanı yoksa notun yeri
   //   tarih: { giris(), cikis(), kilitli, kilitAd, degis(g,c) → hata metni | null }
   var BELGE={ is:null, sure:40000, enBuyuk:5*1024*1024, bekleyen:null };
-  function belgeKullanilir(){ return !!(window.VT && VT.girisli && VT.girisli() && S.cfg && S.cfg.url); }
+  // Demo2: demoda (?demo=1) belge okuma da var ama sunucuya / yapay zekâya HİÇ gitmez: hazır örnek belge (demo.js → VILLA_DEMO_BELGE)
+  // kısa bir "okunuyor" beklemesinden sonra aynı akışla (eşleşme kartı → form) okunmuş sayılır.
+  function belgeKullanilir(){ return !!(window.VILLA_DEMO ? window.VILLA_DEMO_BELGE : (window.VT && VT.girisli && VT.girisli() && S.cfg && S.cfg.url)); }
+  function demoBelgeHTML(){
+    var b=window.VILLA_DEMO_BELGE; if(!window.VILLA_DEMO || !b) return "";
+    var g=b.gorunum, sat=function(ad,d){ return '<div class="dmbSatir"><span>'+esc(ad)+"</span><b>"+esc(d)+"</b></div>"; };
+    return '<div class="dmbYer"><div class="dmbNot">'+ikon("bilgi-i",{boy:18})+"<span>"+esc("Demo: gerçek belge yüklenmez, bu örnek belge okunur.")+"</span></div>"+
+      '<div class="dmbKagit" id="bd-demo" aria-label="'+esc("Örnek rezervasyon belgesi")+'">'+
+        '<div class="dmbBas"><span>'+esc("REZERVASYON ONAYI")+"</span><span>"+esc(g.kod)+"</span></div>"+
+        '<div class="dmbVilla">'+esc(g.villa)+'<span>'+esc(g.konum)+"</span></div>"+
+        sat("Misafir",g.misafir)+sat("Giriş",g.giris)+sat("Çıkış",g.cikis)+sat("Kişi",g.kisi)+
+        sat("Konaklama",g.konaklama)+sat("Temizlik",g.temizlik)+sat("Toplam",g.toplam)+sat("Ön ödeme (alındı)",g.alinan)+sat("Girişte ödenecek",g.kalan)+
+        '<i class="dmbTara" aria-hidden="true"></i></div>'+
+      '<button type="button" class="big" data-ik="sihirli" id="bd-demoOku">'+esc("Bu belgeyi oku")+"</button></div>";
+  }
+  function demoBelgeOku(A){ belgeBasla(A,function(){ return {tur:"metin", veri:"demo"}; }); }
   function belgeHTML(){
     if(!belgeKullanilir()) return "";
     // 56.1: seçenekler hep açık (uygulamada da webde de dört ayrı düğme); başlık yalnız başlık, dokunulmaz
@@ -9383,6 +9428,7 @@
     return '<div class="belgeKutu is-rez" id="bd">'+
       '<div class="belgeDugme bdBaslik" id="bd-bas">'+ikon("sihirli",{boy:24})+
         '<span class="bdYazi"><span class="bdBas">'+esc(cev("Belgeden doldur"))+'</span><span class="bdAlt">'+esc(cev("PDF, ekran görüntüsü ya da mesaj"))+"</span></span></div>"+
+      demoBelgeHTML()+
       '<div class="bdSec" id="bd-sec" role="group" aria-labelledby="bd-bas">'+sec.map(function(x){
         return '<button type="button" class="big renkli is-rez" data-bd="'+x[0]+'">'+ikon(x[1],{boy:20})+"<span>"+esc(cev(x[2]))+"</span></button>"; }).join("")+"</div>"+
       '<div class="bdIzinYer" id="bd-izin"><div class="bdIzinIc"></div></div>'+   // 58.1: izin ön sorusu / izin kapalı kutusu
@@ -9401,6 +9447,7 @@
     sec.addEventListener("click",function(e){
       var b=e.target.closest("[data-bd]"); if(!b || b.disabled || BELGE.is) return;
       var tur=b.dataset.bd;
+      if(window.VILLA_DEMO){ demoBelgeOku(A); return; }   // Demo2: hangi seçenek seçilirse seçilsin örnek belge
       belgeOnay(function(){
         rhBildir("belge:acildi");
         if(tur==="metin"){ belgeIzinKapat(); mA.classList.remove("hide"); try{ mt.focus({preventScroll:true}); }catch(x){ mt.focus(); } return; }
@@ -9413,6 +9460,7 @@
       belgeBasla(A,function(){ return {tur:"metin", veri:m.slice(0,8000)}; });
     };
     document.getElementById("bd-iptal").onclick=function(){ if(BELGE.is) BELGE.is.iptal(); };
+    var dOku=document.getElementById("bd-demoOku"); if(dOku) dOku.onclick=function(){ if(!BELGE.is) demoBelgeOku(A); };
     // kullanıcı kaynağı kendisi seçtiyse belge değiştirmez
     var kn=A.kaynak && document.getElementById(A.kaynak);
     if(kn) kn.addEventListener("click",function(e){ if(e.target.closest("[data-kanal]")) kn._elle=true; });
@@ -9596,6 +9644,7 @@
     });
   }
   function belgeIstek(govde,sinyal,tekrar){
+    if(window.VILLA_DEMO) return demoBelgeIstek(sinyal);   // Demo2: istek yok
     var jt=(VT.oturum && VT.oturum.access_token) || "";
     return fetch(S.cfg.url+"/functions/v1/rezervasyon-oku",{
       method:"POST", signal:sinyal,
@@ -9606,7 +9655,18 @@
       return r;
     });
   }
+  // Demo2: sunucunun cevabı gibi davranır (1,8 sn "okunuyor"); iptal edilirse iptal olur
+  function demoBelgeIstek(sinyal){
+    return new Promise(function(ok,no){
+      var t=setTimeout(function(){
+        var g=JSON.stringify({alanlar:(window.VILLA_DEMO_BELGE||{}).alanlar||null});
+        ok({ok:true, status:200, text:function(){ return Promise.resolve(g); }});
+      },azHareket()?600:1800);
+      if(sinyal) sinyal.addEventListener("abort",function(){ clearTimeout(t); var e=new Error("iptal"); e.name="AbortError"; no(e); });
+    });
+  }
   function belgeDurum(yukleniyor){
+    var dk=document.getElementById("bd-demo"); if(dk) dk.classList.toggle("okunuyor",!!yukleniyor);
     var y=document.getElementById("bd-yukle"), sec=document.getElementById("bd-sec");
     if(y) y.classList.toggle("hide",!yukleniyor);
     // 56.1: okunurken seçenekler yerinde kalır, soluk ve dokunulmaz
@@ -11169,7 +11229,14 @@
     document.getElementById("dsSss").onclick=function(){ document.getElementById("sssBtn").click(); };
   };
   // Hesap sekmesi: buluta bağlı satırlar, dil seçici, destek
+  // Demo2: yazı boyutu önizlemesindeki örnek gün sabit değil, bugünden 3 gün sonrası (geçmiş tarih "girecek" diye görünmesin)
+  function yaziOnizleTarih(){
+    var b=document.querySelector("#hs-yaziOnizle .yoBas"); if(!b) return;
+    var d=addDays(parse(trBugun()),3);
+    b.textContent=gunUzun(d)+" "+d.getDate()+" "+AYLAR[d.getMonth()];
+  }
   function hesapEkranCiz(){
+    yaziOnizleTarih();
     var bulut=!!(S.bulut && window.VT && VT.girisli && VT.girisli());
     if(typeof fpsUygula==="function") fpsUygula();   // 48.1
     if(bulut && VT.yonetici && VT.yonetici() && document.getElementById("talepBtn")) talepSayiYaz();   // 33.8: rozet her açılışta güncel

@@ -162,8 +162,9 @@ const yapi = p => p.evaluate(() => ({
     const kart = await p.evaluate(() => { const k = document.querySelector("#depBekYer .depBek"), s = document.getElementById("siradaki");
       return { bas: k.querySelector(".dbBas").textContent, say: (k.querySelector(".dbSay") || {}).textContent || "", met: k.querySelector(".dbMetin").textContent,
         btn: [...k.querySelectorAll(".dbBtn button")].map(x => x.textContent.trim()).join("|"),
-        ustte: k.getBoundingClientRect().bottom <= s.getBoundingClientRect().top + 1 && !!(k.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-    kontrol("kart Sıradaki'nin hemen üstünde: 'Selin K. çıktı (" + gunAy(gun(-6)) + ")' · 1/2 · 'Depozito 3.000 ₺ sizde. İade ettiniz mi?' · 3 düğme",
+        // Demo2: Sıradaki kartı en üstte, depozito kartı hemen altında
+        ustte: s.getBoundingClientRect().bottom <= k.getBoundingClientRect().top + 1 && !!(s.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+    kontrol("kart Sıradaki'nin hemen altında: 'Selin K. çıktı (" + gunAy(gun(-6)) + ")' · 1/2 · 'Depozito 3.000 ₺ sizde. İade ettiniz mi?' · 3 düğme",
       kart.bas === "Selin K. çıktı (" + gunAy(gun(-6)) + ")" && kart.say === "1/2" && /^Depozito 3\.000\s₺ sizde\. İade ettiniz mi\?$/.test(kart.met) &&
       kart.btn === "İade ettim|Bir kısmını kestim|Hiç iade etmedim" && kart.ustte, JSON.stringify(kart));
     await p.evaluate(() => window.scrollTo(0, 0)); await bekle(300);
