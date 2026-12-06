@@ -2,7 +2,7 @@
 
 _Son güncelleme: 6 Aralık 2026_
 
-**Şu an: Görev 59 + 60 hazır, SQL ve deploy PM onayı bekliyor, push bekliyor.** (İkisi yerelde ayrı commit; main'e push edilmedi.)
+**Şu an: Görev 59 + 60 sunucu tarafı tamam (PM, 6 Aralık); uygulama main'e tek push ile gönderildi (TestFlight build aşağıda).**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -126,22 +126,21 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       `bildirim` function'ını elle çalıştır → yanıtta `apns.gonderilen: 1`. 4) Zeyd: telefon kilitliyken bildirim geliyor mu, dokununca
       o rezervasyon açılıyor mu; uygulama açıkken altta bildirim kartı çıkıyor mu. 5) Hesap → Bildirimler kapat → cihaz_token satırı silinmeli.
 - [x] Görev 59 (docs/GOREV59.md): belgeden doldurma eşleşen kaydı gerçekten günceller, ücretler doğru satırda, platform rezervasyon no.,
-      kaydetmeden çıkma sorusu, paylaşım rehberi, Sıradaki eski görünüm, "Yerleşti" yalnız onayla — yapıldı, yerelde commit, PUSH YOK.
-- [ ] Görev 59 — PM: `docs/VERITABANI_GOREV59.sql` PM onayı bekliyor (rezervasyonlar.platform_kodu, rezervasyon_mali.ek_ucret_ad;
-      Zeyd'in onayıyla). Uygulanana kadar uygulama bu iki alanı sunucuya göndermeden kaydeder (değer telefonda kalır, hata yok).
-- [ ] Görev 59 — PM: `rezervasyon-oku` yeniden deploy edilmeli (oku.ts: not alanına yalnız gerçek not; kod, ücret, tarih, kişi sayısı
-      yazılmaz). Deploy edilene kadar uygulama nottaki kod / tutar / tarih parçalarını kendisi ayıklıyor.
+      kaydetmeden çıkma sorusu, paylaşım rehberi, Sıradaki eski görünüm, "Yerleşti" yalnız onayla — yapıldı; 6 Aralık'ta Görev 60 ile tek
+      push (main → TestFlight).
+- [x] Görev 59 — PM (6 Aralık): `docs/VERITABANI_GOREV59.sql` uygulandı (rezervasyonlar.platform_kodu, rezervasyon_mali.ek_ucret_ad).
+- [x] Görev 59 — PM (6 Aralık): `rezervasyon-oku` yeniden deploy edildi (oku.ts: not alanına yalnız gerçek not; kod, ücret, tarih, kişi
+      sayısı yazılmaz).
 - [x] Görev 60 (docs/GOREV60.md): bildirime dokununca tek ekranda giriş / çıkış onayı (ödeme + depozito), aylık rapor bildirimi,
-      "Yalnız önemli olanlar" bildirim düzeyi — yapıldı, yerelde commit, PUSH YOK.
-- [ ] Görev 60 — PM: `docs/VERITABANI_GOREV60.sql` PM onayı bekliyor (Zeyd'in onayıyla, SQL Editor'da). Yeni bildirim metinleri ve
-      saatleri, profiller.bildirim_duzeyi, bakici_depozito_yaz, bildirim_anlik'e eylem sütunları, tr_cikis_bildir, bildirim_kuyrugu_tum
-      dönüşüne eylem / ay. Uygulamadan önce yayındaki bildirim_kuyrugu()'nun Görev 40'taki gibi olduğuna bakılmalı (dosyanın başında).
-      Dosyanın sonunda begin … rollback deneme bloğu var (uygulamadan önce çalıştırılıp hata vermediği görülebilir).
-- [ ] Görev 60 — PM: `bildirim` function yeniden deploy edilmeli (apns.ts: APNs gövdesine eylem / ay). SQL'den sonra; sıra ters olursa
-      da bir şey bozulmaz (eylem gelmezse uygulama eskisi gibi rezervasyonu açar).
-- [ ] Görev 60 — PM (isteğe bağlı): cron'u yarım saatte bir çalıştırmak (SQL dosyasında 9. madde, yorumda). Yapılmazsa 10:30 "çıktı mı?"
-      bildirimi 11:00'de gider.
-- [ ] Görev 59 + 60 tek derleme için push bekliyor (Zeyd onayıyla main'e push → TestFlight). Canlıya (canli) ayrıca, Zeyd söyleyince.
+      "Yalnız önemli olanlar" bildirim düzeyi — yapıldı; 6 Aralık'ta Görev 59 ile tek push (main → TestFlight).
+- [x] Görev 60 — PM (6 Aralık): `docs/VERITABANI_GOREV60.sql` uygulandı; dosyanın sonundaki begin … rollback deneme bloğu geçti.
+      (Yeni bildirim metinleri ve saatleri, profiller.bildirim_duzeyi, bakici_depozito_yaz, bildirim_anlik'e eylem sütunları,
+      tr_cikis_bildir, bildirim_kuyrugu_tum dönüşüne eylem / ay.)
+- [x] Görev 60 — PM (6 Aralık): `bildirim` function yeniden deploy edildi (APNs gövdesinde eylem / ay).
+- [x] Görev 60 — PM (6 Aralık): bildirim zamanlayıcısı "5,35 * * * *" (her saatin 5. ve 35. dakikası). Saat blokları buna uyuyor:
+      09:05 sabah, 10:05 ayın 1'i rapor, 10:35 "X çıktı mı?", 15:05 "1 saat içinde gelecek", 18:05 "yerleştirildi mi?"; aynı saatin
+      ikinci çalışması aynı bildirimi tekrar göndermez (anahtar + bildirim_gonderim).
+- [x] Görev 59 + 60 tek push ile main'e gönderildi (6 Aralık; build numarası en altta). Canlıya (canli) gönderilmedi; Zeyd söyleyince.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -1143,7 +1142,7 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       `docs/qa/demo2/acilis-test.js` (webkit + chromium, telefon + bilgisayar, 7 kare). sw `vt-2026-12-03-demo2b`.
 
 - [x] Görev 59 — belgeden doldurma, ücretler, platform no., kaydetmeden çıkma · Claude Code (6 Aralık). Yerelde commit, PUSH YOK.
-      Veritabanı / deploy / canlı yok. SQL: `docs/VERITABANI_GOREV59.sql` (PM onayı bekliyor). rezervasyon-oku değişti, deploy edilmedi.
+      Veritabanı / deploy / canlı yok. SQL: `docs/VERITABANI_GOREV59.sql` (6 Aralık'ta PM uyguladı). rezervasyon-oku değişti (6 Aralık'ta PM deploy etti).
       59.1 belgeUygula baştan: belgedeki değer alanın yerine yazılır, eskisi doluysa altında "Önceden: x · Geri al"; değişen alanlar
       1,5 sn yeşil; modelin emin olmadığı alan amber çerçeve + "kontrol edin". 59.2 düzenle formunda Konaklama / "Ek ücret (Temizlik)"
       (birden fazlaysa "Temizlik + Havlu") / Toplam (= konaklama + ek; belgedekiyle tutmazsa amber "Belgede X ₺") / Depozito (toplamın
@@ -1164,7 +1163,7 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       `npx cap sync` yapıldı.
 
 - [x] Görev 60 — bildirime dokununca hızlı onay, aylık rapor, bildirim düzeyi · Claude Code (6 Aralık). Yerelde commit, PUSH YOK.
-      Veritabanı / deploy / canlı yok. SQL: `docs/VERITABANI_GOREV60.sql` (PM onayı bekliyor). `bildirim` function değişti, deploy edilmedi.
+      Veritabanı / deploy / canlı yok. SQL: `docs/VERITABANI_GOREV60.sql` (6 Aralık'ta PM uyguladı). `bildirim` function değişti (6 Aralık'ta PM deploy etti).
       60.1 APNs gövdesine `eylem` (yerlestir · cikis · rapor · rezervasyon) ve `ay`; dokununca (uygulama kapalıyken de) eyleme göre hızlı
       pencere / Gelir & gider / rezervasyon. Onay zaten verildiyse ayrıntı açılır; veriler 1 dk'da gelmezse vazgeçilir.
       60.2 hızlı giriş penceresi: "Kalan ödemeyi aldınız mı?" büyük tutar + "Kapora X önceden alındı · Y depozito dahil" → [Evet, X aldım] ·
@@ -1336,7 +1335,7 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Görev 59 yapıldı, yerelde commit edildi; push edilmedi (Görev 60 ile tek derlemede gidecek).
 - Belgeden doldurunca eşleşen rezervasyon gerçekten güncelleniyor ("Önceden: … · Geri al"), ücretler doğru satırlarda, platform rezervasyon
   numarası kendi alanında, kaydetmeden çıkarken soruluyor, iPhone paylaşım rehberi eklendi, Sıradaki eski görünümünde.
-- Bekleyen: VERITABANI_GOREV59.sql PM onayı bekliyor; rezervasyon-oku yeniden deploy edilmeli.
+- Bekleyen: VERITABANI_GOREV59.sql PM onayı bekliyor; rezervasyon-oku yeniden deploy edilmeli. (6 Aralık'ta PM tamamladı.)
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
 
 ## 6 Aralık 2026 — Görev 60 özeti (Claude Code)
@@ -1344,4 +1343,5 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Bildirime dokununca tek ekran: girişte "Kalan ödemeyi aldınız mı?" → "Misafiri villaya yerleştirdiniz mi?"; çıkışta "X çıktı mı?" →
   "Depozitoyu iade ettiniz mi?". Ayın 1'inde rapor bildirimi → Gelir & gider + PDF. Hesap → Bildirimler'de "Yalnız önemli olanlar".
 - Bekleyen: VERITABANI_GOREV60.sql PM onayı bekliyor; bildirim function yeniden deploy edilmeli; Görev 59 + 60 tek derleme için push bekliyor.
+  (6 Aralık'ta PM sunucu tarafını tamamladı; push aşağıda.)
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
