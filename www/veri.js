@@ -254,8 +254,10 @@
         VT.profil = (d && d[0]) || { id: k.id, eposta: k.email, onay: false, yonetici: false };
         return VT.profil;
       })
-      .catch(function () {
-        VT.profil = { id: k.id, eposta: k.email, onay: false, yonetici: false };
+      .catch(function (e) {
+        // 64.2: profil okunamadı (internet yok / sunucuya ulaşılamadı). "Onaysız" sayılmaz: hata işaretli döner, uygulama
+        // "Hesabınız onay bekliyor" yerine "Bağlantı kurulamadı · Tekrar dene" gösterir.
+        VT.profil = { id: k.id, eposta: k.email, onay: false, yonetici: false, hata: e || new Error("profil") };
         return VT.profil;
       });
   };

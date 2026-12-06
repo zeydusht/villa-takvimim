@@ -17453,6 +17453,8 @@
     var villaSoz=VT.villalariYukle(); villaSoz.catch(function(){});
     VT.profilYukle().then(function(pr){
       if(!VT.girisli()) return; // bu arada oturum sona erdi (giriş ekranına dönüldü)
+      // 64.2: profil okunamadıysa (internet yok) onay ekranı değil, "Bağlantı kurulamadı · Tekrar dene"
+      if(pr && pr.hata){ villalariGetir(Promise.reject(pr.hata)); return; }
       if(!pr || !pr.onay){
         document.getElementById("onayEposta").textContent=(pr&&pr.eposta)||"";
         document.getElementById("onayBaslik").textContent =
@@ -17471,9 +17473,10 @@
   document.getElementById("onayYenile").onclick=function(){
     var b=this; b.disabled=true; b.textContent="Kontrol ediliyor…";
     VT.profilYukle().then(function(pr){
-      b.disabled=false; b.textContent="Durumu yenile";
+      b.disabled=false; b.textContent=cev("Durumu yenile");
       if(pr && pr.onay) villalariGetir();
-      else bildir("Hesabınız henüz onaylanmadı.",null,"uyari");
+      else if(pr && pr.hata) bildir(cev("Bağlantı kurulamadı. İnternetinizi kontrol edin."),null,"uyari");
+      else bildir(cev("Hesabınız henüz onaylanmadı."),null,"uyari");
     });
   };
   document.getElementById("onayCikis").onclick=function(){
@@ -17486,6 +17489,7 @@
   document.addEventListener("visibilitychange",function(){
     if(document.hidden || !S.bulut || !window.VT || !VT.girisli()) return;
     VT.profilYukle().then(function(pr){
+      if(pr && pr.hata) return;   // 64.2: çevrimdışıyken öne gelince kullanıcı onay ekranına atılmaz, ekranındaki veri silinmez
       if(pr && !pr.onay){
         document.getElementById("onayEposta").textContent=pr.eposta||"";
         document.getElementById("onayBaslik").textContent =
