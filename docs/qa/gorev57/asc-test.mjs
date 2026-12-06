@@ -3,7 +3,7 @@
 // Çalıştır: node docs/qa/gorev57/asc-test.mjs
 import crypto from "node:crypto";
 import { jeton } from "../../../ios/ci/asc.mjs";
-import { uygunMu, pushVar, PROFIL_ADI } from "../../../ios/ci/profil-al.mjs";
+import { uygunMu, pushVar, grupVar, PROFIL_ADI, HEDEFLER, GRUP } from "../../../ios/ci/profil-al.mjs";
 import { silinebilirMi } from "../../../ios/ci/sertifika-temizle.mjs";
 
 let hata = 0;
@@ -21,8 +21,11 @@ kontrol("JWT imzası 64 bayt (r||s) ve doğrulanıyor", Buffer.from(s, "base64ur
   crypto.verify("sha256", Buffer.from(h + "." + g), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url")));
 
 // 2) Profil seçimi
-const icerik = (push) => Buffer.from("<plist><dict><key>Entitlements</key><dict>" +
-  (push ? "<key>aps-environment</key><string>production</string>" : "") + "</dict></dict></plist>").toString("base64");
+// Görev 62.2: profiller App Group'u da taşımalı (grup=false: eski, grupsuz profil)
+const icerik = (push, grup = true, grupAd = "group.com.zeydtekin.villatakvim") => Buffer.from("<plist><dict><key>Entitlements</key><dict>" +
+  (push ? "<key>aps-environment</key><string>production</string>" : "") +
+  (grup ? "<key>com.apple.security.application-groups</key><array><string>" + grupAd + "</string></array>" : "") +
+  "<key>keychain-access-groups</key><array><string>X.*</string></array></dict></dict></plist>").toString("base64");
 const ileri = new Date(Date.now() + 200 * 864e5).toISOString();
 const p = (o = {}) => ({ attributes: Object.assign({ name: PROFIL_ADI, profileType: "IOS_APP_STORE", profileState: "ACTIVE",
   expirationDate: ileri, profileContent: icerik(true) }, o) });
@@ -34,6 +37,17 @@ kontrol("Geçersiz (INVALID) profil kullanılmıyor", uygunMu(p({ profileState: 
 kontrol("7 günden az kalan profil kullanılmıyor", uygunMu(p({ expirationDate: new Date(Date.now() + 3 * 864e5).toISOString() }), "S1", ["S1"]) !== "");
 kontrol("Xcode'un yönettiği (başka adlı) profil kullanılmıyor", uygunMu(p({ name: "iOS Team Store Provisioning Profile: x" }), "S1", ["S1"]) !== "");
 kontrol("Geliştirme türü profil kullanılmıyor", uygunMu(p({ profileType: "IOS_APP_DEVELOPMENT" }), "S1", ["S1"]) !== "");
+// Görev 62.2: App Group ve paylaşım uzantısı
+const [UYG, UZ] = HEDEFLER;
+kontrol("62.2 iki hedef: uygulama (Push + Grup) ve uzantı com.zeydtekin.villatakvim.paylas (Grup, Push'suz)",
+  UYG.bundle === "com.zeydtekin.villatakvim" && UYG.push && UYG.grup && UZ.bundle === "com.zeydtekin.villatakvim.paylas" && !UZ.push && UZ.grup &&
+  UZ.ad === "VT AppStore CI Paylas" && GRUP === "group.com.zeydtekin.villatakvim");
+kontrol("62.2 grupVar: bizim grup var / yok / başka grup", grupVar(icerik(true)) && !grupVar(icerik(true, false)) && !grupVar(icerik(true, true, "group.baska")));
+kontrol("62.2 grupsuz eski uygulama profili kullanılmıyor (yenilenir)", /App Group/.test(uygunMu(p({ profileContent: icerik(true, false) }), "S1", ["S1"])));
+const pu = (o = {}) => p(Object.assign({ name: UZ.ad, profileContent: icerik(false) }, o));
+kontrol("62.2 uzantı profili: Push'suz ama gruplu olan uygun", uygunMu(pu(), "S1", ["S1"], Date.now(), UZ) === "");
+kontrol("62.2 uzantı profili: grupsuzsa kullanılmıyor", uygunMu(pu({ profileContent: icerik(false, false) }), "S1", ["S1"], Date.now(), UZ) !== "");
+kontrol("62.2 uygulamanın profil adı uzantıda geçmez (ve tersi)", uygunMu(p(), "S1", ["S1"], Date.now(), UZ) === "ad farklı" && uygunMu(pu(), "S1", ["S1"]) === "ad farklı");
 
 // 3) Sertifika iptal süzgeci: yalnız Apple Development
 const c = (tur, ad = "Created via API") => ({ attributes: { certificateType: tur, displayName: ad, name: "x: " + ad } });

@@ -192,24 +192,23 @@ const rezBul = (p, vid, ad) => p.evaluate(([vid, ad]) => { const v = __S().villa
   {
     const p = await sayfa(b, { ios: true });
     await sekme(p, 1); await sekme(p, 0);
-    const l = await p.evaluate(() => { const e = document.querySelector("#anaBelgeYer .bgPaylasLink"); return e ? e.innerText : ""; });
-    kontrol("59.7 kartın altında 'WhatsApp'tan tek dokunuşla göndermek için'", l === "WhatsApp'tan tek dokunuşla göndermek için", l);
-    await p.evaluate(() => document.getElementById("anaBelgeYer").scrollIntoView({ block: "start" })); await bekle(300);
-    await p.screenshot({ path: KLAS + "/597a-paylas-baglanti-390.png" });
-    await p.click("#anaBelgeYer .bgPaylasLink"); await bekle(700);
-    const rh = await p.evaluate(() => { const o = document.querySelector(".overlay:not(.kapaniyor)"); return { t: o.innerText.replace(/\s+/g, " "), svg: o.querySelectorAll(".prCizim").length }; });
-    kontrol("59.7 3 adım, 3 çizim: uzun bas → Paylaş · Diğer (•••) → Düzenle · yeşil + → Favoriler", rh.svg === 3 && /uzun basın → Paylaş/.test(rh.t) && /Diğer \(•••\) → sağ üstte Düzenle/.test(rh.t) &&
-      /yeşil \+ → Favoriler'e eklenir/.test(rh.t), rh.t.slice(0, 160));
+    // Görev 62.3: Villalar'daki bağlantı kalktı; rehber "Belgeden rezervasyon ekle" penceresindeki düğme-satırdan açılır
+    kontrol("59.7/62.3 Villalar'da kartın altında bağlantı yok", !(await p.$("#anaBelgeYer .bgPaylasLink")) && !/tek dokunuşla/.test(await p.evaluate(() => document.getElementById("anaBelgeYer").innerText)));
+    await p.click("#anaBelgeYer .belgeGiris"); await bekle(800);
+    const sat = await p.evaluate(() => { const e = document.getElementById("bd-paylas"); return e ? e.innerText.replace(/\s+/g, " ").trim() : ""; });
+    kontrol("59.7/62.3 pencerede düğme-satır: 'WhatsApp'tan da gönderebilirsiniz Nasıl? ›'", sat === "WhatsApp'tan da gönderebilirsiniz Nasıl? ›", sat);
+    await p.click("#bd-paylas"); await bekle(700);
+    const rh = await p.evaluate(() => { const l = document.querySelectorAll(".overlay:not(.kapaniyor)"); const o = l[l.length - 1]; return { t: o.innerText.replace(/\s+/g, " "), svg: o.querySelectorAll(".prCizim").length }; });
+    kontrol("59.7/62.3 3 adım, 3 çizim: PDF'e dokunup açın · sağ alttaki Paylaş · Villa Takvimim / Diğer (•••) → Düzenle → +", rh.svg === 3 && /PDF'e dokunup açın/.test(rh.t) &&
+      /Sağ alttaki Paylaş simgesine/.test(rh.t) && /Diğer \(•••\)'e dokunun, sağ üstte Düzenle → Villa Takvimim'in yanındaki \+/.test(rh.t), rh.t.slice(0, 200));
     await p.screenshot({ path: KLAS + "/597b-paylas-rehber-390.png", fullPage: false });
-    await p.evaluate(() => { const o = document.querySelector(".overlay:not(.kapaniyor)"); o.scrollTop = o.scrollHeight; }); await bekle(300);
-    await p.screenshot({ path: KLAS + "/597b2-paylas-rehber-alt-390.png" });
-    await p.click("#pr-tamam"); await bekle(500);
+    await p.click("#pr-tamam"); await bekle(500); await xBas(p); await bekle(400);
     // ilk paylaşımla gelen belge: okuma bitince bir kez ipucu
     p.cevap = VS();
     await p.evaluate(() => { const v = __S().villalar.find(x => x.ad === "Villa Lavanta"); v.rez.push({ id: "rez-y", start: "2027-07-16", end: "2027-07-21", guest: "x", phone: "", people: "", note: "", color: "#0B5B57", kaynak: "villasepeti", tutar: 25000, odemeler: [], odenen: 0 }); });
     await p.evaluate(() => __belgeGelen()); await bekle(1600);
     const ip = await p.evaluate(() => { const e = document.querySelector(".overlay:not(.kapaniyor) .paylasIpucu"); return e ? e.innerText.replace(/\s+/g, " ").trim() : ""; });
-    kontrol("59.7 paylaşımla gelen ilk belgede ipucu: 'Bir dahaki sefere daha hızlı … Favoriler'e ekleyin · Nasıl?'", /^Bir dahaki sefere daha hızlı: Villa Takvimim'i paylaşım listesinde Favoriler'e ekleyin · Nasıl\?$/.test(ip), ip);
+    kontrol("59.7/62.3 paylaşımla gelen ilk belgede ipucu: 'Bir dahaki sefere: … PDF'i açın, Paylaş … · Nasıl?'", /^Bir dahaki sefere: WhatsApp'ta PDF'i açın, Paylaş'a dokunup Villa Takvimim'i seçin\. Listede yoksa Diğer'den Favoriler'e ekleyin\. · Nasıl\?$/.test(ip), ip);
     await p.evaluate(() => { const e = document.querySelector(".overlay:not(.kapaniyor) .paylasIpucu"); e.scrollIntoView({ block: "center" }); }); await bekle(300);
     await p.screenshot({ path: KLAS + "/597c-paylas-ipucu-390.png" });
     await p.click(".overlay:not(.kapaniyor) .prNasil"); await bekle(600);

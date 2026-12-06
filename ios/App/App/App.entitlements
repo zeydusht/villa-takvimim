@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Görev 55.1 / 57: iPhone bildirimleri. project.pbxproj'ta CODE_SIGN_ENTITLEMENTS = App/App.entitlements (Debug + Release).
-     CI'daki "VT AppStore CI" profili Push yetkili olmalı (ios/ci/profil-al.mjs denetler). TestFlight / App Store = production. -->
+     CI'daki "VT AppStore CI" profili Push yetkili olmalı (ios/ci/profil-al.mjs denetler). TestFlight / App Store = production.
+     Görev 62.1: paylaşım uzantısıyla ortak kap (App Group); profil bu grubu da içermeli. -->
 <plist version="1.0">
 <dict>
 	<key>aps-environment</key>
 	<string>production</string>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.zeydtekin.villatakvim</string>
+	</array>
 </dict>
 </plist>

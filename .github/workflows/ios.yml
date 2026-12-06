@@ -5,6 +5,8 @@ name: iOS (TestFlight)
 # Sıra (IOS_YAYIN_DERSLERI §1-2): arşivle -> .ipa'ya aktar -> imza kontrolü + İ düzeltmesi -> Apple doğrulaması -> yükle.
 # Görev 57: imza ELLE (Manual): Secrets'taki tek "Apple Distribution" sertifikası + API ile alınan "VT AppStore CI" profili.
 # Xcode'un otomatik imzası (-allowProvisioningUpdates) her yeni Mac'te "Apple Development" sertifikası üretip sınırı dolduruyordu.
+# Görev 62: iki hedef imzalanır: uygulama (com.zeydtekin.villatakvim, "VT AppStore CI": Push + App Group) ve paylaşım uzantısı
+# (com.zeydtekin.villatakvim.paylas, "VT AppStore CI Paylas": App Group). Build numarası ikisine de aynı verilir.
 on:
   push:
     branches: [main]
@@ -59,7 +61,7 @@ jobs:
             || { echo "::error::.p12 içinde Apple Distribution sertifikası yok."; exit 1; }
           echo "Dağıtım sertifikası geçici anahtar zincirine yüklendi."
 
-      - name: Dağıtım profilini al (App Store, Push yetkili)
+      - name: Dağıtım profillerini al (uygulama + paylaşım uzantısı)
         if: env.ASC_KEY_P8 != ''
         run: |
           mkdir -p ~/private_keys
@@ -69,8 +71,9 @@ jobs:
       - name: Arşivle
         if: env.ASC_KEY_P8 != ''
         run: |
-          # İmza ayarları project.pbxproj'ta (Release, yalnız App hedefi): Manual + "Apple Distribution" + "VT AppStore CI" +
-          # App/App.entitlements. Komut satırında verilmez: Swift paketlerinin hedeflerine de geçip "profil desteklemiyor" hatası verir.
+          # İmza ayarları project.pbxproj'ta (Release; App ve Paylas hedefleri): Manual + "Apple Distribution" + "VT AppStore CI" /
+          # "VT AppStore CI Paylas" + entitlements. Komut satırında verilmez: Swift paketlerinin hedeflerine de geçip "profil desteklemiyor"
+          # hatası verir. CURRENT_PROJECT_VERSION komut satırından iki hedefe de gider (uzantının sürümü uygulamayla aynı olmalı).
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
             DEVELOPMENT_TEAM="$TEAM_ID" \
@@ -94,6 +97,18 @@ jobs:
           codesign -d --entitlements :- "build/App.xcarchive/Products/Applications/App.app" 2>/dev/null | grep -q aps-environment \
             && echo "Push yetkisi (aps-environment) imzada var." \
             || { echo "::error::Push yetkisi (aps-environment) imzada yok."; exit 1; }
+          # Görev 62: paylaşım uzantısı içeride mi, App Group ikisinin imzasında da var mı, sürümler aynı mı
+          APPX="build/App.xcarchive/Products/Applications/App.app"
+          UZ="$APPX/PlugIns/Paylas.appex"
+          [ -d "$UZ" ] || { echo "::error::Paylaşım uzantısı (Paylas.appex) uygulamanın içinde yok."; exit 1; }
+          for P in "$APPX" "$UZ"; do
+            codesign -d --entitlements :- "$P" 2>/dev/null | grep -q "group.com.zeydtekin.villatakvim"               || { echo "::error::App Group (group.com.zeydtekin.villatakvim) imzada yok: ${P##*/}"; exit 1; }
+          done
+          for K in CFBundleShortVersionString CFBundleVersion; do
+            A="$(/usr/libexec/PlistBuddy -c "Print :$K" "$APPX/Info.plist")"; B="$(/usr/libexec/PlistBuddy -c "Print :$K" "$UZ/Info.plist")"
+            [ "$A" = "$B" ] || { echo "::error::Uzantının $K değeri ($B) uygulamayla ($A) aynı değil."; exit 1; }
+          done
+          echo "Paylaşım uzantısı içeride, App Group ikisinde de var, sürümler aynı."
 
       - name: İmza kontrolü ve İ düzeltmesi
         if: env.ASC_KEY_P8 != ''

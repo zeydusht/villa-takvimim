@@ -196,28 +196,59 @@
   // 58.1: uygulama öne gelince (ör. Ayarlar'dan izin açılıp dönünce) sayfa izinleri yeniden denetler
   if (P.App && P.App.addListener) {
     P.App.addListener("appStateChange", function (s) {
-      if (s && s.isActive) { try { window.dispatchEvent(new CustomEvent("vt-one-geldi")); } catch (e) {} }
+      if (s && s.isActive) {
+        try { window.dispatchEvent(new CustomEvent("vt-one-geldi")); } catch (e) {}
+        paylasimTara();   // 62.1
+      }
     });
   }
   // 54.1: WhatsApp / Dosyalar → "Paylaş" → Villa Takvimim. iOS dosyayı uygulamanın Inbox klasörüne kopyalayıp file:// adresiyle açar
   // (Android: ACTION_VIEW, content://). Uygulama kapalıyken açıldıysa adres getLaunchUrl'den gelir. Sayfa hazır olunca
   // "vt-belge-gelen" olayıyla (ya da VTNative.gelenBelge'den) alır.
-  if (P.App && P.App.addListener) {
-    var gelen = function (u) {
-      if (!/^(file|content):/i.test(u || "")) return;
-      window.VTNative.gelenBelge = u;
-      try { window.dispatchEvent(new CustomEvent("vt-belge-gelen", { detail: { url: u } })); } catch (e) {}
-    };
-    P.App.addListener("appUrlOpen", function (d) { gelen(d && d.url); });
-    if (P.App.getLaunchUrl) P.App.getLaunchUrl().then(function (d) { gelen(d && d.url); }).catch(function () {});
+  // 62.1: Paylaşım uzantısı (Share Extension) belgeyi App Group kabına (belge-gelen/) koyar ve uygulamayı villatakvim://belge?id=<ad>
+  // ile açar. Açamadıysa belge orada bekler: uygulama açılışta ve her öne gelişte kendisi bakar (VTPaylasim.bekleyenler, uygulamanın
+  // kendi küçük eklentisi: ios/App/App/VTPaylasimPlugin.swift). Sayfaya "paylasim:<ad>" adresiyle verilir; okunur, sonra silinir.
+  // Aynı belge iki kez verilmez (açılış + öne gelme olayları üst üste gelebilir). 24 saatten eskileri eklenti sessizce siler.
+  var PAY = P.VTPaylasim || null, payGorulen = {};
+  var gelen = function (u) {
+    if (!/^(file|content|paylasim):/i.test(u || "")) return;
+    window.VTNative.gelenBelge = u;
+    try { window.dispatchEvent(new CustomEvent("vt-belge-gelen", { detail: { url: u } })); } catch (e) {}
+  };
+  function paylasimTara() {
+    if (!PAY || !PAY.bekleyenler) return;
+    PAY.bekleyenler().then(function (r) {
+      var l = (r && r.belgeler) || [];
+      for (var i = 0; i < l.length; i++) {
+        var u = "paylasim:" + l[i].ad;
+        if (payGorulen[u]) continue;
+        payGorulen[u] = 1; gelen(u); return;   // birer birer (en yenisi); sıradaki bir sonraki öne gelişte
+      }
+    }).catch(function () {});
   }
-  if (P.Filesystem) {
+  if (P.App && P.App.addListener) {
+    var urlGeldi = function (u) {
+      if (/^villatakvim:/i.test(u || "")) return paylasimTara();   // uzantı uygulamayı açtı
+      gelen(u);
+    };
+    P.App.addListener("appUrlOpen", function (d) { urlGeldi(d && d.url); });
+    if (P.App.getLaunchUrl) P.App.getLaunchUrl().then(function (d) { urlGeldi(d && d.url); }).catch(function () {});
+  }
+  paylasimTara();
+  var payAd = function (u) { return String(u).slice("paylasim:".length); };
+  if (P.Filesystem || PAY) {
     window.VTNative.belgeOku = function (u) {
+      if (/^paylasim:/i.test(u || "")) {
+        if (!PAY) return Promise.resolve(null);
+        return PAY.oku({ ad: payAd(u) }).then(function (r) { return r && typeof r.veri === "string" ? r.veri : null; });
+      }
+      if (!P.Filesystem) return Promise.resolve(null);
       return P.Filesystem.readFile({ path: u }).then(function (r) { return typeof r.data === "string" ? r.data : null; });
     };
-    // belge saklanmaz: okununca Inbox'taki kopya silinir (content:// adresi başka uygulamanındır, silinmez)
+    // belge saklanmaz: okununca Inbox'taki / App Group'taki kopya silinir (content:// adresi başka uygulamanındır, silinmez)
     window.VTNative.belgeSil = function (u) {
-      if (!/^file:/i.test(u || "")) return Promise.resolve();
+      if (/^paylasim:/i.test(u || "")) return PAY ? PAY.sil({ ad: payAd(u) }).catch(function () {}) : Promise.resolve();
+      if (!/^file:/i.test(u || "") || !P.Filesystem) return Promise.resolve();
       return P.Filesystem.deleteFile({ path: u }).catch(function () {});
     };
   }

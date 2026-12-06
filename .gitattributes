@@ -4,3 +4,4 @@
 *.plist    text eol=lf
 *.pbxproj  text eol=lf
 *.strings  text eol=lf
+*.entitlements text eol=lf

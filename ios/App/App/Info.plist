@@ -108,6 +108,18 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Görev 62.1: paylaşım uzantısı belgeyi App Group kabına koyup uygulamayı villatakvim://belge?id=<ad> ile açar -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.zeydtekin.villatakvim</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>villatakvim</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 </dict>

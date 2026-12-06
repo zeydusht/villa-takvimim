@@ -14,6 +14,8 @@
 	<dict>
 		<key>com.zeydtekin.villatakvim</key>
 		<string>VT AppStore CI</string>
+		<key>com.zeydtekin.villatakvim.paylas</key>
+		<string>VT AppStore CI Paylas</string>
 	</dict>
 	<key>teamID</key>
 	<string>__TEAM_ID__</string>

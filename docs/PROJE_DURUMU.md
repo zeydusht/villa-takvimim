@@ -2,7 +2,7 @@
 
 _Son güncelleme: 6 Aralık 2026_
 
-**Şu an: Görev 61 hazır, push bekliyor (Face ID kilidi; yerelde commit). Görev 59 + 60 main'de → TestFlight build 296. Canlıya gönderilmedi.**
+**Şu an: Görev 61 + 62 hazır, yerelde commit (Face ID kilidi; gerçek paylaşım uzantısı). Görev 63 ile birlikte tek push bekliyor. Görev 59 + 60 main'de → TestFlight build 296. Canlıya gönderilmedi.**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -146,6 +146,11 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
 - [ ] Görev 61 — Zeyd iPhone'da (yeni build gelince) denesin: Hesap → Güvenlik → kilit anahtarı → "Face ID izni kapalı" kutusu →
       [Ayarlar'ı aç] → Face ID'yi aç → uygulamaya dön: Face ID sorulmalı, kilit kendiliğinden açılmalı. Olmazsa Hesap → Gelişmiş →
       "Face ID durumu" satırındaki yazıyı PM'e söylesin.
+- [ ] Görev 62 (docs/GOREV62.md): gerçek paylaşım uzantısı (Share Extension) + rehberin yeri — yapıldı, yerelde commit; 61 + 62 + 63 tek push.
+      Apple tarafı Zeyd'de hazır: App Group group.com.zeydtekin.villatakvim, App ID com.zeydtekin.villatakvim.paylas (gruba bağlı), ana App ID
+      de gruba bağlı (Push açık). CI ilk derlemede iki dağıtım profilini (uygulama + uzantı) App Group'lu yeniden üretir.
+- [ ] Görev 62 — Zeyd iPhone'da (yeni build gelince) denesin: WhatsApp'ta bir rezervasyon PDF'ine dokunup açın → sağ alttaki Paylaş →
+      uygulama sırasında Villa Takvimim → uygulama açılmalı ve onay kartı gelmeli. Listede yoksa sola kaydırıp Diğer (•••) → Düzenle → +.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -1216,6 +1221,25 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       Deno 32/32. Simülatörde Face ID "Enrolled" denemesi yapılmadı (Windows; CI push olmadan çalışmaz); değişiklik yalnız JS, yerel
       kod / eklenti değişmedi. sw `vt-2026-12-06-g61`; `npx cap sync` yapıldı.
 
+- [x] Görev 62 — gerçek paylaşım uzantısı + rehberin yeri · Claude Code (6 Aralık). Yerelde commit; 61 + 62 + 63 tek push. Veritabanı / deploy / canlı yok.
+      62.1 Yeni hedef ios/App/Paylas (Share Extension, bundle com.zeydtekin.villatakvim.paylas, ASCII adlar). Kendi küçük ekranı (yeşil kart,
+      "Villa Takvimim'e gönderiliyor…"). Paylaşılan PDF (en fazla 5 MB) / resim (en uzun kenar 2000 px JPEG'e küçültülür) / düz metin
+      App Group kabına (belge-gelen/, dosya koruması açık) yazılır, uygulama villatakvim://belge?id=<ad> ile açılır; açamazsa "Villa Takvimim'i
+      açın, belge sizi bekliyor." 24 saatten eski bekleyenler silinir. Uygulamada: Info.plist'e villatakvim URL şeması; uygulamanın kendi
+      eklentisi VTPaylasim (bekleyenler / oku / sil; ad yalnız harf-rakam-.-_) VTBridgeViewController ile kaydedilir (SceneDelegate).
+      native.js açılışta, adres gelince ve her öne gelişte kabı tarar; belge "paylasim:<ad>" olarak Görev 54 yoluna girer (giriş bekler,
+      açık pencereyi bozmaz), okununca kaptan silinir, aynı belge iki kez verilmez. Metin (.txt) UTF-8 çözülüp 8000 karakterle okunur.
+      Eski "Aç / Kopyala" (CFBundleDocumentTypes) yolu da duruyor. CI: profil-al.mjs iki profil (VT AppStore CI, VT AppStore CI Paylas),
+      App Group'u olmayan eski profili silip yeniden üretir; ExportOptions iki profil; ios.yml dışa aktarımdan sonra Paylas.appex var mı,
+      iki imzada App Group var mı, sürüm / build numaraları eşit mi diye bakar. Uzantı ve eklenti Swift'i yalnız CI'da derlenir (Windows).
+      62.3 Villalar'daki "WhatsApp'tan tek dokunuşla göndermek için" bağlantısı kalktı. "Belgeden rezervasyon ekle" penceresinde seçeneklerin
+      altında düğme-satır (kendi paylaş simgemiz · "WhatsApp'tan da gönderebilirsiniz" · "Nasıl? ›"; yalnız iPhone uygulamasında). Rehber
+      3 resimli adım: PDF'e dokunup açın → sağ alttaki Paylaş → Villa Takvimim (yoksa sola kaydır → Diğer (•••) → Düzenle → +). İlk
+      paylaşımdaki tek seferlik ipucu bu adımlarla. İngilizce metinler dil.js'de.
+      Test: `docs/qa/gorev62/gorev62-test.js` 34 kontrol 0 hata (sahte VTPaylasim + App; soğuk açılış, açıkken, öne gelince, metin, boş metin,
+      rehber normal / büyük / çok büyük yazı). 59.7 testi yeni yere göre güncellendi. Eski testler 53, 54, 58, 59, 61 geçiyor (58'de bildirim
+      titreşimi bir kez zamanlamadan düştü, tekrarında geçti). ASC profil testi 20/20, Deno 32. sw `vt-2026-12-06-g62`; `npx cap sync` yapıldı.
+
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
    ```sql
@@ -1384,4 +1408,10 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Görev 61 hazır, push bekliyor. Yerelde commit edildi; main'e push edilmedi.
 - Face ID izni kapalıyken artık "Face ID izni kapalı" + [Ayarlar'ı aç] çıkıyor; açıp dönünce kilit kendiliğinden kuruluyor. Kurulu değil,
   ekran kilidi yok ve parolayla durumları ayrı metinle. Hesap → Gelişmiş'te (yönetici) "Face ID durumu" satırı.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
+
+## 6 Aralık 2026 — Görev 62 özeti (Claude Code)
+- Görev 62 yapıldı, yerelde commit edildi; Görev 61 ve 63 ile tek push'ta gidecek.
+- iPhone'da WhatsApp / Dosyalar → Paylaş → Villa Takvimim artık gerçek paylaşım uzantısıyla: belge uygulamaya geçer, uygulama açılır, onay kartı gelir.
+- Rehber "Belgeden rezervasyon ekle" penceresine taşındı, adımlar doğru sırayla (PDF'i aç → Paylaş → Villa Takvimim).
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
