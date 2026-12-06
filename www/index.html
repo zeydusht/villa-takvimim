@@ -1601,6 +1601,7 @@
   .bdIzinDug .big{flex:1 1 7rem; margin:0}
   .bdAyar{width:100%; margin:.75rem 0 0; gap:.5rem}
   .pushRedYer .bdIzin{margin:0 0 1rem}
+  .kilitIzinYer .bdIzin{margin:.625rem 0 0}
   /* tekrar basılınca: 3 salınımlı yatay sallanma (300 ms), ardından Ayarlar düğmesinde bir nabız */
   .bdRed.salla{animation:bdSalla .3s linear 1}
   .bdRed.salla .bdAyar.nabiz{animation:bdNabiz .5s ease .3s 1}
@@ -2951,7 +2952,9 @@
       <div class="eyebrow" style="margin:2.25rem 0 .25rem" data-iki="hesap:kilit">Güvenlik</div>
       <div class="grup"><div class="anahtar" data-ikk="hesap:kilit"><span>Uygulamayı Face ID / parmak izi ile kilitle
         <div class="sm muted" style="margin-top:.125rem">Açılışta ve 5 dakikadan uzun ara verince sorulur</div></span>
-        <span class="svic" id="hs-kilit" role="switch"><i></i></span></div></div>
+        <span class="svic" id="hs-kilit" role="switch" aria-checked="false"><i></i></span></div></div>
+      <!-- 61.2: Face ID izni kapalı / kurulu değil / ekran kilidi yok / telefon parolası kutusu (Görev 58 izin kutusu stili) -->
+      <div class="bdIzinYer kilitIzinYer" id="hs-kilit-izin"><div class="bdIzinIc"></div></div>
     </div>
     <!-- 26.7: Görünüm → yazı boyutu (önizlemeli; seçince hemen uygulanır) -->
     <div class="eyebrow" style="margin:2.25rem 0 .75rem" data-iki="hesap:metin">Görünüm</div>
@@ -3014,6 +3017,11 @@
       <div class="anahtar" id="fpsSatir"><span>Akıcılık göstergesi
         <span class="satirAlt">Köşede saniyedeki kare sayısı ve en uzun kare</span></span>
         <span class="svic" id="hs-fps" role="switch" aria-checked="false" aria-label="Akıcılık göstergesi"><i></i></span></div>
+      </div>
+      <!-- 61.1: yalnız yönetici hesabında ve uygulamada: Face ID durumu (tür / kod / evet-hayır; kişisel veri yok). Dokununca yeniden okunur -->
+      <div class="grup hide" id="bioDurumGrup">
+      <button class="satirBtn" id="bioDurum" type="button"><span><span>Face ID durumu</span>
+        <span class="satirAlt" id="bioDurumAlt"></span></span></button>
       </div>
     </div>
     <input type="file" id="dosya" accept="application/json" style="display:none; width:auto">
@@ -11931,7 +11939,11 @@
     // 16.3 kilit: yalnız uygulamada, girişli kullanıcıda ve eklenti varsa
     var kilitVar=!!(app && bulut && window.VTAcilis && VTAcilis.kilitDestek());
     document.getElementById("hsGuvenlikBolum").classList[kilitVar?"remove":"add"]("hide");
-    if(kilitVar) document.getElementById("hs-kilit").className="svic"+(VTAcilis.kilitAcik()?" on":"");
+    if(kilitVar){
+      var kAcik=VTAcilis.kilitAcik(), kY=kilitIzinYer();
+      kilitAnahtar(document.getElementById("hs-kilit"),kAcik);
+      if(!kAcik && kY.dataset.durum==="parola") izinYerKapat(kY);   // kilit başka yoldan kapandıysa "parolayla açılacak" kutusu kalmasın
+    }
     yardimCiz();
   }
   // 19.2 / 22.3: Yardımlı mod aç/kapa: rehberi kalıcı kapatmanın tek yolu (baloncuktaki ✕ yalnız o anki rehberi kapatır)
@@ -11945,22 +11957,98 @@
     bildir(cev(ac?"Yardımlı mod açıldı":"Yardımlı mod kapatıldı. Panellerdeki ? ile yine yardım alabilirsiniz."),null,"basari");
   };
 
+  // 61.2: kilit anahtarı. Açarken önce durum okunur (VTAcilis.kilitDurumu → checkBiometry):
+  //   hazir   → Face ID / parmak izi sorulur, kilit açılır
+  //   parola  → telefon parolası sorulur, kilit açılır; altta "telefon parolanızla açılacak" bilgi kutusu
+  //   izin / kurulu_degil / kilitsiz → anahtar kapalı kalır, altında uyarı kutusu (Görev 58 izin kutusu stili); kutu görünürken
+  //     anahtara yine basılırsa kutu sallanır + uyarı titreşimi. "izin" kutusunda [Ayarlar'ı aç] → uygulamanın ayar sayfası.
+  //   Uygulama öne gelince (Ayarlar'dan dönüş) durum yeniden okunur; artık kullanılabiliyorsa kurulum kendiliğinden sürer: doğrula → aç.
+  //   Ayarlar'a gidiş anı localStorage'da (10 dk): iOS izin değişince uygulamayı yeniden başlatırsa da açılışta sürer.
+  var KILIT_METIN={
+    izin:{ red:"Face ID izni kapalı.", redAlt:"Villa Takvimim'in Face ID kullanmasına izin verilmemiş. Ayarlar'dan açabilirsiniz.", ayar:true },
+    kurulu_degil:{ red:"iPhone'da Face ID kurulu değil.", redAlt:"Ayarlar → Face ID ve Parola'dan kurabilirsiniz." },
+    kilitsiz:{ red:"Bu cihazda ekran kilidi yok, uygulama kilidi açılamaz." },
+    parola:{ bilgi:"Face ID kullanılamıyor; telefon parolanızla açılacak." }
+  };
+  var KILIT_BEKLE="vt-kilit-bekle", KILIT_BEKLE_SURE=10*60*1000, kilitDenetim=false;
+  function kilitIzinYer(){ return document.getElementById("hs-kilit-izin"); }
+  function kilitAnahtar(el,ac){ el.className="svic"+(ac?" on":""); el.setAttribute("aria-checked",String(!!ac)); }
+  // bio: 1 = Touch ID (metinlerde "Face ID" yerine), diğerleri Face ID
+  function kilitKutuHTML(durum,bio,ayar){
+    var m=KILIT_METIN[durum], ad=function(t){ t=cev(t); return bio===1?t.replace(/Face ID/g,"Touch ID"):t; };
+    var dug=(ayar || m.ayar) && window.VTNative && VTNative.ayarlariAc ? '<button type="button" class="big bdAyar" data-izin="ayar">'+
+      ikon("ayarlar",{boy:20})+"<span>"+esc(cev("Ayarlar'ı aç"))+"</span></button>" : "";
+    if(m.bilgi) return '<div class="bdIzin bdOnSoru" role="status"><div class="bdIzinUst"><span class="bdIzinIk">'+ikon("kilit",{boy:20})+"</span>"+
+      '<p class="bdIzinMetin">'+esc(ad(m.bilgi))+"</p></div>"+dug+"</div>";
+    return '<div class="bdIzin bdRed" role="alert"><div class="bdIzinUst"><span class="bdIzinIk">'+ikon("unlem",{boy:22})+"</span>"+
+      '<p class="bdIzinMetin"><b>'+esc(ad(m.red))+"</b>"+(m.redAlt?" "+esc(ad(m.redAlt)):"")+"</p></div>"+dug+"</div>";
+  }
+  function kilitAcildi(el,sonuc){
+    kilitAnahtar(el,true);
+    var y=kilitIzinYer(), son=VTAcilis.kilitSon && VTAcilis.kilitSon();
+    // parolayla: bilgi kutusu; sebep Face ID izni ise kutuda [Ayarlar'ı aç] de olur
+    if(sonuc==="parola") izinYerAc(y,kilitKutuHTML("parola",son?son.biyometri:0,!!(son && son.durum==="izin")),"parola","kilit");
+    else izinYerKapat(y);
+    tamam(cev("Uygulama kilidi açıldı"));
+  }
+  // kaynak: "bas" (anahtara basıldı) | "don" (Ayarlar'dan dönüş, kendiliğinden)
+  function kilitHata(el,e,kaynak){
+    kilitAnahtar(el,false);
+    var y=kilitIzinYer(), d=e && e.durum;
+    if(d && KILIT_METIN[d]){
+      if(y.classList.contains("acik") && y.dataset.durum===d){ if(kaynak==="bas") izinDikkat(y); return; }
+      izinYerAc(y,kilitKutuHTML(d,e.biyometri),d,"kilit"); y._zaman=Date.now();
+      titret("izin_kapali");
+      return;
+    }
+    izinYerKapat(y);
+    // kullanıcı Face ID / parola sorusunu kapattıysa sessiz kal
+    if(e && /cancel/i.test(String(e.code||e.message||""))) return;
+    uyari(kullaniciHatasi(e,cev("Kilit açılamadı. Face ID veya parmak izi ayarlarınızı kontrol edin.")));
+  }
+  function kilitAc(el,kaynak){
+    if(el.dataset.bekle) return;
+    el.dataset.bekle="1"; store.set(KILIT_BEKLE,"0");
+    VTAcilis.kilitAyarla(true).then(function(sonuc){ delete el.dataset.bekle; kilitAcildi(el,sonuc); },
+      function(e){ delete el.dataset.bekle; kilitHata(el,e,kaynak); });
+  }
   document.getElementById("hs-kilit").onclick=function(){
     var el=this; if(el.dataset.bekle) return;
-    var ac=!VTAcilis.kilitAcik();
+    if(!VTAcilis.kilitAcik()) return kilitAc(el,"bas");
     el.dataset.bekle="1";
-    VTAcilis.kilitAyarla(ac).then(function(sonuc){
-      delete el.dataset.bekle;
-      el.className="svic"+(sonuc?" on":"");
-      if(sonuc) tamam(cev("Uygulama kilidi açıldı")); else bildir(cev("Uygulama kilidi kapatıldı"),null,"basari");
-    },function(e){
-      delete el.dataset.bekle;
-      el.className="svic";
-      // kullanıcı Face ID sorusunu kapattıysa sessiz kal
-      if(e && /cancel/i.test(String(e.code||e.message||""))) return;
-      uyari(kullaniciHatasi(e,cev("Kilit açılamadı. Face ID veya parmak izi ayarlarınızı kontrol edin.")));
-    });
+    VTAcilis.kilitAyarla(false).then(function(){
+      delete el.dataset.bekle; kilitAnahtar(el,false); izinYerKapat(kilitIzinYer());
+      bildir(cev("Uygulama kilidi kapatıldı"),null,"basari");
+    },function(){ delete el.dataset.bekle; });
   };
+  kilitIzinYer().addEventListener("click",function(e){
+    if(!e.target.closest('[data-izin="ayar"]')) return;
+    store.set(KILIT_BEKLE,String(Date.now()));
+    if(window.VTNative && VTNative.ayarlariAc) VTNative.ayarlariAc();
+  });
+  // uygulama öne gelince: uyarı kutusu açıksa (ya da az önce Ayarlar'a gidildiyse) durum yeniden okunur
+  function kilitTazele(){
+    if(kilitDenetim || !(window.VTAcilis && VTAcilis.kilitDestek && VTAcilis.kilitDestek() && VTAcilis.kilitDurumu)) return;
+    var el=document.getElementById("hs-kilit"), y=kilitIzinYer();
+    if(!el || el.dataset.bekle || VTAcilis.kilitAcik() || !(window.VT && VT.girisli && VT.girisli())) return;
+    var kutu=y.classList.contains("acik") && !!KILIT_METIN[y.dataset.durum] && y.dataset.durum!=="parola";
+    var t=Number(store.get(KILIT_BEKLE))||0, taze=t>0 && Date.now()-t<KILIT_BEKLE_SURE;
+    if(!kutu && !taze) return;
+    kilitDenetim=true;
+    VTAcilis.kilitDurumu().then(function(d){
+      kilitDenetim=false;
+      if(d.durum==="hazir" || d.durum==="parola"){
+        if(taze || (kutu && Date.now()-(y._zaman||0)<KILIT_BEKLE_SURE)) kilitAc(el,"don");
+        else izinYerKapat(y);
+        return;
+      }
+      // hâlâ açılamıyor: kutu aynıysa dokunma; durum değiştiyse (ör. izin verildi ama Face ID kurulu değil) yeni metin
+      if(kutu && y.dataset.durum!==d.durum && KILIT_METIN[d.durum]){ izinYerAc(y,kilitKutuHTML(d.durum,d.biyometri),d.durum,"kilit"); y._zaman=Date.now(); }
+    },function(){ kilitDenetim=false; });
+  }
+  window.addEventListener("vt-one-geldi",kilitTazele);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) kilitTazele(); });
+  setTimeout(kilitTazele,2500);   // iOS uygulamayı yeniden başlattıysa (Ayarlar'dan dönüş) açılış bittikten sonra
   // 29.1: Kullanım istatistiklerini paylaş (varsayılan açık)
   function olcumCiz(){
     var a=!(window.VT && VT.olcumAcik) || VT.olcumAcik(), sw=document.getElementById("hs-olcum");
@@ -12066,8 +12154,25 @@
   window.addEventListener("pageshow",function(){ if(FPS.el){ FPS.kareler=[]; FPS.son=0; } });
   document.getElementById("fpsSatir").onclick=function(){ store.set(FPS.an, fpsAcik()?"0":"1"); fpsUygula(); titret("anahtar"); };
   setTimeout(fpsUygula,1500);
+  // 61.1: Face ID durumu (yalnız yönetici, yalnız uygulamada): checkBiometry alanları; Zeyd telefonda bakıp PM'e söyleyebilsin
+  var BIO_TUR={0:"biyometri yok",1:"Touch ID",2:"Face ID",4:"Optic ID"};
+  var BIO_SONUC={hazir:"kullanılabilir",izin:"izin kapalı",kurulu_degil:"kurulu değil",parola:"telefon parolasıyla",kilitsiz:"ekran kilidi yok"};
+  function bioDurumCiz(){
+    var g=document.getElementById("bioDurumGrup"), alt=document.getElementById("bioDurumAlt"); if(!g) return;
+    var goster=!!(fpsYonetici() && window.VTAcilis && VTAcilis.kilitDestek && VTAcilis.kilitDestek() && VTAcilis.kilitDurumu);
+    g.classList[goster?"remove":"add"]("hide"); if(!goster) return;
+    alt.textContent=cev("Okunuyor…");
+    VTAcilis.kilitDurumu().then(function(d){
+      var eh=function(x){ return x==null?"?":cev(x?"evet":"hayır"); };
+      alt.textContent=cev("Tür")+": "+cev(BIO_TUR[d.biyometri]||String(d.biyometri))+" ("+d.biyometri+") · "+
+        cev("Kullanılabilir")+": "+eh(d.kullanilabilir)+" · "+cev("Kod")+": "+(d.kod||"—")+" · "+
+        cev("Ekran kilidi")+": "+eh(d.ekranKilidi)+" · "+cev("Sonuç")+": "+cev(BIO_SONUC[d.durum]||d.durum)+" · "+
+        cev("Kilit açık")+": "+eh(VTAcilis.kilitAcik());
+    },function(e){ alt.textContent=cev("Okunamadı")+(e && e.code?" ("+String(e.code).slice(0,40)+")":""); });
+  }
+  document.getElementById("bioDurum").onclick=function(){ bioDurumCiz(); titret("anahtar"); };
   document.getElementById("gelismisAc").onclick=function(){
-    fpsUygula();
+    fpsUygula(); bioDurumCiz();
     var g=document.getElementById("gelismis"), ac=g.classList.contains("hide");
     g.classList[ac?"remove":"add"]("hide"); this.classList[ac?"add":"remove"]("on");
   };

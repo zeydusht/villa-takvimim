@@ -2,7 +2,7 @@
 
 _Son güncelleme: 6 Aralık 2026_
 
-**Şu an: Görev 59 + 60 tamam: sunucu tarafı PM'de (6 Aralık), uygulama main'e tek push → TestFlight build 296. Canlıya gönderilmedi.**
+**Şu an: Görev 61 hazır, push bekliyor (Face ID kilidi; yerelde commit). Görev 59 + 60 main'de → TestFlight build 296. Canlıya gönderilmedi.**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -141,6 +141,11 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       09:05 sabah, 10:05 ayın 1'i rapor, 10:35 "X çıktı mı?", 15:05 "1 saat içinde gelecek", 18:05 "yerleştirildi mi?"; aynı saatin
       ikinci çalışması aynı bildirimi tekrar göndermez (anahtar + bildirim_gonderim).
 - [x] Görev 59 + 60 tek push ile main'e gönderildi (6 Aralık) → TestFlight build 296; Actions üçü de yeşil. Canlıya (canli) gönderilmedi; Zeyd söyleyince.
+- [ ] Görev 61 (docs/GOREV61.md): Face ID kilidi durumları + izin kapalıysa Ayarlar'a yol — yapıldı, yerelde commit; Görev 61 hazır,
+      push bekliyor (PM bir sonraki toplu derlemede gönderecek). Veritabanı / deploy yok.
+- [ ] Görev 61 — Zeyd iPhone'da (yeni build gelince) denesin: Hesap → Güvenlik → kilit anahtarı → "Face ID izni kapalı" kutusu →
+      [Ayarlar'ı aç] → Face ID'yi aç → uygulamaya dön: Face ID sorulmalı, kilit kendiliğinden açılmalı. Olmazsa Hesap → Gelişmiş →
+      "Face ID durumu" satırındaki yazıyı PM'e söylesin.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -1190,6 +1195,27 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       59, 58, 56, 55, 54, 53, 52 geçiyor. Deno: 32 test geçti (apns eylem / ay testi dahil). SQL: pglast ile sözdizimi denetlendi; deneme bloğu çalıştırılmadı
       (veritabanına dokunulmadı). sw `vt-2026-12-06-g60`; `npx cap sync` yapıldı.
 
+- [x] Görev 61 — Face ID kilidi "ayarlı değil" diyordu · Claude Code (6 Aralık). Yerelde commit, PUSH YOK. Veritabanı / deploy / canlı yok.
+      Sebep (b): Zeyd ilk soruda "İzin Verme" dedi; iOS bundan sonra checkBiometry'de isAvailable false + code "biometryNotAvailable" verir
+      (tür yine Face ID = 2). Eski kod yalnız isAvailable'a bakıp her durumda "Bu cihazda Face ID veya parmak izi ayarlı değil." diyordu.
+      (a) değil: BIO = Capacitor.Plugins.BiometricAuthNative, eklentinin (v10) yerel nesnesi, checkBiometry doğrudan LAContext'e gider.
+      (c) değil: anahtara basınca çağrılıyor.
+      61.2 acilis.js `kilitDurumu()`: hazir · izin (biometryNotAvailable + tür ≠ 0) · kurulu_degil (biometryNotEnrolled) · parola (tür 0 ya
+      da biometryLockout, telefon parolası var) · kilitsiz (passcodeNotSet / deviceIsSecure false). Hesap → Güvenlik'te anahtarın altında
+      Görev 58 stili kutu: izin → "Face ID izni kapalı. Villa Takvimim'in Face ID kullanmasına izin verilmemiş. Ayarlar'dan açabilirsiniz."
+      + [Ayarlar'ı aç] (app-settings:); kurulu_degil → "iPhone'da Face ID kurulu değil. Ayarlar → Face ID ve Parola'dan kurabilirsiniz.";
+      kilitsiz → "Bu cihazda ekran kilidi yok, uygulama kilidi açılamaz."; parola → kilit telefon parolasıyla açılır, bilgi kutusu
+      "Face ID kullanılamıyor; telefon parolanızla açılacak.". Kutu görünürken yine basılırsa sallanma + nabız + uyarı titreşimi.
+      Uygulama öne gelince (appStateChange / visibilitychange) durum yeniden okunur; artık kullanılabiliyorsa kurulum kendiliğinden sürer
+      (Face ID → kilit açık → "Uygulama kilidi açıldı"). Ayarlar'a gidiş anı 10 dk saklanır (iOS uygulamayı yeniden başlatırsa açılışta sürer).
+      `allowDeviceCredential: true` (açılıştaki kilit dahil): Face ID başarısız / kilitli / izni kapalıysa iPhone telefon parolasını sorar.
+      Touch ID'li telefonda metinlerde "Touch ID". 61.1 Hesap → Gelişmiş (yalnız yönetici, yalnız uygulamada) "Face ID durumu": Tür ·
+      Kullanılabilir · Kod · Ekran kilidi · Sonuç · Kilit açık (kişisel veri ve iOS açıklama metni yok; dokununca yeniden okunur).
+      Test: `docs/qa/gorev61/gorev61-test.js` 41 kontrol 0 hata (webkit 390 px; sahte checkBiometry / internalAuthenticate, her durum +
+      Ayarlar'dan dönüş + İngilizce). Eski testler: 58, 60 geçiyor; 59 geçiyor (59.4 bir kez zamanlamadan düştü, tekrarında geçti).
+      Deno 32/32. Simülatörde Face ID "Enrolled" denemesi yapılmadı (Windows; CI push olmadan çalışmaz); değişiklik yalnız JS, yerel
+      kod / eklenti değişmedi. sw `vt-2026-12-06-g61`; `npx cap sync` yapıldı.
+
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
    ```sql
@@ -1353,3 +1379,9 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - GitHub Actions: iOS (TestFlight) yeşil → TestFlight build 296 (işlenmesi 10–30 dk); Android deneme APK yeşil; test sitesi yeşil
   (zeydusht.github.io/villa-takvimim sw `vt-2026-12-06-g60`).
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy Claude Code tarafından yapılmadı.
+
+## 6 Aralık 2026 — Görev 61 özeti (Claude Code)
+- Görev 61 hazır, push bekliyor. Yerelde commit edildi; main'e push edilmedi.
+- Face ID izni kapalıyken artık "Face ID izni kapalı" + [Ayarlar'ı aç] çıkıyor; açıp dönünce kilit kendiliğinden kuruluyor. Kurulu değil,
+  ekran kilidi yok ve parolayla durumları ayrı metinle. Hesap → Gelişmiş'te (yönetici) "Face ID durumu" satırı.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.

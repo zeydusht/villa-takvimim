@@ -11,7 +11,7 @@
          hızlanarak tepeye, birlikte 1 → 0,85 küçülür; desenli gövde tablo gibi genişler → 3) 1220–1387 gövde tüm
          ekranı kaplar → 1387–1404 tam desen → 1404–1637 desen solar, ana ekran belirir.
    Sadece transform / opacity, Web Animations API (offset'li anahtar kareler, aralar doğrusal).
-   Dışarıya: window.VTAcilis = { hazir, kilitDestek, kilitAcik, kilitAyarla, cikisBagla }
+   Dışarıya: window.VTAcilis = { hazir, kilitDestek, kilitAcik, kilitAyarla, kilitDurumu, kilitSon, cikisBagla }
    ============================================================ */
 (function () {
   "use strict";
@@ -519,12 +519,14 @@
     d.querySelector(".acTekrar").textContent = cev("Tekrar dene");
     d.querySelector(".acSifre").textContent = cev("Şifreyle giriş");
   }
+  // 61.2: allowDeviceCredential: true → iOS politikası .deviceOwnerAuthentication: Face ID / parmak izi önce sorulur, olmazsa
+  // (başarısız, kilitlendi, izin yok ya da biyometri hiç yok) telefon parolasına düşer. Böylece kilit hiçbir telefonda kullanıcıyı dışarıda bırakmaz.
   function dogrula() {
     if (!BIO || !BIO.internalAuthenticate) return Promise.reject(new Error("yok"));
     return BIO.internalAuthenticate({
       reason: cev("Villa Takvimim'i açmak için"),
       cancelTitle: cev("Vazgeç"),
-      allowDeviceCredential: false,
+      allowDeviceCredential: true,
       androidTitle: "Villa Takvimim",
       androidSubtitle: cev("Villa Takvimim'i açmak için"),
       androidConfirmationRequired: false
@@ -587,22 +589,80 @@
   });
 
   // ---------- ayar (Hesap → Güvenlik) ----------
+  // BIO = Capacitor.Plugins.BiometricAuthNative: eklentinin (@aparajita/capacitor-biometric-auth v10) YEREL nesnesi; checkBiometry
+  // doğrudan iOS'taki LAContext'e gider (web yedeği kullanılmaz). Dönen alanlar:
+  //   isAvailable / strongBiometryIsAvailable: canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics)
+  //   biometryType: 0 yok, 1 Touch ID, 2 Face ID, 4 Optic ID (izin verilmemiş olsa da donanımın türünü söyler)
+  //   deviceIsSecure: canEvaluatePolicy(.deviceOwnerAuthentication), yani telefonda parola var mı
+  //   code: "" ya da biometryNotAvailable, biometryNotEnrolled, biometryLockout, passcodeNotSet …; reason: iOS'un (dile göre) açıklaması
   function kilitDestek() { return native && !!BIO; }
-  // açarken bir kez doğrulanır; cihazda Face ID / parmak izi yoksa reddedilir
+  // 61.1: durumu ayır
+  //   hazir        → Face ID / parmak izi kullanılabilir
+  //   kilitsiz     → telefonda ekran kilidi (parola) yok: kilit açılamaz
+  //   kurulu_degil → biometryNotEnrolled: telefonda Face ID kurulmamış
+  //   izin         → donanım var (tür ≠ 0) ama biometryNotAvailable: "Face ID kullansın mı?" sorusuna İzin Verme denmiş
+  //                  (Zeyd'in durumu; iOS bu durumda isAvailable false verir, ayrı bir "izin yok" kodu yoktur)
+  //   parola       → biyometri yok ya da kilitlendi (biometryLockout) ama telefon parolası var: kilit telefon parolasıyla çalışır
+  function kilitTuru(b) {
+    if (!b) return "kilitsiz";
+    if (b.isAvailable) return "hazir";
+    var kod = String(b.code || ""), tur = Number(b.biometryType) || 0;
+    if (kod === "passcodeNotSet" || b.deviceIsSecure === false) return "kilitsiz";
+    if (kod === "biometryNotEnrolled") return "kurulu_degil";
+    if (kod === "biometryNotAvailable" && tur !== 0) return "izin";
+    return "parola";
+  }
+  // yalnız tür / kod / evet-hayır (kişisel veri yok); Hesap → Gelişmiş "Face ID durumu" satırı da bunu gösterir
+  function kilitDurumu() {
+    if (!kilitDestek() || !BIO.checkBiometry) return Promise.resolve({ durum: "destek_yok", biyometri: 0, kod: "" });
+    return Promise.resolve().then(function () { return BIO.checkBiometry(); }).then(function (b) {
+      b = b || {};
+      return {
+        durum: kilitTuru(b),
+        biyometri: Number(b.biometryType) || 0,
+        kod: String(b.code || ""),
+        kullanilabilir: !!b.isAvailable,
+        guclu: !!b.strongBiometryIsAvailable,
+        ekranKilidi: typeof b.deviceIsSecure === "boolean" ? b.deviceIsSecure : null
+      };
+    });
+  }
+  var KILIT_HATA = {
+    izin: "Villa Takvimim'in Face ID kullanmasına izin verilmemiş. Ayarlar'dan açabilirsiniz.",
+    kurulu_degil: "iPhone'da Face ID kurulu değil. Ayarlar → Face ID ve Parola'dan kurabilirsiniz.",
+    kilitsiz: "Bu cihazda ekran kilidi yok, uygulama kilidi açılamaz."
+  };
+  // açarken bir kez doğrulanır. Sonuç: false (kapatıldı), "hazir" (Face ID / parmak izi), "parola" (telefon parolasıyla açılacak).
+  // Açılamıyorsa hata.durum = izin | kurulu_degil | kilitsiz (hata.biyometri = tür); Hesap ekranı buna göre kutu gösterir.
   function kilitAyarla(ac) {
     if (!ac) { ls(KILIT_ANAHTAR, null); return Promise.resolve(false); }
     if (!kilitDestek()) return Promise.reject(new Error(cev("Bu cihazda kullanılamıyor.")));
-    return BIO.checkBiometry().then(function (b) {
-      if (!b || !b.isAvailable) throw new Error(cev("Bu cihazda Face ID veya parmak izi ayarlı değil."));
+    var once;
+    return kilitDurumu().then(function (d) {
+      once = d;
+      if (KILIT_HATA[d.durum]) {
+        var e = new Error(cev(KILIT_HATA[d.durum]));
+        e.durum = d.durum; e.biyometri = d.biyometri; e.kod = d.kod;
+        throw e;
+      }
       return dogrula();
-    }).then(function () { ls(KILIT_ANAHTAR, "1"); return true; });
+    }).then(function () {
+      ls(KILIT_ANAHTAR, "1");
+      // ilk kez sorulan "Face ID kullansın mı?" sorusuna İzin Verme denip parolayla geçildiyse durum artık "izin": kilit parolayla çalışır
+      return kilitDurumu().then(function (d) {
+        return { sonuc: d.durum === "hazir" ? "hazir" : "parola", durum: d.durum, biyometri: d.biyometri };
+      }, function () { return { sonuc: once.durum === "hazir" ? "hazir" : "parola", durum: once.durum, biyometri: once.biyometri }; });
+    }).then(function (r) { kilitSon = r; return r.sonuc; });
   }
+  var kilitSon = null;   // son açılışın ayrıntısı (parola kutusunda Ayarlar düğmesi gerekir mi)
 
   window.VTAcilis = {
     hazir: hazir,
     kilitDestek: kilitDestek,
     kilitAcik: function () { return native && ls(KILIT_ANAHTAR) === "1"; },
     kilitAyarla: kilitAyarla,
+    kilitDurumu: kilitDurumu,
+    kilitSon: function () { return kilitSon; },
     cikisBagla: function (fn) { cikisFn = fn; }
   };
 

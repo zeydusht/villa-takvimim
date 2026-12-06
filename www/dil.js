@@ -1383,6 +1383,18 @@
     "Dene ve bağla":"Test and connect",
     "Talep güncellendi":"Request updated",
     "Linki kendiniz bağlamak için bu karta dokunun. İsterseniz üstteki kartla bağlamayı ekibimize bırakabilirsiniz.":"Tap this card to connect the link yourself. Or use the card above to let our team do it.",
+    // Görev 61: Face ID kilidi durumları
+    "Face ID izni kapalı.":"Face ID access is off.",
+    "Villa Takvimim'in Face ID kullanmasına izin verilmemiş. Ayarlar'dan açabilirsiniz.":"Villa Takvimim isn't allowed to use Face ID. You can turn it on in Settings.",
+    "iPhone'da Face ID kurulu değil.":"Face ID isn't set up on this iPhone.",
+    "Ayarlar → Face ID ve Parola'dan kurabilirsiniz.":"You can set it up in Settings → Face ID & Passcode.",
+    "iPhone'da Face ID kurulu değil. Ayarlar → Face ID ve Parola'dan kurabilirsiniz.":"Face ID isn't set up on this iPhone. You can set it up in Settings → Face ID & Passcode.",
+    "Bu cihazda ekran kilidi yok, uygulama kilidi açılamaz.":"This device has no screen lock, so the app lock can't be turned on.",
+    "Face ID kullanılamıyor; telefon parolanızla açılacak.":"Face ID can't be used; the app will open with your phone passcode.",
+    "Face ID durumu":"Face ID status", "Okunuyor…":"Reading…", "Okunamadı":"Couldn't read",
+    "Tür":"Type", "Kullanılabilir":"Available", "Ekran kilidi":"Screen lock", "Sonuç":"Result", "Kilit açık":"Lock on",
+    "kullanılabilir":"available", "izin kapalı":"access off", "kurulu değil":"not set up",
+    "telefon parolasıyla":"with phone passcode", "ekran kilidi yok":"no screen lock", "biyometri yok":"no biometrics",
     // Görev 60: hızlı giriş / çıkış pencereleri, aylık rapor, bildirim düzeyi
     "Kalan ödemeyi aldınız mı?":"Did you receive the remaining payment?",
     "Başka tutar aldım":"I received a different amount",
