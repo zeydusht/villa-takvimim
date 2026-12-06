@@ -3,7 +3,7 @@
 
 // Sürüm: her yayında artırılır. Dosya değişince telefonlar yeni servisi kurar;
 // açılışta eski sürümlerden kalan önbellekler silinir, böylece eski ekran kalmaz.
-var SURUM = "vt-2026-12-06-g63";
+var SURUM = "vt-2026-12-07-g64";
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();

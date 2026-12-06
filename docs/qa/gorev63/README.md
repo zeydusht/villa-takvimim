@@ -35,3 +35,5 @@ ve Gizlilik ayarı). Bu yüzden 49, 50 ve 56'daki o onaya bakan kontroller artı
 Görev 58 testi: kaydın başarı titreşimi tik çizilince (≈ 450 ms) geliyor; test "Evet, haber ver"e o titreşimden 80 ms içinde
 basınca 48.2'deki "aynı titreşim 80 ms içinde iki kez çalmaz" kuralı ikinciyi yutuyordu (uygulama hatası değil, zamanlama yarışı;
 63'te sayfa biraz farklı zamanlandığı için her seferinde düşmeye başladı). Test artık o titreşimi bekleyip basıyor; 3 kez üst üste geçti.
+
+Görev 64.1 ile bu testin (3)–(5) bölümleri (üç seçenekli ayar, her belgede soru) kalktı; yerine tek seferlik onay testi: `docs/qa/gorev64/belge-onay-test.js`. 633–636 ekranları eski davranışı gösterir.

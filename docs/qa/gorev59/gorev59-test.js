@@ -35,7 +35,7 @@ async function sayfa(b, ayar) {
     if (sessionStorage.getItem("kuruldu")) return;
     sessionStorage.setItem("kuruldu", "1");
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
-    localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 })); localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
+    localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 })); localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-bulut", "evet");
   });
   const p = await ctx.newPage();
   p.hatalar = []; p.on("pageerror", e => { if (!/ResizeObserver loop/.test(e.message)) p.hatalar.push(e.message); });

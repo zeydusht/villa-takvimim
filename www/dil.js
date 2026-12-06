@@ -200,17 +200,11 @@
     "Belge boş görünüyor.":"The document looks empty.",
     "Oturum bulunamadı. Yeniden giriş yapın.":"Session not found. Please sign in again.",
     "Airbnb onayını ya da mesajı buradan okutabilirsiniz.":"Scan an Airbnb confirmation or a guest message here.",
-    // 49.3 / 63 gizlilik ve telefonda okuma
-    "Belgeden doldur: bilinen platform belgeleri (ör. Villasepeti formu) telefonunuzun içinde okunur, dışarı gönderilmez. Telefonda okunamayan belge yalnız yukarıdaki ayara göre okunmak için Anthropic'e (Claude, yapay zekâ hizmeti) gönderilir. Belge ve okunan bilgiler bizde ya da Anthropic'te saklanmaz, yapay zekâ eğitiminde kullanılmaz.":
-      "Fill from document: known platform documents (e.g. the Villasepeti form) are read inside your phone and are not sent anywhere. A document the phone can't read is sent to Anthropic (Claude, an AI service) only as set above. Neither we nor Anthropic store the document or the details read from it, and they are not used to train AI.",
-    "Telefonda okunamayan belgeler":"Documents the phone can't read", "Her seferinde sor":"Ask every time",
-    "Belge ancak siz \"Gönder\" derseniz Anthropic'e (Claude) gider":"A document goes to Anthropic (Claude) only if you tap \"Send\"",
-    "Sormadan gönder":"Send without asking", "Telefonda okunamayan belge sormadan Claude ile okunur":"Documents the phone can't read are read with Claude without asking",
-    "Hiç gönderme":"Never send", "Telefonda okunamazsa bilgileri elle girersiniz":"If the phone can't read it, you enter the details yourself",
+    // 49.3 / 63 / 64.1 gizlilik ve telefonda okuma (tek seferlik onay)
+    "Belgeden doldur: bilinen platform belgeleri (ör. Villasepeti formu) telefonunuzun içinde okunur, dışarı gönderilmez. Telefonda okunamayan belge okunmak için Anthropic'e (Claude, yapay zekâ hizmeti) gönderilir; ilk seferde onayınız sorulur. Belge bizde saklanmaz; Anthropic en geç 30 gün içinde siler ve yapay zekâ eğitiminde kullanmaz.":
+      "Fill from document: known platform documents (e.g. the Villasepeti form) are read inside your phone and are not sent anywhere. A document the phone can't read is sent to Anthropic (Claude, an AI service) to be read; you are asked for consent the first time. We don't store the document; Anthropic deletes it within 30 days and does not use it to train AI.",
     "Telefonda okunamadı":"Couldn't read it on the phone",
-    "Bu belgeyi telefonda okuyamadım. Daha güçlü okuma için belge Anthropic'e (Claude) gönderilsin mi? Belge saklanmaz.":"I couldn't read this document on the phone. Send it to Anthropic (Claude) for a stronger reading? The document is not stored.",
-    "Gönder ve oku":"Send and read", "Elle doldururum":"I'll fill it in myself",
-    "Bu belge telefonda okunamadı; bilgileri elle girebilirsiniz. Belgeyi Claude ile okutmak için: Hesap → Gizlilik.":"This document couldn't be read on the phone; you can enter the details yourself. To have Claude read it: Account → Privacy.",
+    "Telefonda okunamayan belgeler okunmak için Anthropic'e (Claude) gönderilir. Bizde saklanmaz; Anthropic en geç 30 gün içinde siler ve yapay zekâ eğitiminde kullanmaz.":"Documents the phone can't read are sent to Anthropic (Claude) to be read. We don't store them; Anthropic deletes them within 30 days and does not use them to train AI.",
     "Belge gönderilmedi. Bilgileri elle girebilirsiniz.":"The document was not sent. You can enter the details yourself.",
     "Telefonda okundu · bilgileriniz dışarı gönderilmedi":"Read on your phone · your details were not sent anywhere", "Claude ile okundu":"Read with Claude",
     "Rehberi kapat":"Close guide", "Bu adımı geç":"Skip this step",

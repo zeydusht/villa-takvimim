@@ -30,7 +30,7 @@ async function sayfa(b, o = {}) {
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
     localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 }));   // rehber testi bölmesin
     if (o.yazi) localStorage.setItem("vt-yazi", o.yazi);
-    if (!o.onaysiz) localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
+    if (!o.onaysiz) localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-bulut", "evet");
   }, o);
   const p = await ctx.newPage();
   // "ResizeObserver loop…" WebKit'in zararsız bildirimi (uygulama hatası değil; ara sıra çıkıyor)

@@ -44,7 +44,7 @@ async function sayfa(b, o) {
     sessionStorage.setItem("kuruldu", "1");
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
     localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 }));
-    localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
+    localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-bulut", "evet");
     if (saklama) localStorage.setItem("vt-bildirim-soruldu", saklama);
   }, [o.native !== false, o.kamera || "prompt", o.foto || "prompt", o.push || "granted", o.pushCevap || "granted", o.saklama || null]);
   const p = await ctx.newPage();

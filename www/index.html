@@ -2984,21 +2984,8 @@
     <div class="grup"><div class="anahtar" id="olcumSatir" data-ikk="hesap:kalkan"><span>Kullanım istatistiklerini paylaş
       <span class="satirAlt">Hangi özelliklerin kullanıldığını sayar. Misafir, fiyat ve kişisel bilgi gönderilmez.</span></span>
       <span class="svic on" id="hs-olcum" role="switch" aria-checked="true" aria-label="Kullanım istatistiklerini paylaş"><i></i></span></div></div>
-    <!-- 63.4: telefonda okunamayan belgeler (cihazda saklanır; varsayılan "Her seferinde sor"). Eski 49.3 tek seferlik onayın yerine. -->
-    <div class="sm muted" id="hsBelgeBas" style="margin:1.25rem 0 .5rem">Telefonda okunamayan belgeler</div>
-    <div class="secKartlar duzeyKartlar" id="hsBelgeGonder" role="radiogroup" aria-labelledby="hsBelgeBas" style="margin-top:0">
-      <button type="button" class="secKart" role="radio" aria-checked="false" data-bgg="sor"><span class="secKartMetin">
-        <span class="secKartBas">Her seferinde sor</span><span class="secKartAlt">Belge ancak siz "Gönder" derseniz Anthropic'e (Claude) gider</span></span>
-        <span class="duzeyIsaret" aria-hidden="true"></span></button>
-      <button type="button" class="secKart" role="radio" aria-checked="false" data-bgg="gonder"><span class="secKartMetin">
-        <span class="secKartBas">Sormadan gönder</span><span class="secKartAlt">Telefonda okunamayan belge sormadan Claude ile okunur</span></span>
-        <span class="duzeyIsaret" aria-hidden="true"></span></button>
-      <button type="button" class="secKart" role="radio" aria-checked="false" data-bgg="hic"><span class="secKartMetin">
-        <span class="secKartBas">Hiç gönderme</span><span class="secKartAlt">Telefonda okunamazsa bilgileri elle girersiniz</span></span>
-        <span class="duzeyIsaret" aria-hidden="true"></span></button>
-    </div>
-    <!-- 49.3 / 63: "Belgeden doldur" gizlilik notu (İngilizcesi dil.js) -->
-    <p class="sm muted" id="belgeGizlilik" style="margin:.75rem .25rem 0;line-height:1.5">Belgeden doldur: bilinen platform belgeleri (ör. Villasepeti formu) telefonunuzun içinde okunur, dışarı gönderilmez. Telefonda okunamayan belge yalnız yukarıdaki ayara göre okunmak için Anthropic'e (Claude, yapay zekâ hizmeti) gönderilir. Belge ve okunan bilgiler bizde ya da Anthropic'te saklanmaz, yapay zekâ eğitiminde kullanılmaz.</p>
+    <!-- 49.3 / 63 / 64.1: "Belgeden doldur" gizlilik notu (İngilizcesi dil.js) -->
+    <p class="sm muted" id="belgeGizlilik" style="margin:.75rem .25rem 0;line-height:1.5">Belgeden doldur: bilinen platform belgeleri (ör. Villasepeti formu) telefonunuzun içinde okunur, dışarı gönderilmez. Telefonda okunamayan belge okunmak için Anthropic'e (Claude, yapay zekâ hizmeti) gönderilir; ilk seferde onayınız sorulur. Belge bizde saklanmaz; Anthropic en geç 30 gün içinde siler ve yapay zekâ eğitiminde kullanmaz.</p>
     <!-- 18.21: Yardım -->
     <div class="eyebrow" style="margin:2.25rem 0 .25rem" data-iki="hesap:yardim">Yardım</div>
     <div class="grup">
@@ -10067,8 +10054,8 @@
     titret("belge_hata");
   }
   // okuma işi: hazirla() gövdeyi verir (resim küçültme dahil); İptal, süre aşımı ya da form kapanınca sonuç yok sayılır
-  // 63: okuma işi. Önce telefonda (VTOkuyucu: şablon + "emin" denetimi); emin ise belge HİÇBİR YERE gitmez. Emin değilse
-  // "Telefonda okunamayan belgeler" ayarına göre: sor (o belge için) · sormadan gönder · hiç gönderme. Gönderilirse rezervasyon-oku.
+  // 63 / 64.1: okuma işi. Önce telefonda (VTOkuyucu: şablon + "emin" denetimi); emin ise belge HİÇBİR YERE gitmez. Emin değilse
+  // rezervasyon-oku (Claude); yalnız ilk seferde tek seferlik onay sorulur (belgeIzinAl). İnternet yoksa onay sorulmadan "internet gerekiyor".
   // hazirla() gövdeyi verir (resim küçültme dahil); İptal, süre aşımı ya da form kapanınca sonuç yok sayılır. Soru açıkken süre işlemez.
   function belgeBasla(A,hazirla){
     if(BELGE.is) return;
@@ -10098,10 +10085,11 @@
       return belgeYerel(g).then(function(y){
         if(is.bitti) return null;
         if(y && y.durum==="emin"){ y.alanlar.okuyan="telefon"; return {alanlar:y.alanlar}; }
+        if(navigator.onLine===false) return sunucu(g);   // 64.1: çevrimdışı: önce onay sorup sonra "internet yok" demeyelim
         clearTimeout(is.zaman);
         return belgeIzinAl().then(function(izin){
           if(is.bitti) return null;
-          if(!izin){ bitir(); if(acik()) belgeGonderilmedi(A); return null; }
+          if(!izin){ bitir(); if(acik()) belgeGonderilmedi(); return null; }
           sureBaslat();
           return sunucu(g);
         });
@@ -10816,45 +10804,43 @@
       };
     });
   }
-  // 63.4: "Telefonda okunamayan belgeler" ayarı (cihazda): sor (varsayılan) · gonder (sormadan) · hic. Eski 49.3 tek seferlik onay
-  // (vt-belge-onay) bu ayara dönüştü: belge seçilirken artık sorulmaz; telefonda okunamayan belge için o an sorulur. Eski onayı
-  // vermiş olan da "Sormadan gönder"e kendiliğinden geçmez.
-  var BELGE_GONDER="vt-belge-gonder";
-  function belgeGonderAyar(){ var k=null; try{ k=localStorage.getItem(BELGE_GONDER); }catch(e){} return k==="gonder" || k==="hic" ? k : "sor"; }
+  // 64.1: tek seferlik onay (App Store 5.1.2(i)). Telefonda okunamayan belge İLK KEZ Anthropic'e gidecekken sorulur (gönderimden
+  // önce). Tamam → o cihazda bir daha sorulmaz, sonraki belgeler sormadan Claude ile okunur. Vazgeç (ya da gri alan) → bu belge gönderilmez,
+  // elle doldurulur; bir sonraki zor belgede yeniden sorulur. 63.4'teki üç seçenekli ayar (vt-belge-gonder) kalktı. Anahtar yeni
+  // (vt-belge-bulut): 49.3 / 63 onay metinleri "saklanmaz" diyordu; doğru metin (Anthropic 30 gün içinde siler) herkese bir kez gösterilir.
+  var BELGE_BULUT="vt-belge-bulut";
+  try{ localStorage.removeItem("vt-belge-gonder"); }catch(e){}
   function belgeOnay(devam){ devam(); }
   function belgeIzinAl(){
-    var ay=belgeGonderAyar();
-    if(ay!=="sor") return Promise.resolve(ay==="gonder");
+    var k=null; try{ k=localStorage.getItem(BELGE_BULUT); }catch(e){}
+    if(k==="evet") return Promise.resolve(true);
     return new Promise(function(ok){
       var o=document.createElement("div");
       o.className="overlay belgeOnayKatman belgeIzin";
       o.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bo-bas"><h2 id="bo-bas" style="margin:0 0 .5rem"></h2>'+
         '<p style="margin:0 0 .75rem;font-size:1rem;line-height:1.5"></p>'+
         '<a class="linkBtn" href="gizlilik.html#belge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;margin:0 0 1rem"></a>'+
-        '<button class="big" type="button" id="bo-gonder"></button>'+
-        '<button class="big ghost" type="button" id="bo-elle" style="margin-top:.5rem"></button></div>';
+        '<button class="big" type="button" id="bo-tamam"></button>'+
+        '<button class="big ghost" type="button" id="bo-vaz" style="margin-top:.5rem"></button></div>';
       o.querySelector("h2").textContent=cev("Telefonda okunamadı");
-      o.querySelector("p").textContent=cev("Bu belgeyi telefonda okuyamadım. Daha güçlü okuma için belge Anthropic'e (Claude) gönderilsin mi? Belge saklanmaz.");
+      o.querySelector("p").textContent=cev("Telefonda okunamayan belgeler okunmak için Anthropic'e (Claude) gönderilir. Bizde saklanmaz; Anthropic en geç 30 gün içinde siler ve yapay zekâ eğitiminde kullanmaz.");
       o.querySelector("a").textContent=cev("Gizlilik metnini açın");
-      o.querySelector("#bo-gonder").textContent=cev("Gönder ve oku");
-      o.querySelector("#bo-elle").textContent=cev("Elle doldururum");
+      o.querySelector("#bo-tamam").textContent=(window.DIL && DIL.ingilizce && DIL.ingilizce()) ? "OK" : "Tamam";   // sözlükte Tamam = Done
+      o.querySelector("#bo-vaz").textContent=cev("Vazgeç");
       var bitti=false, kapa=function(sonuc){ if(bitti) return; bitti=true; o.remove(); kilitDenetle(); ok(sonuc); };
-      o.querySelector("#bo-gonder").onclick=function(){ kapa(true); };
-      o.querySelector("#bo-elle").onclick=function(){ kapa(false); };
+      o.querySelector("#bo-tamam").onclick=function(){ try{ localStorage.setItem(BELGE_BULUT,"evet"); }catch(e){} kapa(true); };
+      o.querySelector("#bo-vaz").onclick=function(){ kapa(false); };
       o.addEventListener("click",function(e){ if(e.target===o) kapa(false); });
       document.body.appendChild(o);
       panelKademe(o,null);
       titret("pencere");
     });
   }
-  // gönderilmedi: "Elle doldururum" → sakin bilgi; "Hiç gönderme" ayarı → nerede değiştirileceği
-  function belgeGonderilmedi(A){
+  // Vazgeç: sakin bilgi, form elle doldurulur
+  function belgeGonderilmedi(){
     var s=document.getElementById("bd-sonuc"); if(!s) return;
-    var hic=belgeGonderAyar()==="hic";
     s.innerHTML='<div class="bdOzet" role="status">'+ikon("bilgi-i",{boy:20})+"<span></span></div>";
-    s.querySelector("span").textContent=hic
-      ? cev("Bu belge telefonda okunamadı; bilgileri elle girebilirsiniz. Belgeyi Claude ile okutmak için: Hesap → Gizlilik.")
-      : cev("Belge gönderilmedi. Bilgileri elle girebilirsiniz.");
+    s.querySelector("span").textContent=cev("Belge gönderilmedi. Bilgileri elle girebilirsiniz.");
   }
 
   // Tarih alanı: görünen metin "7 Kas 2026" biçiminde; altta telefonun kendi tarih seçicisi açılır
@@ -12071,7 +12057,6 @@
     document.getElementById("hsTitresimBolum").classList[app?"remove":"add"]("hide");
     document.getElementById("hs-titresim").className="svic"+(store.get(TITRESIM)==="kapali"?"":" on");
     olcumCiz();
-    belgeGonderCiz();   // 63.4
     uyelikCiz(); if(bulut) aboBaslat();   // 30.4
     // 16.3 kilit: yalnız uygulamada, girişli kullanıcıda ve eklenti varsa
     var kilitVar=!!(app && bulut && window.VTAcilis && VTAcilis.kilitDestek());
@@ -12191,17 +12176,6 @@
     var a=!(window.VT && VT.olcumAcik) || VT.olcumAcik(), sw=document.getElementById("hs-olcum");
     sw.className="svic"+(a?" on":""); sw.setAttribute("aria-checked",String(a));
   }
-  // 63.4: Hesap → Gizlilik → "Telefonda okunamayan belgeler"
-  function belgeGonderCiz(){
-    var d=belgeGonderAyar(), b=document.getElementById("hsBelgeGonder"); if(!b) return;
-    Array.prototype.forEach.call(b.querySelectorAll("[data-bgg]"),function(x){
-      var on=x.dataset.bgg===d; x.classList.toggle("on",on); x.setAttribute("aria-checked",String(on)); });
-  }
-  document.getElementById("hsBelgeGonder").addEventListener("click",function(e){
-    var x=e.target.closest("[data-bgg]"); if(!x || x.dataset.bgg===belgeGonderAyar()) return;
-    try{ localStorage.setItem(BELGE_GONDER,x.dataset.bgg); }catch(er){}
-    titret("secim"); belgeGonderCiz();
-  });
   document.getElementById("olcumSatir").onclick=function(){
     if(!(window.VT && VT.olcumAyarla)) return;
     VT.olcumAyarla(!VT.olcumAcik()); olcumCiz();

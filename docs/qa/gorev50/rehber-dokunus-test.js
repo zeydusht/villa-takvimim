@@ -16,7 +16,7 @@ async function sayfa(b, o = {}) {
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
     if (o.yardimKapali) localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 }));
     if (o.rezGoruldu) localStorage.setItem("vt-ipucu:yerel", JSON.stringify({ g: { rez: 1 }, y: {}, k: 0 }));
-    if (o.onayli) localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
+    if (o.onayli) localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-bulut", "evet");
   }, o);
   const p = await ctx.newPage();
   // "ResizeObserver loop completed…" WebKit'in zararsız bildirimi (uygulama hatası değil; Görev 49 testinde de ara sıra çıkıyor)

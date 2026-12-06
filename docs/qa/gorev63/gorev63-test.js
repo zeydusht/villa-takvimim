@@ -2,9 +2,7 @@
 // her isteği sayar: telefonda okunan belgede İSTEK OLMAMALI.
 // (1) web: Dosya (PDF) → telefonda okundu → onay kartı → form şeridi "Telefonda okundu · bilgileriniz dışarı gönderilmedi"
 // (2) iPhone (sahte Vision eklentisi): paylaşılan ekran görüntüsü → telefonda okundu (≤ 2 sn)
-// (3) emin değil + "Her seferinde sor": soru → Elle doldururum (istek yok) → Gönder ve oku (istek) → "Claude ile okundu"
-// (4) "Hiç gönderme" / "Sormadan gönder"; tanınmayan PDF ve webde resim de soruya düşer
-// (5) Hesap → Gizlilik → "Telefonda okunamayan belgeler" (normal ve çok büyük yazı)
+// (3)–(5) Görev 64.1 ile değişti (üç seçenekli ayar kalktı, tek seferlik onay): docs/qa/gorev64/belge-onay-test.js
 // Kullanım: node docs/qa/gorev63/gorev63-test.js <adres> <demo.json> <ekran klasörü>
 const { webkit } = require("playwright-core");
 const fs = require("fs"), path = require("path"), os = require("os");
@@ -113,82 +111,7 @@ const kartiBekle = async (p, t0) => { await p.waitForSelector(".overlay:not(.kap
     kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
     await p.context().close();
   }
-  // ---------- (3) emin değil + "Her seferinde sor" (varsayılan) ----------
-  {
-    const p = await sayfa(b, {});
-    await dosyaSec(p, BOZUK);
-    await p.waitForSelector(".belgeIzin", { timeout: 8000 }).catch(() => {}); await bekle(400);
-    const t = await soru(p);
-    kontrol("(3) bozuk belge: soru 'Bu belgeyi telefonda okuyamadım. Daha güçlü okuma için belge Anthropic'e (Claude) gönderilsin mi? Belge saklanmaz.' [Gönder ve oku] [Elle doldururum]; henüz istek yok",
-      /Bu belgeyi telefonda okuyamadım\. Daha güçlü okuma için belge Anthropic'e \(Claude\) gönderilsin mi\? Belge saklanmaz\./.test(t) &&
-      /Gönder ve oku/.test(t) && /Elle doldururum/.test(t) && p.istek === 0, t);
-    await p.screenshot({ path: KLAS + "/633-emin-degil-soru-390.png" });
-    await p.click("#bo-elle"); await bekle(600);
-    const bilgi = await p.evaluate(() => (document.getElementById("bd-sonuc") || {}).innerText || "");
-    kontrol("(3) 'Elle doldururum': istek YOK, 'Belge gönderilmedi. Bilgileri elle girebilirsiniz.'", p.istek === 0 && /Belge gönderilmedi\. Bilgileri elle girebilirsiniz\./.test(bilgi), bilgi);
-    const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 4000 }), p.click('[data-bd="dosya"]')]); await fc.setFiles(BOZUK);
-    await p.waitForSelector(".belgeIzin", { timeout: 8000 }).catch(() => {}); await bekle(300);
-    kontrol("(3) aynı belge yeniden: yine sorulur (izin o belge için)", !!(await p.$(".belgeIzin")) && p.istek === 0);
-    await p.click("#bo-gonder");
-    await kartiBekle(p, Date.now()); await bekle(300);
-    kontrol("(3) 'Gönder ve oku': rezervasyon-oku'ya 1 istek, onay kartı geldi", p.istek === 1 && /Villa Zeytin/.test(await kart(p)), "istek " + p.istek);
-    await p.click("#bg-evet"); await bekle(1600);
-    const s = await serit(p);
-    kontrol("(3) şeritte 'Claude ile okundu'", /Kontrol edip Kaydet'e basın Claude ile okundu$/.test(s), s);
-    await p.screenshot({ path: KLAS + "/634-form-claude-ile-okundu-390.png" });
-    kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
-    await p.context().close();
-  }
-  // ---------- (4) ayar: Hiç gönderme / Sormadan gönder; tanınmayan PDF; webde resim ----------
-  {
-    const p = await sayfa(b, { ayar: "hic" });
-    await dosyaSec(p, BOZUK); await bekle(2500);
-    const bilgi = await p.evaluate(() => (document.getElementById("bd-sonuc") || {}).innerText || "");
-    kontrol("(4) 'Hiç gönderme': soru yok, istek yok, 'Bu belge telefonda okunamadı; … Hesap → Gizlilik.'", !(await p.$(".belgeIzin")) && p.istek === 0 &&
-      /Bu belge telefonda okunamadı; bilgileri elle girebilirsiniz\. Belgeyi Claude ile okutmak için: Hesap → Gizlilik\./.test(bilgi), bilgi);
-    await p.screenshot({ path: KLAS + "/635-hic-gonderme-390.png" });
-    await p.context().close();
-  }
-  {
-    const p = await sayfa(b, { ayar: "gonder" });
-    const t0 = await dosyaSec(p, BOZUK); await kartiBekle(p, t0);
-    kontrol("(4) 'Sormadan gönder': soru yok, 1 istek, onay kartı", !(await p.$(".belgeIzin")) && p.istek === 1 && /Villa Zeytin/.test(await kart(p)), "istek " + p.istek);
-    await p.context().close();
-  }
-  {
-    const p = await sayfa(b, {});
-    await dosyaSec(p, path.join(ORN49, "airbnb-onay.pdf"));
-    await p.waitForSelector(".belgeIzin", { timeout: 8000 }).catch(() => {});
-    kontrol("(4) tanınmayan platform (Airbnb PDF) → soru, istek yok", !!(await p.$(".belgeIzin")) && p.istek === 0);
-    await p.click("#bo-elle"); await bekle(400);
-    await p.evaluate(() => document.querySelector(".overlay:not(.kapaniyor) .x").click()); await bekle(600);
-    await dosyaSec(p, path.join(ORN, "villasepeti-uydurma.png"), "galeri");
-    await p.waitForSelector(".belgeIzin", { timeout: 8000 }).catch(() => {});
-    kontrol("(4) webde resim (Vision yok) → soru, istek yok", !!(await p.$(".belgeIzin")) && p.istek === 0);
-    kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
-    await p.context().close();
-  }
-  // ---------- (5) Hesap → Gizlilik ----------
-  for (const [yazi, gen, ek] of [[null, 390, "390"], ["cokbuyuk", 320, "cokbuyuk-320"]]) {
-    const p = await sayfa(b, { yazi, gen });
-    await p.evaluate(() => { const t = [...document.querySelectorAll("#sekmeler button")]; t[2].click(); }); await bekle(700);
-    await p.evaluate(() => document.getElementById("olcumSatir").scrollIntoView({ block: "start" })); await bekle(400);
-    const d = await p.evaluate(() => ({ t: document.getElementById("hsBelgeGonder").innerText.replace(/\s+/g, " ").trim(),
-      on: [...document.querySelectorAll("#hsBelgeGonder [data-bgg]")].filter(x => x.getAttribute("aria-checked") === "true").map(x => x.dataset.bgg),
-      not: document.getElementById("belgeGizlilik").innerText,
-      tasan: [...document.querySelectorAll("#hsBelgeGonder .secKart")].filter(x => x.getBoundingClientRect().right > innerWidth + 0.5).length }));
-    kontrol(ek + ": Gizlilik'te 'Telefonda okunamayan belgeler': Her seferinde sor (seçili) / Sormadan gönder / Hiç gönderme; taşma yok",
-      /^Her seferinde sor .* Sormadan gönder .* Hiç gönderme /.test(d.t + " ") && JSON.stringify(d.on) === '["sor"]' && !d.tasan, JSON.stringify(d.on) + " " + d.t.slice(0, 80));
-    kontrol(ek + ": gizlilik notu yeni davranışı anlatıyor", /telefonunuzun içinde okunur, dışarı gönderilmez/.test(d.not));
-    await p.screenshot({ path: KLAS + "/636-gizlilik-ayar-" + ek + ".png" });
-    if (!yazi) {
-      await p.click('#hsBelgeGonder [data-bgg="hic"]'); await bekle(300);
-      const k = await p.evaluate(() => ({ ls: localStorage.getItem("vt-belge-gonder"), on: document.querySelector('#hsBelgeGonder [data-bgg="hic"]').getAttribute("aria-checked") }));
-      kontrol("'Hiç gönderme'ye dokununca seçilir ve cihazda saklanır", k.ls === "hic" && k.on === "true", JSON.stringify(k));
-    }
-    kontrol(ek + ": sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
-    await p.context().close();
-  }
+  // (3)–(5): Görev 64.1 → docs/qa/gorev64/belge-onay-test.js
   await b.close();
   fs.rmSync(GECICI, { recursive: true, force: true });
   console.log(hata ? "\n" + hata + " HATA" : "\nHepsi geçti");

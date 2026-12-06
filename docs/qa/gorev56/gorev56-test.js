@@ -49,7 +49,7 @@ async function sayfa(b, o) {
     sessionStorage.setItem("kuruldu", "1");
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
     localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 }));
-    if (onayli) localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
+    if (onayli) localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-bulut", "evet");
     if (yazi) localStorage.setItem("vt-yazi", yazi);
   }, [!!o.native, !!o.onayli, o.yazi || null]);
   const p = await ctx.newPage();
