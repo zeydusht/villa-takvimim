@@ -9,7 +9,14 @@ Kod: `www/acilis.js` ~590 `kilitAyarla` → `BIO.checkBiometry()` → `isAvailab
 **Kurallar:** Veritabanına dokunma, deploy etme, canlıya gönderme. **main'e PUSH ETME**: yerelde commit et; PM bir sonraki
 toplu derlemede gönderecek.
 
-## 61.1 — Sebebi bul
+## 61.0 — SEBEP BULUNDU (Zeyd denedi)
+
+Zeyd ilk denemede iOS'un "Villa Takvimim Face ID kullansın mı?" sorusuna bilerek **İzin Verme** dedi; sonra her denemede
+"ayarlı değil" çıkıyor. Yani durum (b). Zeyd'in istediği: bu durumda yanlış metin yerine "Face ID izni kapalı" + **Ayarlar'ı aç**
+düğmesi → doğrudan uygulamanın ayar sayfası (iOS orada "Face ID" anahtarını gösterir; daha derin bir sayfaya gitmek mümkün değil).
+Kullanıcı açıp geri dönünce (uygulama öne gelince) kilit kurulumu kendiliğinden kaldığı yerden devam etsin: doğrula → aç.
+
+## 61.1 — Sebebi bul (yine de diğer durumları da doğru ayır)
 
 - `BIO`'nun gerçekten yerel eklenti nesnesi olduğunu, `checkBiometry`'nin yerelde çağrıldığını doğrula (web yedeği / yanlış nesne mi?).
   Eklentinin v10 API'sinde dönen alanlar (`isAvailable`, `biometryType`, `reason`, `code`, `deviceIsSecure`,
