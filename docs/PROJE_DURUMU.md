@@ -2,7 +2,7 @@
 
 _Son güncelleme: 6 Aralık 2026_
 
-**Şu an: Görev 59 + 60 sunucu tarafı tamam (PM, 6 Aralık); uygulama main'e tek push ile gönderildi (TestFlight build aşağıda).**
+**Şu an: Görev 59 + 60 tamam: sunucu tarafı PM'de (6 Aralık), uygulama main'e tek push → TestFlight build 296. Canlıya gönderilmedi.**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -140,7 +140,7 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
 - [x] Görev 60 — PM (6 Aralık): bildirim zamanlayıcısı "5,35 * * * *" (her saatin 5. ve 35. dakikası). Saat blokları buna uyuyor:
       09:05 sabah, 10:05 ayın 1'i rapor, 10:35 "X çıktı mı?", 15:05 "1 saat içinde gelecek", 18:05 "yerleştirildi mi?"; aynı saatin
       ikinci çalışması aynı bildirimi tekrar göndermez (anahtar + bildirim_gonderim).
-- [x] Görev 59 + 60 tek push ile main'e gönderildi (6 Aralık; build numarası en altta). Canlıya (canli) gönderilmedi; Zeyd söyleyince.
+- [x] Görev 59 + 60 tek push ile main'e gönderildi (6 Aralık) → TestFlight build 296; Actions üçü de yeşil. Canlıya (canli) gönderilmedi; Zeyd söyleyince.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -1345,3 +1345,11 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Bekleyen: VERITABANI_GOREV60.sql PM onayı bekliyor; bildirim function yeniden deploy edilmeli; Görev 59 + 60 tek derleme için push bekliyor.
   (6 Aralık'ta PM sunucu tarafını tamamladı; push aşağıda.)
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
+
+## 6 Aralık 2026 — Görev 59 + 60 gönderildi (Claude Code)
+- Sunucu tarafı PM'de tamam: VERITABANI_GOREV59.sql ve VERITABANI_GOREV60.sql uygulandı (60 deneme bloğu geçti), bildirim (eylem / ay)
+  ve rezervasyon-oku (not kuralı) deploy edildi, bildirim zamanlayıcısı "5,35 * * * *".
+- Uygulama: Görev 59 + 60 commit'leri `git pull --rebase` sonrası main'e TEK push ile gitti (uzakta yalnız belge commit'leri vardı, çakışma yok).
+- GitHub Actions: iOS (TestFlight) yeşil → TestFlight build 296 (işlenmesi 10–30 dk); Android deneme APK yeşil; test sitesi yeşil
+  (zeydusht.github.io/villa-takvimim sw `vt-2026-12-06-g60`).
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy Claude Code tarafından yapılmadı.
