@@ -105,20 +105,20 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       Kalıcı çözüm önerisi (PM ile): arşivi de dağıtım sertifikasıyla imzalatmak (geliştirme sertifikası hiç oluşmasın) — ios.yml
       değişikliği, her deneme bir build olduğu için Claude Code kendi başına denemedi.
 - [x] Görev 55: gerçek iPhone bildirimleri (docs/GOREV55.md) — kod hazır (uygulama, SQL dosyası, gönderici), DEVREYE ALINMADI.
-- [ ] Görev 55 — Zeyd (Apple Developer; PM adım adım anlatacak):
+- [x] Görev 55 — Zeyd (1 Aralık): Push açık, APNs anahtarı + APNS_* sırları Supabase'te. Eski not (Apple Developer; PM adım adım anlatacak):
       1) Keys → "+" → "Apple Push Notifications service (APNs)" yetkili yeni anahtar → .p8 indir (bir kez inebilir) + Key ID'yi not et.
       2) Identifiers → `com.zeydtekin.villatakvim` → Push Notifications yeteneğini aç (sertifika oluşturmaya gerek yok; .p8 kullanılıyor).
       3) Supabase → Edge Functions → Secrets: `APNS_KEY_P8` (.p8 dosyasının tüm içeriği), `APNS_KEY_ID`, `APNS_TEAM_ID` (= APPLE_TEAM_ID),
          `APNS_BUNDLE_ID` = com.zeydtekin.villatakvim. Anahtar hiçbir yere (sohbet, repo) yazılmaz.
       Provisioning (Görev 57): CI elle imzalıyor; "VT AppStore CI" profili API ile alınır ve Push yetkisi denetlenir (build 293'te var).
-- [ ] Görev 55 — PM: (a) `docs/VERITABANI_GOREV55.sql`'i Zeyd'in onayıyla uygula (cihaz_token + RLS + cihaz_token_kaydet / _sil +
+- [x] Görev 55 — PM (1 Aralık): SQL uygulandı, bildirim v6 deploy edildi. Eski not: (a) `docs/VERITABANI_GOREV55.sql`'i Zeyd'in onayıyla uygula (cihaz_token + RLS + cihaz_token_kaydet / _sil +
       bildirim_kuyrugu_tum; Görev 40 kuyruğuna dokunmaz). (b) `bildirim` function'ını deploy et (index.ts + yeni apns.ts; SQL yoksa eski
       kuyruğa, APNS_* yoksa yalnız Web Push'a döner — önce deploy edilse de bir şey bozulmaz).
 - [x] Görev 55 — Claude Code (Görev 57'de yapıldı, build 293): project.pbxproj'a `CODE_SIGN_ENTITLEMENTS = App/App.entitlements` (Debug + Release;
       dosya hazır, aps-environment production) + index.html `APNS_ACIK=true` + sw sürümü; push → TestFlight. Ayrıca AppDelegate'e
       APNs jeton yönlendirmesi eklendi (eksikti; @capacitor/push-notifications jetonu bununla alır). Gerçek bildirim için hâlâ:
       APNs .p8 anahtarı Supabase'e (Zeyd) + `bildirim` function deploy (PM).
-- [ ] Görev 55 — gerçek deneme (PM + Zeyd, TestFlight, yukarıdakilerden sonra): 1) Uygulamada bir rezervasyon kaydet → "Misafir
+- [x] Görev 55 — gerçek deneme (1 Aralık 22:45): Zeyd'in iPhone jetonu cihaz_token'da; PM bildirim_anlik ile deneme gönderdi, APNs gonderilen=1, hata yok. Eski not: (PM + Zeyd, TestFlight, yukarıdakilerden sonra): 1) Uygulamada bir rezervasyon kaydet → "Misafir
       gelmeden 1 saat önce haber verelim mi?" → Bildirimleri aç → iOS izni. 2) PM: Supabase'te cihaz_token'da Zeyd'in satırı var mı.
       3) PM: bugün 15:00 için giriş tarihi bugün olan, yerleştirilmemiş bir deneme rezervasyonu (ya da bildirim_anlik'e bir satır) +
       `bildirim` function'ını elle çalıştır → yanıtta `apns.gonderilen: 1`. 4) Zeyd: telefon kilitliyken bildirim geliyor mu, dokununca
