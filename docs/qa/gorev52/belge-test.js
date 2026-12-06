@@ -94,7 +94,9 @@ const yazi = (p, s) => p.evaluate(s => { const e = document.querySelector(s); re
     kontrol("52.3 ödeme planı: girişte alınacak 61.913 (16 Ağustos), Villasepeti'nden gelecek 15.088",
       /Girişte misafirden alınacak 61\.913 ₺ \(16 Ağustos\)/.test(s) && /Villasepeti'nden gelecek 15\.088 ₺/.test(s), s);
     const not = (await p.inputValue("#f-note")).replace(/\s+/g, " ");
-    kontrol("52.3 bilgiler not alanına da yazıldı", /Villasepeti'nden gelecek 15\.088 ₺/.test(not) && /Temizlik Ücreti 5\.000\s₺/.test(not) && /VS4K7P2Q/.test(not), not);
+    // Görev 59.3: ödeme planı, ücretler ve kod artık nota yazılmaz; kod "Platform rezervasyon no." alanına gelir
+    const pk = await p.inputValue("#f-pkod");
+    kontrol("52.3 (59.3) ödeme planı / ücret / kod nota yazılmadı; kod platform no. alanında", !/15\.088|Temizlik|VS4K7P2Q/.test(not) && pk === "VS4K7P2Q", not + " | " + pk);
     kontrol("52.4 tarih uyarısında yıl: 'Belgede 16–21 Ağustos 2026, seçili … 2026/2027'", /Belgede 16–21 Ağustos 2026, seçili .+ 20\d\d\./.test(s), s);
     await (await p.$("#f-ucret")).scrollIntoViewIfNeeded(); await bekle(300);
     await p.screenshot({ path: KLAS + "/523-form-villasepeti-390.png" });
@@ -122,9 +124,9 @@ const yazi = (p, s) => p.evaluate(s => { const e = document.querySelector(s); re
     await p.click("#bd-onaEkle"); await bekle(1500);
     const f = await p.evaluate(() => ({ ad: (document.getElementById("f-guest") || {}).value, kilit: !!document.getElementById("f-tarihKilit"),
       tarih: (document.querySelector("#f-tarihYazi") || {}).textContent, ozet: (document.getElementById("bd-sonuc") || {}).textContent,
-      uc: (document.getElementById("f-ucret") || {}).textContent }));
+      uc: (document.getElementById("f-ucret") || {}).textContent, serit: (document.querySelector(".overlay:not(.kapaniyor) .bdSerit") || {}).textContent }));
     kontrol("'Bilgileri ona ekle': bloğun formu (tarihler kilitli 16–21 Temmuz), belgeyle dolu, kayıt kendiliğinden yapılmadı",
-      f.ad === "Derya Kılınç" && f.kilit && /16 Tem.*21 Tem/.test(f.tarih || "") && /72\.001/.test(f.uc || "") && /bilgi alındı/.test(f.ozet || ""), JSON.stringify(f));
+      f.ad === "Derya Kılınç" && f.kilit && /16 Tem.*21 Tem/.test(f.tarih || "") && /72\.001/.test(f.uc || "") && /Belgeden \d+ bilgi dolduruldu/.test(f.serit || ""), JSON.stringify(f));
     await p.screenshot({ path: KLAS + "/525-ical-form-390.png" });
     kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
     await p.context().close();
@@ -142,9 +144,10 @@ const yazi = (p, s) => p.evaluate(s => { const e = document.querySelector(s); re
     await p.click("#bd-onaEkle"); await bekle(1500);
     const f = await p.evaluate(() => ({ bas: (document.querySelector(".sheet h2") || {}).textContent, tutar: (document.getElementById("dz-tutar") || {}).value,
       ek: (document.getElementById("dz-ek") || {}).value, dep: (document.getElementById("dz-dep") || {}).value, not: (document.getElementById("dz-note") || {}).value,
-      fark: [...document.querySelectorAll(".belgeFark")].map(x => x.textContent).join(" | ") }));
-    kontrol("düzenleme formu açıldı: konaklama 72.001, ek 5.000, depozito 5.000; kayıttaki ad ezilmedi ('Belgede: Derya Kılınç')",
-      /Rezervasyonu düzenle/.test(f.bas || "") && f.tutar === "72.001" && f.ek === "5.000" && f.dep === "5.000" && /Belgede: Derya Kılınç/.test(f.fark), JSON.stringify(f));
+      ad: (document.getElementById("dz-guest") || {}).value, once: [...document.querySelectorAll(".belgeOnce")].map(x => x.textContent).join(" | ") }));
+    // Görev 59.1: belgedeki ad kaydın üstüne yazılır, eskisi "Önceden: … · Geri al" satırında
+    kontrol("düzenleme formu açıldı: konaklama 72.001, ek 5.000, depozito 5.000; ad belgeden (59.1: altında 'Önceden: … · Geri al')",
+      /Rezervasyonu düzenle/.test(f.bas || "") && f.tutar === "72.001" && f.ek === "5.000" && f.dep === "5.000" && f.ad === "Derya Kılınç" && /Önceden: .+Geri al/.test(f.once), JSON.stringify(f));
     await p.screenshot({ path: KLAS + "/525-bagli-duzenle-390.png" });
     kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
     await p.context().close();

@@ -109,6 +109,8 @@
   // ---------- Android geri tuşu ----------
   if (platform === "android" && P.App && P.App.addListener) {
     P.App.addListener("backButton", function (d) {
+      // 59.6: açık pencere varsa önce o kapanır (kaydedilmemiş rezervasyon formunda soru sorulur)
+      if (document.querySelector(".overlay:not(.kapaniyor)")) { window.dispatchEvent(new CustomEvent("vt-geri")); return; }
       if (d && d.canGoBack) history.back();
       else if (P.App.minimizeApp) P.App.minimizeApp();
     });

@@ -415,6 +415,7 @@
         var villalar = (s[0] || []).filter(function (v) { return !v.silindi_tarih; }), rez = s[1] || [], gider = s[2] || [], fiyat = s[3] || [],
             foto = s[4] || [], notlar = s[5] || [], mali = s[6] || [], odeme = s[7] || [], gelir = s[8] || [];
 
+        kolonGor(rez, "platform_kodu"); kolonGor(mali, "ek_ucret_ad");   // 59.2 / 59.3
         var maliHar = {}; mali.forEach(function (m) { maliHar[m.rezervasyon_id] = m; });
         var odemeHar = {};
         odeme.forEach(function (o) {
@@ -441,6 +442,7 @@
               note: r.aciklama || "", color: r.renk || "#0B5B57", kod: r.kod || undefined,
               disKontrol: (r.dis_kontrol === "bekliyor" || r.dis_kontrol === "cakisma") ? r.dis_kontrol : undefined,
               kaynak: r.kaynak || undefined,
+              platformKodu: r.platform_kodu || undefined, ekUcretAd: mm.ek_ucret_ad || undefined,
               tutar: say(mm.tutar), ekUcret: say(mm.ek_ucret),
               // depozito_tutar: bu rezervasyonun depozito tutarı (0 da geçerli); tarihli eski kayıtlar uygulamada taşınır
               depozito: (mm.depozito_tutar !== null && mm.depozito_tutar !== undefined) ? { tutar: say(mm.depozito_tutar), tarih: mm.depozito_tarih || undefined } : undefined,
@@ -629,6 +631,7 @@
           note: r.aciklama || "", color: r.renk || "#0B5B57", kod: r.kod || undefined,
               disKontrol: (r.dis_kontrol === "bekliyor" || r.dis_kontrol === "cakisma") ? r.dis_kontrol : undefined,
               kaynak: r.kaynak || undefined,
+              platformKodu: r.platform_kodu || undefined, ekUcretAd: (maliHar[r.id] || {}).ek_ucret_ad || undefined,
           tutar: say((maliHar[r.id] || {}).tutar), ekUcret: say((maliHar[r.id] || {}).ek_ucret),
           depozito: (maliHar[r.id] && maliHar[r.id].depozito_tutar !== null && maliHar[r.id].depozito_tutar !== undefined)
             ? { tutar: say(maliHar[r.id].depozito_tutar), tarih: maliHar[r.id].depozito_tarih || undefined } : undefined,
@@ -661,9 +664,9 @@
     var o = { villa: JSON.stringify([v.ad, v.color, v.bilgi || {}, v.paylasim || null]),
               rez: {}, mali: {}, odeme: {}, fiyat: {}, gider: {}, gelir: {}, foto: {}, not: {} };
     (v.rez || []).forEach(function (r) {
-      o.rez[r.id] = JSON.stringify([r.start, r.end, r.guest, r.phone, r.people, r.note, r.color, r.kod, r.kaynak || null]);
+      o.rez[r.id] = JSON.stringify([r.start, r.end, r.guest, r.phone, r.people, r.note, r.color, r.kod, r.kaynak || null, r.platformKodu || null]);
       var di = r.depIade || {};
-      o.mali[r.id] = JSON.stringify([r.tutar || 0, r.ekUcret || 0,
+      o.mali[r.id] = JSON.stringify([r.tutar || 0, r.ekUcret || 0, r.ekUcretAd || null,
         r.depozito ? r.depozito.tutar : null, r.depozito ? r.depozito.tarih : null,
         di.durum || null, di.kesilen || 0, di.not || null, di.tarih || null]);
       (r.odemeler || []).forEach(function (x) {
@@ -684,11 +687,44 @@
     return o;
   }
 
+  // 59.2 / 59.3: yeni sütunlar (docs/VERITABANI_GOREV59.sql). SQL uygulanmadan da çalışır: sütun yoksa (okunan satırlarda anahtar yok
+  // ya da sunucu "column … not found / PGRST204" der) o sütun gönderilmez, satır onsuz yeniden gönderilir; değer yalnız cihazda kalır.
+  var KOLON = { platform_kodu: null, ek_ucret_ad: null };   // null: bilinmiyor · true: var · false: yok
+  function kolonGor(satirlar, ad) {
+    if (satirlar && satirlar.length) KOLON[ad] = Object.prototype.hasOwnProperty.call(satirlar[0], ad);
+  }
+  function kolonAyikla(g) {
+    var tek = function (x) {
+      if (!x || typeof x !== "object") return x;
+      var c = {}; Object.keys(x).forEach(function (k) { if (KOLON[k] !== false) c[k] = x[k]; }); return c;
+    };
+    return Array.isArray(g) ? g.map(tek) : tek(g);
+  }
+  function kolonYok(er) {
+    var m = String((er && er.message) || er || ""), bulundu = false;
+    if (!/PGRST204|could not find|column|schema cache|sütun/i.test(m)) return false;
+    Object.keys(KOLON).forEach(function (k) { if (m.indexOf(k) >= 0 && KOLON[k] !== false) { KOLON[k] = false; bulundu = true; } });
+    return bulundu;
+  }
+  // yeni sütun içerebilen yazma: önce bilinen eksik sütunlar çıkarılır; sunucu yine sütun hatası verirse bir kez onsuz denenir
+  function kolonluApi(yol, secenek) {
+    var o = {}; Object.keys(secenek).forEach(function (k) { o[k] = secenek[k]; });
+    o.body = kolonAyikla(secenek.body);
+    return api(yol, o).catch(function (er) {
+      if (!kolonYok(er)) throw er;
+      var o2 = {}; Object.keys(secenek).forEach(function (k) { o2[k] = secenek[k]; });
+      o2.body = kolonAyikla(secenek.body);
+      return api(yol, o2);
+    });
+  }
+  VT.kolon = KOLON;
+
   // rezervasyonlar tablosu satırı (senkron ve 32.6 tek POST aynı biçimi kullanır)
   function rezSatiri(v, r) {
     return { id: r.id, villa_id: v.id, baslangic: r.start, bitis: r.end, misafir: r.guest,
              telefon: r.phone || null, kisi: parseInt(r.people, 10) || null,
              aciklama: r.note || null, renk: r.color, kod: r.kod || null, kaynak: r.kaynak || null,
+             platform_kodu: r.platformKodu || null,   // 59.3
              guncelleme: new Date().toISOString() };
   }
 
@@ -743,11 +779,11 @@
       // 32.6: sunucu kilidi (gerçek bir dış satışın ya da başkasının 10 dk'lık ayırmasının üstüne yazma) toplu gönderimi
       // düşürürse gönderim takılı kalmaz: satırlar tek tek gönderilir, çakışan kullanıcıya bildirilir ("vt-dis-cakisma"),
       // diğerleri kaydolur. Çakışan satır kaydedilmiş sayılmaz (anlık görüntüden çıkarılır).
-      isler.push(api("rezervasyonlar", { method: "POST", donus: "resolution=merge-duplicates", body: rzSatir }).catch(function (er) {
+      isler.push(kolonluApi("rezervasyonlar", { method: "POST", donus: "resolution=merge-duplicates", body: rzSatir }).catch(function (er) {
         if (!VT.dt.kilitHatasi(er)) throw er;
         var cakisan = [];
         return Promise.all(rzSatir.map(function (s) {
-          return api("rezervasyonlar", { method: "POST", donus: "resolution=merge-duplicates", body: [s] }).catch(function (e2) {
+          return kolonluApi("rezervasyonlar", { method: "POST", donus: "resolution=merge-duplicates", body: [s] }).catch(function (e2) {
             var k = VT.dt.kilitHatasi(e2); if (!k) throw e2;
             cakisan.push({ id: s.id, villa: v.id, kilit: k }); delete y.rez[s.id];
           });
@@ -767,8 +803,9 @@
       ml.ekle.forEach(function (id) {
         var r = v.rez.filter(function (x) { return x.id === id; })[0];
         if (!r) return;
-        isler.push(api("rezervasyon_mali", { method: "POST", donus: "resolution=merge-duplicates",
+        isler.push(kolonluApi("rezervasyon_mali", { method: "POST", donus: "resolution=merge-duplicates",
           body: [{ rezervasyon_id: r.id, villa_id: v.id, tutar: r.tutar || 0, ek_ucret: r.ekUcret || 0,
+                   ek_ucret_ad: r.ekUcretAd || null,   // 59.2
                    depozito_tutar: r.depozito ? r.depozito.tutar : null,
                    depozito_tarih: r.depozito ? r.depozito.tarih : null,
                    // bakıcı bu satırı hiç göndermez (para yalnız sahip / destek)
@@ -1004,7 +1041,7 @@
     rezGonder: function (v, r, disKontrol) {
       var satir = rezSatiri(v, r);
       if (disKontrol) { satir.dis_kontrol = disKontrol; satir.dis_kontrol_zamani = new Date().toISOString(); }
-      return api("rezervasyonlar", { method: "POST", donus: "resolution=merge-duplicates", body: [satir] });
+      return kolonluApi("rezervasyonlar", { method: "POST", donus: "resolution=merge-duplicates", body: [satir] });
     }
   };
   // "DIS_CAKISMA: Airbnb 2026-11-17 - 2026-11-21" / "TUTMA_VAR: …" → { tur, site, bas, bit }

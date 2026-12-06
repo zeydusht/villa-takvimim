@@ -57,6 +57,9 @@ Deno.test("PDF: doğru istek (Sonnet 5.5, zorunlu araç, document bloğu, 1000 t
   esit([g.messages[0].content[0].type, g.messages[0].content[0].source.media_type], ["document", "application/pdf"]);
   dogru(/2027-08-12/.test(g.messages[0].content[1].text), "ipucu tarihleri iletilir");
   dogru(/asla tahmin etme/i.test(g.system) && /ev sahibi kazancı/.test(g.system), "sistem talimatı");
+  // 59.3: not yalnız gerçek not; kod / ücret / tarih / kişi sayısı nota yazılmaz (Airbnb'nin iki tutarı da nota yazılmaz)
+  dogru(/rezervasyon kodu, ücretler, tarihler,/.test(g.system) && /nota yazma/.test(g.system), "59.3 not kuralı");
+  dogru(!/not alanına kısaca iki tutarı yaz/.test(g.system), "59.3 tutarlar nota yazılmaz");
 });
 
 Deno.test("yetki: oturum yok 401, onaysız / askıda 403; Anthropic çağrılmaz", async () => {

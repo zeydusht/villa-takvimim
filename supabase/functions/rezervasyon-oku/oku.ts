@@ -156,7 +156,7 @@ export const SISTEM = [
   "  Yıl yazmıyorsa verilen bugünün tarihinden sonraki ilk uygun yılı kullan ve o tarih alanını emin_olunmayanlar'a ekle.",
   "- Tutarlar sayı. Türkçe biçim: \"12.500,00 ₺\" = 12500, \"1.250 TL\" = 1250; İngilizce \"€1,250.50\" = 1250.5. ₺/TL/TRY → TRY, €/EUR → EUR, £/GBP → GBP, $/USD → USD.",
   "- Airbnb'de \"misafirin ödediği\" (guest paid / total) ile \"ev sahibi kazancı\" (host payout / you earn) farklıdır. toplam_tutar için ev sahibine kalan tutarı",
-  "  tercih et, toplam_tutar'ı emin_olunmayanlar'a ekle ve not alanına kısaca iki tutarı yaz (ör. \"Misafir 14.200 TL ödedi, ev sahibi kazancı 12.300 TL\").",
+  "  tercih et ve toplam_tutar'ı emin_olunmayanlar'a ekle. Tutarları nota yazma.",
   "- Ücret dökümü: konaklama_tutari yalnız konaklama (gece × fiyat), ek ücretler hariç. ek_ucretler: temizlik, havlu, ısıtma, evcil hayvan gibi",
   "  ayrı yazan her ücret {ad, tutar}. gece: belgede yazan gece sayısı. gecelik_fiyat: belgede yazıyorsa. toplam_tutar: belgedeki toplam.",
   "- Depozito (hasar depozitosu) iade edilen bedeldir: depozito alanına yaz, toplam_tutar'a ve ek_ucretler'e EKLEME.",
@@ -175,7 +175,9 @@ export const SISTEM = [
   "- Kişi sayıları: yetiskin, cocuk, bebek, evcil (evcil hayvan sayısı). Yalnız toplam kişi yazıyorsa yetiskin'e yaz ve yetiskin'i emin_olunmayanlar'a ekle.",
   "- kaynak: airbnb, booking, vrbo, villasepeti, tatilsepeti, kalkanvilla, villapaketi, tatilkentim, direkt (misafir doğrudan yazmış / aramış), tavsiye ya da diger.",
   "  WhatsApp mesajı ya da el yazısı form doğrudan gelen misafirdir: direkt. Emin değilsen null.",
-  "- giris_saati HH:MM. rezervasyon_kodu onay / rezervasyon numarası. not: özel istekler ve önemli ek bilgi, en fazla iki kısa cümle.",
+  "- giris_saati HH:MM. rezervasyon_kodu onay / rezervasyon numarası.",
+  "- not: yalnız özel istek / önemli bilgi (ör. \"Bebek yatağı istiyor\"), en fazla iki kısa cümle; rezervasyon kodu, ücretler, tarihler,",
+  "  kişi sayısı ve kaynak zaten kendi alanlarında, nota yazma. Böyle bir bilgi yoksa not null.",
   "- Cevabı her zaman rezervasyon_bilgisi aracıyla ver.",
 ].join("\n");
 
@@ -202,7 +204,7 @@ export const ARAC = {
       kalan_odeme: sayiVeyaNull("Misafirin ev sahibine ödeyeceği kalan tutar (Misafir > Ev sahibi)"),
       kaynak: { type: ["string", "null"], enum: [...KANALLAR, null] },
       rezervasyon_kodu: metinVeyaNull("Onay / rezervasyon numarası"),
-      not: metinVeyaNull("Özel istekler, kısa"),
+      not: metinVeyaNull("Yalnız özel istek / önemli bilgi; kod, ücret, tarih, kişi sayısı yazılmaz"),
       villa_adi: metinVeyaNull("Belgedeki villa / ilan adı"),
       gece: sayiVeyaNull("Belgede yazan gece sayısı"),
       gecelik_fiyat: sayiVeyaNull("Belgede yazan gecelik fiyat"),

@@ -1,6 +1,6 @@
 # Villa Takvim — Proje Durumu
 
-_Son güncelleme: 30 Kasım 2026_
+_Son güncelleme: 6 Aralık 2026_
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -123,6 +123,12 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       3) PM: bugün 15:00 için giriş tarihi bugün olan, yerleştirilmemiş bir deneme rezervasyonu (ya da bildirim_anlik'e bir satır) +
       `bildirim` function'ını elle çalıştır → yanıtta `apns.gonderilen: 1`. 4) Zeyd: telefon kilitliyken bildirim geliyor mu, dokununca
       o rezervasyon açılıyor mu; uygulama açıkken altta bildirim kartı çıkıyor mu. 5) Hesap → Bildirimler kapat → cihaz_token satırı silinmeli.
+- [x] Görev 59 (docs/GOREV59.md): belgeden doldurma eşleşen kaydı gerçekten günceller, ücretler doğru satırda, platform rezervasyon no.,
+      kaydetmeden çıkma sorusu, paylaşım rehberi, Sıradaki eski görünüm, "Yerleşti" yalnız onayla — yapıldı, yerelde commit, PUSH YOK.
+- [ ] Görev 59 — PM: `docs/VERITABANI_GOREV59.sql` PM onayı bekliyor (rezervasyonlar.platform_kodu, rezervasyon_mali.ek_ucret_ad;
+      Zeyd'in onayıyla). Uygulanana kadar uygulama bu iki alanı sunucuya göndermeden kaydeder (değer telefonda kalır, hata yok).
+- [ ] Görev 59 — PM: `rezervasyon-oku` yeniden deploy edilmeli (oku.ts: not alanına yalnız gerçek not; kod, ücret, tarih, kişi sayısı
+      yazılmaz). Deploy edilene kadar uygulama nottaki kod / tutar / tarih parçalarını kendisi ayıklıyor.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -1123,6 +1129,27 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       index.html'in ilk karedeki koyu zemini (#vtIlkZemin) de yalnız ortada, yanlar beyaz. Telefonda değişiklik yok. Test:
       `docs/qa/demo2/acilis-test.js` (webkit + chromium, telefon + bilgisayar, 7 kare). sw `vt-2026-12-03-demo2b`.
 
+- [x] Görev 59 — belgeden doldurma, ücretler, platform no., kaydetmeden çıkma · Claude Code (6 Aralık). Yerelde commit, PUSH YOK.
+      Veritabanı / deploy / canlı yok. SQL: `docs/VERITABANI_GOREV59.sql` (PM onayı bekliyor). rezervasyon-oku değişti, deploy edilmedi.
+      59.1 belgeUygula baştan: belgedeki değer alanın yerine yazılır, eskisi doluysa altında "Önceden: x · Geri al"; değişen alanlar
+      1,5 sn yeşil; modelin emin olmadığı alan amber çerçeve + "kontrol edin". 59.2 düzenle formunda Konaklama / "Ek ücret (Temizlik)"
+      (birden fazlaysa "Temizlik + Havlu") / Toplam (= konaklama + ek; belgedekiyle tutmazsa amber "Belgede X ₺") / Depozito (toplamın
+      dışında); yeni formda da aynı amber uyarı. 59.3 "Platform rezervasyon no." alanı (Not'un üstünde), kartta ve ayrıntıda
+      "Villasepeti · VS6XHESF" rozeti (dokununca kopyalanır); yeni kodlar "VT" + 6 karakter (var olanlar aynı); not alanına yalnız gerçek
+      not (uygulama ayıklıyor + oku.ts kuralı). veri.js: yeni sütunlar yoksa (PGRST204) istek sütunsuz tekrarlanır (KOLON). 59.4 form
+      ~400 ms'de tarihlere kayar + başlıkta yeşil şerit "Belgeden N bilgi dolduruldu · Kontrol edip Kaydet'e basın" (hareket azaltmada
+      anında). 59.5 "Doldur". 59.6 rezervasyon formunda (yeni / düzenle) değişiklik varken Kapat / aşağı çekme / Android geri tuşu
+      (native.js yeni "vt-geri" olayı) → "Değişiklikler kaydedilmedi" [Kaydet] · [Kaydetmeden çık] (kırmızı) · [Düzenlemeye dön];
+      belgeyle doldurulmuş form değişmiş sayılır; 10 dk ayırma dolduysa "Ayırdığınız tarihlerin süresi doldu." 59.7 iPhone'da belge
+      kartının altında paylaşım rehberi bağlantısı (3 adım, çizimli), ilk paylaşımdan sonra bir kez ipucu. 59.8 Sıradaki kartı dec3eac
+      görünümüne döndü (önce: docs/qa/gorev59/598a-siradaki-once-390.png, sonra: 598b-siradaki-sonra-390.png). 59.9 "Yerleşti" /
+      "Çıktı" yalnız onayla; saat geçtiyse amber "Gelmesi bekleniyor · Yerleştir" / "Çıkış saati geçti · Onayla" (villa listesi,
+      Takvim, Sıradaki). "Yerleştir" / "Onayla" şimdilik rezervasyon ayrıntısını açıyor; Görev 60 hızlı pencereyi bağlayacak.
+      Test: `docs/qa/gorev59/gorev59-test.js` 39 kontrol 0 hata (webkit 390 px; sahte rezervasyon-oku). Eski testler: 53, 54, 55, 56, 58
+      geçiyor; 52 testi 59'un bilerek değiştirdiği 3 davranışa uyarlandı, geçiyor; 49 testi `2026-12-09` hücresinde açık pencereye
+      takılıyor — aynı takılma 59'dan önceki sürümde de var (tarihe bağlı eski test sorunu). Deno: 31 test geçti. sw `vt-2026-12-06-g59`;
+      `npx cap sync` yapıldı.
+
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
    ```sql
@@ -1262,4 +1289,11 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Görev Demo2 yapıldı ve Zeyd'in onayıyla push edildi (TestFlight build 295); bilgisayarda açılış da ortadaki telefon boyutlu çerçevede.
 - Demo: villalar Kalkan / Kaş, tarihler bugüne göre, tek depozito sorusu, örnek belgeyle "Belgeden rezervasyon ekle" (sunucuya istek yok).
 - Uygulamada da: "Sıradaki" kartı en üstte, koyu yeşil ve büyük; yaklaşan listede ilk 3.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
+
+## 6 Aralık 2026 — Görev 59 özeti (Claude Code)
+- Görev 59 yapıldı, yerelde commit edildi; push edilmedi (Görev 60 ile tek derlemede gidecek).
+- Belgeden doldurunca eşleşen rezervasyon gerçekten güncelleniyor ("Önceden: … · Geri al"), ücretler doğru satırlarda, platform rezervasyon
+  numarası kendi alanında, kaydetmeden çıkarken soruluyor, iPhone paylaşım rehberi eklendi, Sıradaki eski görünümünde.
+- Bekleyen: VERITABANI_GOREV59.sql PM onayı bekliyor; rezervasyon-oku yeniden deploy edilmeli.
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.

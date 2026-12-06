@@ -155,9 +155,23 @@
     "Ayarlar'ı aç":"Open Settings", "Rezervasyon yaklaşınca haber verelim mi?":"Shall we let you know when a booking is coming up?",
     "Misafir gelmeden önce ve çıkış günü telefonunuza bildirim gelir.":"You'll get a notification before guests arrive and on check-out day.",
     "Evet, haber ver":"Yes, let me know", "Bildirimler açık":"Notifications are on",
+    // Görev 59
+    "Önceden":"Before", "Kontrol edip Kaydet'e basın":"Check and tap Save", "Platform rezervasyon no.":"Platform booking no.",
+    "Rezervasyon no.":"Booking no.", "Rezervasyon no. kopyalandı.":"Booking no. copied.", "kopyala":"copy", "Varış saati":"Arrival time",
+    "Depozito toplamın dışında, çıkışta iade edilir.":"The deposit is not part of the total; it is refunded at check-out.",
+    "Değişiklikler kaydedilmedi":"Changes not saved", "Kaydetmeden çık":"Leave without saving", "Düzenlemeye dön":"Back to editing",
+    "Ayırdığınız tarihlerin süresi doldu.":"Your hold on these dates has expired.",
+    "WhatsApp'tan tek dokunuşla göndermek için":"To send from WhatsApp in one tap", "WhatsApp'tan tek dokunuşla":"From WhatsApp in one tap",
+    "iPhone, paylaşım listesindeki uygulama sırasını değiştirmemize izin vermiyor. Bir kez Favoriler'e eklerseniz Villa Takvimim hep en başta görünür.":"iPhone doesn't let apps change their order in the share sheet. Add Villa Takvimim to Favorites once and it will always be first.",
+    "WhatsApp'ta belgeye uzun basın":"In WhatsApp, press and hold the document", "Uygulama sırasının sonundaki":"At the end of the app row, tap",
+    "Diğer (•••)":"More (•••)", "sağ üstte":"then at the top right", "Villa Takvimim'in yanındaki yeşil":"Tap the green",
+    "Favoriler'e eklenir, artık hep en başta.":"next to Villa Takvimim; it moves to Favorites and is always first.",
+    "Bir dahaki sefere daha hızlı: Villa Takvimim'i paylaşım listesinde Favoriler'e ekleyin":"Faster next time: add Villa Takvimim to Favorites in the share sheet",
+    "Yanıtla":"Reply", "İlet":"Forward", "Favoriler":"Favorites",
+    "Gelmesi bekleniyor":"Expected to arrive", "Çıkış saati geçti":"Check-out time passed", "Yerleştir":"Check in",
     // Görev 53
     "Belgeden rezervasyon ekle":"Add booking from document", "Bu rezervasyon mu?":"Is this the booking?", "Evet, doldur":"Yes, fill it in",
-    "Yine de doldur":"Fill in anyway", "Başka villa seç":"Choose another villa", "Hangi villa?":"Which villa?", "Takvimde göster":"Show on calendar",
+    "Yine de doldur":"Fill in anyway", "Doldur":"Fill in", "Başka villa seç":"Choose another villa", "Hangi villa?":"Which villa?", "Takvimde göster":"Show on calendar",
     "Paylaştığınız belge okunuyor. Villayı ve tarihleri belgeden bulalım; kaydetmeden önce siz kontrol edin.":"Reading the document you shared. We'll find the villa and dates in it; you check before saving.",
     "Paylaşılan dosya açılamadı.":"Couldn't open the shared file.",
     "Sizin seçtiğiniz villa":"The villa you chose", "Bu tarihlerde yalnız bu villa boş (zayıf eşleşme, kontrol edin)":"Only this villa is free on these dates (weak match, check)",
@@ -1383,6 +1397,8 @@
   var K = [
     // Görev 49.2 "Belgeden doldur" (özelden genele)
     [/^Belgeden (\d+) bilgi alındı\. Kontrol edip Kaydet'e basın\.$/, "$1 details taken from the document. Check them and tap Save."],
+    [/^Belgeden (\d+) bilgi dolduruldu$/, "$1 details filled from the document"],   // 59.4
+    [/^Ek ücret \((.+)\)$/, "Extra fee ($1)"],
     [/^Belgedeki tarihler (.+), seçili tarihler (.+)\.$/, "Document dates: $1. Selected dates: $2."],
     // Görev 52
     [/^Belgede (.+), seçili (.+)\.$/, "Document: $1. Selected: $2."],

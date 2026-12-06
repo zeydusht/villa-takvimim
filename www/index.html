@@ -619,6 +619,9 @@
   .ajEt.kirmizi{border-color:#C4718A; color:#9B2C4A; background:#FBF1F4}
   .ajEt.lacivert{border-color:var(--lacivert-cerceve); color:var(--lacivert); background:var(--lacivert-zemin)}
   .ajEt.gri{border-color:#C9D1CC; color:#5F6A64; background:#fff}
+  /* 59.9: onay bekleyen giriş / çıkış (amber; "· Yerleştir" / "· Onayla" kısmına dokununca hızlı pencere) */
+  .ajEt.amber{border-color:var(--od-amber-kenar); color:var(--od-amber-yazi); background:var(--od-amber-zemin)}
+  .ajEt.amber [data-aj-eylem]{font-weight:700; text-decoration:underline; text-underline-offset:2px}
   .ajDep{display:block; color:var(--lacivert); margin-top:.125rem}
   .ajOk{flex:none; width:1.75rem; height:1.75rem; border-radius:99px; display:flex; align-items:center; justify-content:center; margin-top:-.125rem}
   .ajOk.g{background:#E3EFEC; color:#0B5B57}
@@ -677,6 +680,9 @@
   .dbKesAlt{display:flex; align-items:center; gap:1rem}
   .dbKesAlt .big{margin:0; flex:1 1 auto}
   @media (prefers-reduced-motion: reduce){ .depBek{transition:none} .depBek.dbParla{animation:none} }
+  .kart .onayEt{display:inline-flex; align-items:center; gap:.3125rem; align-self:flex-start; margin-top:.375rem; font-size:.8235rem; font-weight:600;
+    padding:.1875rem .625rem .25rem; border-radius:99px; background:var(--od-amber-zemin); color:var(--od-amber-yazi); border:1px solid var(--od-amber-kenar)}
+  .kart .onayEt [data-va-eylem]{text-decoration:underline; text-underline-offset:2px}
   .kart .depEt{display:inline-flex; align-items:center; gap:.3125rem; align-self:flex-start; margin-top:.375rem; font-size:.8235rem; font-weight:600;
     padding:.1875rem .625rem .25rem; border-radius:99px; background:var(--od-amber-zemin); color:var(--od-amber-yazi); border:1px solid var(--od-amber-kenar)}
   .linkBtn{color:var(--ok); text-decoration:underline; text-underline-offset:2px; min-height:3rem; padding:0 .25rem}
@@ -1499,9 +1505,23 @@
   .bdOdemeBas{font-weight:600}
   .bdCakisma{margin-top:.5rem; color:var(--ink); font-size:1rem; line-height:1.45}
   .bdDugmeler{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.625rem}
+  .big.ghost.csKirmizi{color:var(--uyari)}
   .bdDugmeler .big{flex:1 1 9rem; margin:0}
   /* 53 ana ekrandan belge */
   #anaBelgeYer .maKart{margin:.75rem 0 .5rem}
+  /* 59.7 paylaşım listesinde öne alma */
+  .bgPaylasLink{display:block; min-height:2.75rem; margin:-.375rem 0 .25rem; padding:0 .25rem; font-size:.875rem; color:var(--ok);
+    text-decoration:underline; text-underline-offset:2px; text-align:left; background:none; border:0}
+  .prGiris{margin:.25rem 0 1.25rem; font-size:.9375rem; line-height:1.5}
+  .prAdim{display:grid; grid-template-columns:auto 1fr; gap:.375rem .75rem; margin:0 0 1.25rem}
+  .prNo{width:1.75rem; height:1.75rem; border-radius:99px; background:var(--ok); color:#fff; display:grid; place-items:center; font-weight:700; font-size:.9375rem}
+  .prMetin{margin:0; align-self:center; font-size:1rem; line-height:1.45}
+  .prCizim{grid-column:1 / -1; display:block; width:100%; height:auto; max-width:24rem; font-family:inherit}
+  .paylasIpucu{display:flex; gap:.5rem; align-items:flex-start; margin-top:1rem; padding:.625rem .875rem; border-radius:var(--kose);
+    background:var(--soft); font-size:.9375rem; line-height:1.45}
+  .paylasIpucu > svg.ik{flex:none; margin-top:.1875rem; color:var(--ok)}
+  .paylasIpucu .prNasil{display:inline; min-height:0; padding:.5rem .125rem; margin:-.5rem 0; font-size:inherit; font-weight:600; color:var(--ok);
+    text-decoration:underline; text-underline-offset:2px; background:none; border:0}
   /* Demo2: demodaki örnek belge (kâğıt görünümü; okunurken üstünden tarama çizgisi geçer) */
   .dmbYer{margin:.25rem 0 1rem}
   .dmbNot{display:flex; align-items:center; gap:.5rem; font-size:.9375rem; line-height:1.35; color:#7A5200; background:#FFF3D1;
@@ -1578,10 +1598,41 @@
     .bdIzinYer, .bdIzin{transition:none} .bdIzin{transform:none}
     .bdRed.salla{animation:bdKenar .6s ease 1} .bdRed.salla .bdAyar.nabiz{animation:none}
   }
-  .belgeDoldu::after{content:""; position:absolute; inset:-.375rem -.5rem; border-radius:var(--kose); background:var(--od-amber-zemin);
-    z-index:-1; pointer-events:none; opacity:0; animation:bdSari 2.6s ease-out}
-  @keyframes bdSari{0%,45%{opacity:1} to{opacity:0}}
-  @media (prefers-reduced-motion: reduce){ .belgeDoldu::after{animation-duration:3.5s} }
+  .belgeDoldu::after{content:""; position:absolute; inset:-.375rem -.5rem; border-radius:var(--kose); background:var(--giris-zemin);
+    z-index:-1; pointer-events:none; opacity:0; animation:bdYesil 1.5s ease-out}
+  /* 59.1: değişen alan 1,5 sn açık yeşil, söner; emin olunmayan alan amber kenarla işaretli kalır (alana yazınca kalkar) */
+  @keyframes bdYesil{0%,40%{opacity:1} to{opacity:0}}
+  .belgeEmin{outline:2px solid var(--od-amber-kenar); outline-offset:.3125rem; border-radius:var(--kose)}
+  .tutarTablo .belgeEmin{outline-offset:0}
+  /* "Önceden: x · Geri al" */
+  .belgeOnce{display:flex; flex-wrap:wrap; align-items:center; gap:0 .375rem; margin:-.875rem 0 .375rem; font-size:.8125rem; line-height:1.35; color:var(--muted)}
+  .belgeOnce .boEski{min-width:0; overflow-wrap:anywhere}
+  .belgeOnce .bdGeri{min-height:2.75rem; padding:0 .375rem; margin-left:-.125rem; font-size:.8125rem; font-weight:600; color:var(--ok);
+    text-decoration:underline; text-underline-offset:2px; background:none; border:0}
+  .tutarTablo > .belgeOnce{margin:-.625rem 0 -.25rem}
+  .tutarTablo > .belgeOnce + .ttSatir{box-shadow:inset 0 1px 0 var(--line)}
+  .kanalAlan + .belgeOnce, .anahtar + .belgeOnce{margin-top:-.5rem}
+  /* 59.4: yapışkan başlığın içinde yeşil şerit */
+  .bdSerit{display:flex; align-items:flex-start; gap:.5rem; margin:.625rem 0 0; padding:.5rem .75rem; border-radius:var(--kose);
+    background:var(--giris-zemin); color:var(--giris-renk); font-size:.9375rem; line-height:1.4; font-weight:500}
+  .bdSerit > svg.ik{flex:none; margin-top:.0625rem}
+  /* 59.2: belgedeki toplam formdakiyle tutmuyor */
+  .ttSatir.ttToplam.ttUyari{background:var(--od-amber-zemin); margin:0 -1rem; padding-left:1rem; padding-right:1rem; box-shadow:none}
+  .ttSatir.ttToplam.ttUyari .ttAd, .ttSatir.ttToplam.ttUyari .ttSonuc, .ttSatir.ttToplam.ttUyari .ttTl{color:var(--od-amber-yazi)}
+  .ttBelgeTop{display:block; font-size:.8125rem; font-weight:600; color:var(--od-amber-yazi)}
+  .ucToplam.ucUyari .ucAd, .ucToplam.ucUyari .ucDeger{color:var(--od-amber-yazi)}
+  .ucBelgeNot{margin:.125rem 0 .25rem; font-size:.8125rem; font-weight:600; color:var(--od-amber-yazi); text-align:right}
+  .ttDepNot{margin:-.5rem 0 1rem; font-size:.8125rem; color:var(--muted)}
+  /* 59.3: platform rezervasyon numarası rozeti (dokununca kopyalanır) */
+  .pkodRozet{display:inline-flex; align-items:center; gap:.3125rem; max-width:100%; min-height:1.75rem; padding:.125rem .625rem; border-radius:99px;
+    background:var(--soft); border:1px solid var(--line); color:var(--ink); font-size:.8125rem; font-weight:500; line-height:1.3; cursor:pointer;
+    font-variant-numeric:tabular-nums; -webkit-tap-highlight-color:transparent}
+  .pkodRozet .ik{flex:none; color:var(--muted)}
+  .pkodRozet > span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .pkodRozet:active{background:var(--basili-zemin)}
+  .rkPkod{display:flex; margin-top:.375rem}
+  .dPkod{margin:-.25rem 0 .75rem; position:relative}
+  .dPkod .pkodRozet{min-height:2.75rem; padding:.25rem .875rem; font-size:.875rem}
   .cipler{display:flex; flex-wrap:wrap; gap:.5rem}
   .cip{padding:.4375rem .875rem; border-radius:99px; background:#fff; font-size:.875rem; color:var(--ink);
     border:var(--cerceve-kalinlik) solid var(--cerceve); min-height:2.5rem; display:inline-flex; align-items:center; gap:.375rem;
@@ -2284,41 +2335,50 @@
   /* 12.7 paylaş panelinde tehlikeli işten önce ayraç */
   .lsAyrac{border-top:1px solid var(--line); margin:2rem 0 1.25rem}
   /* 12.4 "Sıradaki" kartı: en yakın giriş/çıkış, büyük ve açık yeşil */
-  .sirKart{display:block; width:100%; text-align:left; padding:1.125rem 1.25rem 1.25rem; background:var(--ok);
-    border:0; border-radius:calc(var(--kose) + .25rem); color:#fff; touch-action:manipulation;
-    box-shadow:0 10px 28px -8px rgba(11,91,87,.55), 0 2px 6px rgba(11,91,87,.18);
+  /* 59.8: Demo2 öncesi görünüm (açık yeşil, aynı boyut ve yazılar); Demo2'nin sırası (en üstte, depozito altında) kaldı */
+  .sirKart{display:block; width:100%; text-align:left; padding:1rem 1.125rem 1.0625rem; background:#E3EFEC;
+    border:2px solid var(--ok); border-radius:var(--kose); color:var(--ink); touch-action:manipulation;
     transition:transform var(--bas-sure,var(--hiz-birak)) var(--egri-giris), background-color var(--gecis)}
-  .sirKart:active{background:var(--ana-basili); transform:scale(var(--basili-olcek))}
-  /* Demo2: kart her durumda koyu yeşil; ödeme durumu (43.1) içerdeki beyaz etikette (.sirTutar, ikon + yazı + renk) */
-  .sirUst{display:flex; align-items:center; justify-content:space-between; gap:.75rem}
-  .sirBas{font-size:.875rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.86); font-weight:600}
-  .sirNe{display:inline-flex; align-items:center; gap:.375rem; flex:none; white-space:nowrap; border-radius:99px; padding:.3125rem .875rem .375rem;
-    background:#fff; color:var(--ok); font-size:1rem; font-weight:700; line-height:1.2; box-shadow:0 1px 3px rgba(0,0,0,.15)}
-  .sirNe .ik{flex:none}
-  .sirNe.bugun{background:#FFD45C; color:#3D2A00}
-  .sirOrta{display:flex; align-items:center; gap:1rem; margin-top:.875rem; min-width:0}
-  .sirSaat{flex:none; font-family:var(--serif); font-size:2.75rem; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums;
-    padding-right:1rem; border-right:1px solid rgba(255,255,255,.3)}
-  .sirKim{display:flex; flex-direction:column; gap:.3125rem; min-width:0}
-  .sirAdi{font-family:var(--serif); font-size:1.625rem; line-height:1.15; overflow-wrap:anywhere}
-  .sirFiil{display:flex; align-items:center; gap:.375rem; font-size:.9375rem; line-height:1.3; color:rgba(255,255,255,.88)}
-  .sirFiil .ik{flex:none}
-  .sirAlt{display:flex; align-items:center; flex-wrap:wrap; gap:.5rem .75rem; margin-top:1rem}
-  .sirTutar{display:inline-flex; align-items:center; gap:.375rem; padding:.375rem .75rem .4375rem; border-radius:99px; background:#fff;
-    font-size:.9375rem; font-weight:600; line-height:1.3}
+  .sirKart:active{background:#CFE3DD; transform:scale(var(--basili-olcek))}
+  /* 43.1 kartın rengi ödeme durumu (odGor): tam yeşil · eksik / hiç amber · fazla kırmızı · çıkış ya da tutar yok nötr. :active koyu */
+  .sirKart.od-tam{background:var(--od-tam-zemin); border-color:var(--od-tam-kenar)}
+  .sirKart.od-eksik{background:var(--od-amber-zemin); border-color:var(--od-amber-kenar)}
+  .sirKart.od-eksik:active{background:var(--od-amber-basili)}
+  .sirKart.od-eksik .sirBas{color:var(--od-amber-yazi)}
+  .sirKart.od-fazla{background:var(--od-fazla-zemin); border-color:var(--od-fazla-kenar)}
+  .sirKart.od-fazla:active{background:#F5DDE4}
+  .sirKart.od-fazla .sirBas{color:var(--od-fazla-yazi)}
+  .sirKart.notr{background:var(--sir-notr-zemin); border-color:var(--sir-notr-cerceve)}
+  .sirKart.notr:active{background:#E1E8E4}
+  .sirKart.notr .sirBas{color:#3F4843}
+  .sirDurum{display:flex; align-items:center; gap:.5rem; margin-top:.625rem; font-size:1rem; line-height:1.35}
+  .sirDurum .ik{flex:none}
+  .sirYer{display:flex; align-items:center; gap:.375rem; margin-top:.625rem; font-size:1rem; line-height:1.35; color:var(--ink)}
+  .sirYer .ik{flex:none; color:var(--ok)}
+  .sirYer + .sirDurum{margin-top:.375rem}
+  /* 17.1: "SIRADAKİ" ve hemen yanında zaman etiketi; tarih satırı yok */
+  .sirUst{display:flex; align-items:center; justify-content:flex-start; gap:.5rem}
+  .sirBas{font-size:.8235rem; letter-spacing:.09em; text-transform:uppercase; color:var(--ok); font-weight:500}
+  .sirNe{font-size:.8235rem; white-space:nowrap; border-radius:99px; padding:.125rem .5625rem .1875rem;
+    background:var(--lacivert-zemin); color:var(--lacivert); border:1.5px solid var(--lacivert-cerceve)}
+  .sirNe.bugun{background:var(--ok); color:#fff; border-color:var(--ok)}
+  .sirAlt{display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:.625rem; flex-wrap:wrap}
+  .sirAd{display:flex; align-items:center; gap:.5rem; font-size:1.125rem; line-height:1.3; min-width:0}
+  .sirAd .ik.gir{color:var(--ok)} .sirAd .ik.cik{color:#8A948F}
+  .sirTutar{display:inline-flex; align-items:center; gap:.3125rem; font-size:.9375rem; line-height:1.3}
   .sirTutar .ik{flex:none}
-  .sirTutar.od-eksik{background:var(--od-amber-zemin); box-shadow:inset 0 0 0 1.5px var(--od-amber-kenar)}
-  .sirTutar.od-fazla{background:var(--od-fazla-zemin); box-shadow:inset 0 0 0 1.5px var(--od-fazla-kenar)}
-  .sirYer{display:inline-flex; align-items:center; gap:.375rem; font-size:.9375rem; line-height:1.35; color:#fff}
-  .sirYer .ik{flex:none}
-  /* dar ekran / Çok büyük yazı: saat adın üstüne iner */
-  html[data-yazi="cokbuyuk"] .sirOrta{flex-direction:column; align-items:flex-start; gap:.5rem}
-  html[data-yazi="cokbuyuk"] .sirSaat{border-right:0; padding-right:0}
-  @media (max-width:339px){ .sirOrta{flex-direction:column; align-items:flex-start; gap:.5rem} .sirSaat{border-right:0; padding-right:0} }
   #siradaki:not(:empty){margin:0 0 1.5rem}
-  .sirKart.sirBos{background:#fff; color:var(--ink); border:2px dashed var(--ok); border-radius:var(--kose); box-shadow:none}
-  .sirBos .sirUst{justify-content:flex-start; gap:.5rem}
-  .sirBos .sirBas{color:var(--ok)}
+  .sirKart.sirBos{background:#fff; border-style:dashed}
+  /* 59.9: onay yoksa amber: "Gelmesi bekleniyor · Yerleştir" / "Çıkış saati geçti · Onayla"; dokununca hızlı pencere (60.2 / 60.3) */
+  .sirKart.sirBekliyor{background:var(--od-amber-zemin); border-color:var(--od-amber-kenar)}
+  .sirKart.sirBekliyor:active{background:var(--od-amber-basili)}
+  .sirKart.sirBekliyor .sirBas{color:var(--od-amber-yazi)}
+  .sirBekle{display:flex; align-items:center; gap:.5rem; margin-top:.625rem; font-size:1rem; line-height:1.35; color:var(--od-amber-yazi)}
+  .sirBekle .ik{flex:none}
+  .sirEylem{display:inline-flex; align-items:center; gap:.375rem; margin-left:auto; padding:.4375rem .875rem; min-height:2.75rem; border-radius:99px;
+    background:var(--ok); color:#fff; font-size:.9375rem; font-weight:600; white-space:nowrap}
+  .sirEylem .ik{flex:none}
+  .sirEylem:active{background:#08443F}
   /* 18.22: dokunma alanı en az 48 px */
   .ucDegis{min-height:3rem !important}
   /* 20.4: satır içi düzenleme: alan + Tamam */
@@ -4885,6 +4945,12 @@
     return r.end===s.k && s.dk>=saatDk(CIKIS);
   }
   function icerideMi(r,s){ s=s||trSimdi(); return r.start<=s.k && s.k<=r.end && girdiMi(r,s) && !ciktiMi(r,s); }
+  // 59.9: girdiMi / ciktiMi doluluk hesabı içindir (saat geçince true). Kullanıcıya gösterilen "Yerleşti" / "Çıktı" yalnız onayla.
+  // Onay yoksa ve o gün saat geçtiyse: "Gelmesi bekleniyor" / "Çıkış saati geçti" (amber, dokununca 60.2 / 60.3 hızlı pencere).
+  function girisBekliyor(r,s){ s=s||trSimdi(); return !r.girisOnay && r.start===s.k && s.dk>=saatDk(GIRIS); }
+  function cikisBekliyor(r,s){ s=s||trSimdi(); return !r.cikisOnay && r.end===s.k && s.dk>=saatDk(CIKIS); }
+  // yerleştirme / çıkış onayını kim verebilir: sahip ve bakıcı (17.4); destek modunda (yönetici başkasının villası) değil
+  function onayVerebilir(v){ return !!v && !(S.bulut && v.rol==="destek"); }
 
   function durum(v){
     var s=trSimdi(), tk=s.k, bugunD=parse(tk);
@@ -4907,7 +4973,7 @@
     if(iceri){
       var alt;
       if(iceri.end===tk) alt="Bugün "+saatEk(CIKIS)+" çıkış";
-      else if(iceri.start===tk) alt=iceri.girisOnay ? saatEk(trSaat(iceri.girisOnay))+" yerleştirildi" : "Bugün "+saatEk(GIRIS)+" giriş yaptı";
+      else if(iceri.start===tk) alt=iceri.girisOnay ? saatEk(trSaat(iceri.girisOnay))+" yerleştirildi" : "Gelmesi bekleniyor";   // 59.9
       else alt="Çıkış "+kisa(iceri.end)+" "+CIKIS+" ("+ne(gunFarki(iceri.end))+")";
       if(cikan && cikan.id!==iceri.id) alt=cikan.guest+" bugün çıktı · "+alt;
       return { bas:"Villa dolu · "+iceri.guest, renk:iceri.color, alt:alt, dolu:true, misafir:iceri.guest, r:iceri };
@@ -4923,6 +4989,18 @@
     return { bas:"Villa boş", renk:null, alt:"Bugün giriş veya çıkış yok." };
   }
 
+  // 59.9: villa kartında bugünkü onay bekleyen giriş / çıkış: "Gelmesi bekleniyor · Yerleştir" / "Çıkış saati geçti · Onayla" (amber).
+  // "Yerleştir" / "Onayla"ya dokununca hızlı pencere; kartın geri kalanı villayı açar.
+  function villaOnayBekleyen(v){
+    var s=trSimdi(), g=null, c=null;
+    (v.rez||[]).forEach(function(r){ if(girisBekliyor(r,s)) g=r; if(cikisBekliyor(r,s)) c=r; });
+    return c ? {r:c, giris:false} : (g ? {r:g, giris:true} : null);
+  }
+  function villaOnayEt(v){
+    var b=villaOnayBekleyen(v); if(!b) return "";
+    return '<span class="onayEt" data-bekle="'+(b.giris?"giris":"cikis")+'">'+ikon("unlem-daire",{boy:14})+"<span>"+esc(cev(b.giris?"Gelmesi bekleniyor":"Çıkış saati geçti"))+
+      (onayVerebilir(v)?' · <span data-va-eylem="'+(b.giris?"yerlestir":"cikis")+'" data-rez="'+esc(b.r.id)+'">'+esc(cev(b.giris?"Yerleştir":"Onayla"))+"</span>":"")+"</span></span>";
+  }
   // Dolu: koyu yeşil "● Dolu · Ad Soyad"; boş: açık gri "● Boş" (villa ekranı ve villa kartları)
   function durumEtiket(dolu,misafir){
     return dolu ? '<span class="durumEt dolu"><span>'+esc(cev("Dolu"))+(misafir?" · "+esc(misafir):"")+"</span></span>"
@@ -5148,6 +5226,7 @@
          '<span class="kartAlt"><span class="kad">'+esc(v.ad||cev("Villa"))+"</span>"+
          durumEtiket(!!ic, ic&&ic.guest)+
          (alt?'<span class="kalt">'+esc(alt)+"</span>":"")+
+         villaOnayEt(v)+   // 59.9
          (depBekleyenler(v).length?'<span class="depEt">'+ikon("cuzdan",{boy:14})+"<span>"+esc(cev("Depozito sorulmadı"))+"</span></span>":"")+   // 56.2
          "</span></button>";
     });
@@ -5928,12 +6007,17 @@
         h+='<div class="ajGunBas">'+(fark===0?'<span class="ajGunVurgu">'+esc(cev("Bugün"))+"</span> · ":(fark===1?'<span class="ajGunVurgu">'+esc(cev("Yarın"))+"</span> · ":""))+
           esc(gunUzun(d)+" "+kisa(o.k))+"</div>";
       }
-      // 17.2: bugünkü giriş saati geçtiyse / yerleştirildiyse "Yerleşti", çıkış olduysa "Çıktı"
+      // 17.2 / 59.9: "Yerleşti" / "Çıktı" yalnız onay varsa (saat geçti diye değil). Onay yoksa ve saat geçtiyse amber
+      // "Gelmesi bekleniyor · Yerleştir" / "Çıkış saati geçti · Onayla" (dokununca 60.2 / 60.3 hızlı pencere)
       var bugunOlay=o.k===an.k;
-      var olduAd = !bugunOlay ? "" : (o.giris ? (girdiMi(o.r,an) ? "Yerleşti" : "") : (ciktiMi(o.r,an) ? "Çıktı" : ""));
+      var olduAd = !bugunOlay ? "" : (o.giris ? (o.r.girisOnay ? "Yerleşti" : "") : (o.r.cikisOnay ? "Çıktı" : ""));
       var olduSaat = olduAd ? trSaat(o.giris?o.r.girisOnay:o.r.cikisOnay) : "";
+      var bekle = bugunOlay && !olduAd && (o.giris ? girisBekliyor(o.r,an) : cikisBekliyor(o.r,an));
       var etiket = olduAd
         ? '<span class="ajEt gri">'+ikon("tik",{boy:14})+esc(cev(olduAd))+(olduSaat?" "+esc(olduSaat):"")+"</span>"
+        : bekle
+        ? '<span class="ajEt amber" data-bekle="'+(o.giris?"giris":"cikis")+'">'+ikon("unlem-daire",{boy:14})+esc(cev(o.giris?"Gelmesi bekleniyor":"Çıkış saati geçti"))+
+            (onayVerebilir(o.v)?' · <span data-aj-eylem="'+(o.giris?"yerlestir":"cikis")+'">'+esc(cev(o.giris?"Yerleştir":"Onayla"))+"</span>":"")+"</span>"
         : '<span class="ajEt '+(o.giris?"giris":"cikis")+'">'+ikon(o.giris?"giris":"cikis",{boy:14})+esc(cev((o.giris?"Giriş ":"Çıkış ")+(o.giris?GIRIS:CIKIS)))+"</span>";
       var depBekler=!o.giris && (!S.bulut || o.v.rol!=="bakici") && !o.r.depIade && kalemler(o.v,o.r).eldeDep>0;
       // 41.2: ödeme satırı Sıradaki kartıyla aynı karar (odemeDurumu): kalan / fazla kırmızı, tam yeşil ✓. Misafir yerleştiyse
@@ -5967,6 +6051,8 @@
       if(k){ var x=kalanlar[+k.dataset.ak]; if(x) detayUstte(x.v,x.r); return; }
       var b=e.target.closest("[data-ai]"); if(!b) return;
       var o=olaylar[+b.dataset.ai]; if(!o) return;
+      var ey=e.target.closest("[data-aj-eylem]");   // 59.9: "· Yerleştir" / "· Onayla" → hızlı pencere
+      if(ey){ if(ey.dataset.ajEylem==="cikis") cikisPencere(o.v,o.r); else yerlestirPencere(o.v,o.r); return; }
       if(!o.giris && depBekliyor(o.v,o.r)){ depBekPencere(o.v,o.r); return; }   // 56.2: "Depozito iadesi" → aynı kart
       detayUstte(o.v,o.r);
     };
@@ -6474,6 +6560,10 @@
     if(typeof maTiklaEk2==="function") maTiklaEk2(e,t);
   }
 
+  // 59.9: "Gelmesi bekleniyor · Yerleştir" / "Çıkış saati geçti · Onayla": rezervasyon ayrıntısı açılır (en üstte "Ödemeyi al ve
+  // misafiri yerleştir" / "Misafir çıktı mı?" akışı). Görev 60.2–60.3 bunları iki adımlık hızlı pencerelerle değiştirir.
+  function yerlestirPencere(v,r){ if(!v || !r) return; if(S.aktif!==v.id || !document.getElementById("takvim") || document.getElementById("takvim").classList.contains("hide")) detayUstte(v,r); else detay(r); }
+  function cikisPencere(v,r){ yerlestirPencere(v,r); }
   // Rezervasyon detayı Takvim sekmesinin ÜSTÜNDE açılır; kapatınca Takvim'de kalınır.
   function detayUstte(v,r){
     S.aktif=v.id; MAP=harita(v.rez); S.salt=false; S.ustDetay=true;
@@ -6590,7 +6680,13 @@
 
   document.getElementById("villalar").addEventListener("click",function(e){
     if(Date.now()-VS.son<500) return;   // sürükleyip bırakınca villa açılmasın
-    var b=e.target.closest(".kart"); if(b) ac(b.dataset.id);
+    var b=e.target.closest(".kart"); if(!b) return;
+    var ey=e.target.closest("[data-va-eylem]");   // 59.9: "· Yerleştir" / "· Onayla" → villa açılır + hızlı pencere
+    if(ey){
+      var v=S.villalar.filter(function(x){ return x.id===b.dataset.id; })[0], r=v && (v.rez||[]).filter(function(x){ return x.id===ey.dataset.rez; })[0];
+      if(v && r){ ac(v.id); if(ey.dataset.vaEylem==="cikis") cikisPencere(v,r); else yerlestirPencere(v,r); return; }
+    }
+    ac(b.dataset.id);
   });
   // 18.16: villa kartına 400 ms basılı tut (hafif titreşim) → kart kalkar (gölge + 1,03) → sürükle → bırak.
   // Diğer kartlar akıcı yer değiştirir; sıra cihazda saklanır.
@@ -7037,6 +7133,22 @@
   // 43.1: kalan tutar amber + "!" (eksik / hiç alınmadı); fazla alınan kırmızı + ⚠
   function kalanEt(t){ return '<span class="kalanEt odRenk od-eksik">'+ikon("unlem-daire",{boy:16})+para(t).replace(/[ \u00a0]₺/g,"&nbsp;₺")+"</span>"; }
   function fazlaEt(t){ return '<span class="kalanEt odRenk od-fazla">'+ikon("uyari-ucgen",{boy:16})+esc(cev(para(t)+" fazla alındı"))+"</span>"; }
+  // 59.3: platformun rezervasyon numarası rozeti "Villasepeti · VS6XHESF" (dokununca kopyalanır; kartın içinde düğme olamadığı için span)
+  function pkodRozet(v,r){
+    var k=String(r.platformKodu||"").trim(); if(!k) return "";
+    var kn=rezKanal(v,r), ad=(kn && kn!=="direkt" && KANAL[kn]) ? cev(KANAL[kn].ad) : cev("Rezervasyon no.");
+    return '<span class="pkodRozet" role="button" tabindex="0" data-pkod="'+esc(k)+'" aria-label="'+esc(ad+" "+k+" · "+cev("kopyala"))+'">'+
+      "<span>"+esc(ad+" · "+k)+"</span>"+ikon("kopyala",{boy:14})+"</span>";
+  }
+  document.addEventListener("click",function(e){
+    var p=e.target.closest && e.target.closest("[data-pkod]"); if(!p) return;
+    e.preventDefault(); e.stopPropagation();
+    kopyala(p.dataset.pkod,cev("Rezervasyon no. kopyalandı."));
+    titret("secim");
+  },true);
+  document.addEventListener("keydown",function(e){
+    if((e.key==="Enter" || e.key===" ") && e.target.matches && e.target.matches("[data-pkod]")){ e.preventDefault(); e.stopPropagation(); e.target.click(); }
+  },true);
   function rezKartHTML(v,r,yeniOlabilir){
     var kalan=kalanGorur()?kalanTutar(v,r):0;
     var fazla=paraGorur()?odemeDurumu(v,r).fazla:0;
@@ -7052,7 +7164,7 @@
         (dtCakisanRez(r.id)?'<span class="rkUyari" title="'+esc(cev("Çift satış riski"))+'">'+ikon("uyari-ucgen",{boy:15})+"</span>":"")+
         (r.disKontrol==="bekliyor"?'<span class="rkSaat" title="'+esc(cev("Diğer siteler kontrol ediliyor"))+'">'+ikon("saat",{boy:15})+"</span>":"")+'</span><span class="rkAlt">'+tarihler+
       (tutarYok?' <span class="eksikYazi">'+esc(cev("· tutar girilmedi"))+"</span>":"")+
-      "</span></span>"+
+      "</span>"+(r.platformKodu?'<span class="rkPkod">'+pkodRozet(v,r)+"</span>":"")+"</span>"+
       ((yakin||kalan>0||fazla>0)?'<span class="rkSag">'+(yakin?'<span class="yakinEt">'+esc(cev(yakin))+"</span>":"")+(kalan>0?kalanEt(kalan):(fazla>0?fazlaEt(fazla):""))+"</span>":"")+
       "</button>";
   }
@@ -7063,8 +7175,10 @@
     var s=trSimdi(), tk=s.k, l=[];
     v.rez.forEach(function(r){
       if(r.end<tk) return;
-      if(!girdiMi(r,s)) l.push({r:r, giris:true, k:r.start, saat:GIRIS});
-      else if(!ciktiMi(r,s)) l.push({r:r, giris:false, k:r.end, saat:CIKIS});
+      // 59.9: giriş günü saat geçti ama "yerleştirildi" onayı yok → giriş sıradaki kalır ("Gelmesi bekleniyor");
+      // çıkış günü saat geçti ama "çıktı" onayı yok → çıkış sıradaki kalır ("Çıkış saati geçti"). Ertesi gün düşer.
+      if(!girdiMi(r,s) || girisBekliyor(r,s)) l.push({r:r, giris:true, k:r.start, saat:GIRIS, bekliyor:girisBekliyor(r,s)});
+      else if(!ciktiMi(r,s) || cikisBekliyor(r,s)) l.push({r:r, giris:false, k:r.end, saat:CIKIS, bekliyor:cikisBekliyor(r,s)});
     });
     l.sort(function(a,b){ return a.k!==b.k ? (a.k<b.k?-1:1) : (a.giris===b.giris?0:(a.giris?1:-1)); });
     return l[0]||null;
@@ -7115,29 +7229,36 @@
     var renkli = od.d!=="yok" && (o.giris || !!o.r.girisOnay);
     return {hal:renkli?g.s:"notr", od:od, g:g};
   }
-  // Demo2: kart sayfanın en göze çarpan öğesi: koyu yeşil dolu; üstte "SIRADAKİ" ve sağda belirgin kalan gün etiketi, ortada büyük saat
-  // ve misafir adı. Ödeme durumu (43.1) artık kartın rengi değil, kartın içindeki beyaz etikette: ikon + yazı + renk (tam yeşil · eksik /
-  // hiç amber · fazla kırmızı); çıkışta yerleşme onayı / tutar yoksa etiket yok. data-hal aynı kararı taşır.
+  // 59.8: Demo2 öncesi görünüm (dec3eac): üstte "SIRADAKİ" + zaman etiketi, altında "16:00 · Ayşe girecek" ve sağda tutar.
+  // 59.9: etiketler yalnız onayla: "Yerleşti · 16:42" yalnız girisOnay varsa. Onay yoksa ve saat geçtiyse kart amber:
+  //   giriş → "Gelmesi bekleniyor" + [Yerleştir], çıkış → "Çıkış saati geçti" + [Onayla] (dokununca 60.2 / 60.3 hızlı pencere).
+  //   Giriş günü saat gelmeden de [Misafiri yerleştir] (60.2 penceresi). Kartın kendisine dokunmak rezervasyon ayrıntısını açar.
   function siradakiHTML(v,o){
     var r=o.r, d=parse(o.k), gf=Math.round((d-parse(trBugun()))/86400000);
-    var ne=gf<=0?"Bugün":(gf===1?"Yarın":gf+" gün sonra");
-    var tarih=d.getDate()+" "+AYLAR[d.getMonth()]+" "+gunUzun(d);
-    var sh=sirHal(v,o), od=sh.od, g=sh.g, etk="", durum="";
+    var ne=gf<=0?"Bugün":(gf===1?"Yarın":(gf<7?gf+" gün sonra":kisa(o.k)));
+    var sh=sirHal(v,o), od=sh.od, g=sh.g, sag="", durum="", hal=sh.hal;
+    var eylem=function(tur,yazi,ik){ return '<span class="sirEylem" role="button" tabindex="0" data-sir-eylem="'+tur+'">'+ikon(ik,{boy:16})+"<span>"+esc(cev(yazi))+"</span></span>"; };
     if(sh.hal!=="notr"){
       if(o.giris){
         var yz = od.d==="tam" ? cev("Ödeme alındı") : (od.d==="fazla" ? cev(para(od.fazla)+" fazla alındı") : cev(para(od.kalan)+" alınacak"));
-        etk='<span class="sirTutar odRenk '+g.s+'">'+ikon(g.ik,{boy:18})+"<span>"+esc(yz)+"</span></span>";
+        sag='<span class="sirTutar odRenk '+g.s+'">'+ikon(g.ik,{boy:18})+"<span>"+esc(yz)+"</span></span>";
       } else {
-        durum='<span class="sirYer">'+ikon("tik",{boy:16,kalinlik:2.5})+"<span>"+esc(cev("Yerleşti")+" · "+trSaat(r.girisOnay))+"</span></span>";
-        etk='<span class="sirTutar odRenk '+g.s+'">'+ikon(g.ik,{boy:18})+"<span>"+esc(odYazi(od))+"</span></span>";
+        durum='<span class="sirYer">'+ikon("tik",{boy:16,kalinlik:2.5})+"<span>"+esc(cev("Yerleşti")+" · "+trSaat(r.girisOnay))+"</span></span>"+
+          '<span class="sirDurum odRenk '+g.s+'">'+ikon(g.ik,{boy:20})+"<span>"+esc(odYazi(od))+"</span></span>";
       }
     }
-    return '<button class="sirKart '+sh.hal+yeniCls(r.id)+'" data-id="'+r.id+'" data-olay="'+(o.giris?"giris":"cikis")+'" data-hal="'+sh.hal+'">'+
-      '<span class="sirUst"><span class="sirBas">'+esc(cev("Sıradaki"))+'</span><span class="sirNe'+(gf<=0?" bugun":"")+'">'+ikon("saat",{boy:16})+"<span>"+esc(cev(ne))+"</span></span></span>"+
-      '<span class="sirOrta"><span class="sirSaat">'+esc(o.saat)+"</span>"+
-        '<span class="sirKim"><span class="sirAdi">'+esc(r.guest||"—")+"</span>"+
-        '<span class="sirFiil">'+ikon(o.giris?"giris":"cikis",{boy:18})+"<span>"+esc(cev(o.giris?"girecek":"çıkacak"))+" · "+esc(tarih)+"</span></span></span></span>"+
-      ((etk||durum)?'<span class="sirAlt">'+durum+etk+"</span>":"")+
+    if(o.bekliyor){
+      hal="sirBekliyor";
+      durum='<span class="sirBekle">'+ikon("unlem-daire",{boy:20})+"<span>"+esc(cev(o.giris?"Gelmesi bekleniyor":"Çıkış saati geçti"))+"</span>"+
+        (onayVerebilir(v) ? eylem(o.giris?"yerlestir":"cikis",o.giris?"Yerleştir":"Onayla",o.giris?"giris":"cikis") : "")+"</span>"+durum;
+    } else if(o.giris && gf<=0 && onayVerebilir(v)){
+      durum='<span class="sirBekle sirEylemSatir">'+eylem("yerlestir","Misafiri yerleştir","giris")+"</span>"+durum;
+    }
+    return '<button class="sirKart '+hal+yeniCls(r.id)+'" data-id="'+r.id+'" data-olay="'+(o.giris?"giris":"cikis")+'" data-hal="'+hal+'">'+
+      '<span class="sirUst"><span class="sirBas">'+esc(cev("Sıradaki"))+'</span><span class="sirNe'+(gf<=0?" bugun":"")+'">'+esc(cev(ne))+"</span></span>"+
+      '<span class="sirAlt"><span class="sirAd">'+ikon(o.giris?"giris":"cikis",{boy:20,sinif:o.giris?"gir":"cik"})+
+        "<span>"+esc(o.saat)+" · <span>"+esc(r.guest||"—")+"</span> <span>"+esc(cev(o.giris?"girecek":"çıkacak"))+"</span></span></span>"+
+        sag+"</span>"+durum+
       "</button>";
   }
   // 18.5: rezervasyon yoksa da kart aynı yerde: "SIRADAKİ · Henüz rezervasyon yok" + "Nasıl yapılır?" (takvim turu)
@@ -8106,6 +8227,8 @@
     if(ev.target.closest("#sirNasil")){ turTakvim(); return; }
     var b=ev.target.closest(".sirKart[data-id]"); if(!b || !aktif()) return;
     var r=aktif().rez.filter(function(x){return x.id===b.dataset.id})[0];
+    var ey=ev.target.closest("[data-sir-eylem]");   // 59.9 / 60.2 / 60.3
+    if(r && ey){ if(ey.dataset.sirEylem==="cikis") cikisPencere(aktif(),r); else yerlestirPencere(aktif(),r); return; }
     if(r) detay(r);
   });
   document.getElementById("liste").addEventListener("click",function(ev){
@@ -9130,7 +9253,8 @@
       alan("f-phone","Telefon","İsteğe bağlı","telefon")+
       '<div id="f-tekrar" class="tekrarYer hide"></div>'+
       kapora+
-      '<div style="margin-top:1rem">'+alan("f-note","Not","İsteğe bağlı","text")+"</div>"+
+      '<div style="margin-top:1rem">'+alan("f-pkod","Platform rezervasyon no.","İsteğe bağlı","text")+"</div>"+   // 59.3
+      alan("f-note","Not","İsteğe bağlı","text")+
       '<div class="altSabit"><button class="big" data-ik="tik" id="f-kaydet">Rezervasyonu kaydet</button></div>');
     formTakip();   // 40.6: gri alana dokununca kaydedilmemiş değişiklik sorulur
 
@@ -9142,7 +9266,8 @@
     var kisi=2, kp=document.getElementById("f-people"), ky=document.getElementById("f-kisiYazi");
     var kisiYaz=function(){ kp.value=String(kisi); ky.textContent=String(kisi); };
     var kisiElle=false, ucretElle=false, belgeToplam=null;   // 49.2: kullanıcı kendisi değiştirdiyse belge üstüne yazmaz
-    var belgeUc=null;   // 52.3: belgeden gelen ücret dökümü {gece, ekler:[{ad,tutar}]}: uygulamanın kendi hesabının yerine geçer
+    var belgeUc=null;   // 52.3: belgeden gelen ücret dökümü {gece, ekler:[{ad,tutar}], toplam}: uygulamanın kendi hesabının yerine geçer
+    var belgeEkAd="";   // 59.2: ek ücretlerin adı ("Temizlik + Havlu"), rezervasyonla kaydedilir
     document.getElementById("f-kisiAz").onclick=function(){ if(kisi>1){ kisi--; kisiYaz(); kisiElle=true; } };
     document.getElementById("f-kisiCok").onclick=function(){ if(kisi<50){ kisi++; kisiYaz(); kisiElle=true; } };
 
@@ -9178,6 +9303,7 @@
         html=satir("geceler",'<span class="bdEt">'+esc(cev("Belgeden"))+"</span> "+esc(cev(belgeUc.gece+" gece konaklama")),U.geceler,false);
         belgeUc.ekler.forEach(function(e){ html+='<div class="ucSatir"><span class="ucAd">'+esc(e.ad)+'</span><span class="ucDeger">'+para(e.tutar)+"</span></div>"; });
         html+='<div class="ucCizgi"></div><div class="ucSatir ucToplam ucBelgeTop"><span class="ucAd">'+esc(cev("Toplam"))+'</span><span class="ucDeger">'+para(konaklama())+"</span></div>";
+        if(belgeUc.toplam!=null && Math.round(konaklama())!==Math.round(belgeUc.toplam)) html+='<div class="ucBelgeNot"></div>';
         if(U.dep || acik.dep) html+=satir("dep",esc(cev("Hasar depozitosu"))+' <span class="muted">'+esc(cev("(çıkışta iade)"))+"</span>",U.dep,false);
       } else {
       var gAd = (tekFiyat && !h.eksik) ? cev(g+" gece")+" × "+para(tekFiyat) : cev(g+" gece");
@@ -9192,6 +9318,7 @@
       }
       if(U.dep || acik.dep) html+='<div class="sm muted" id="f-depNot" style="margin-top:.25rem">'+esc(cev(para(U.dep)+" depozito çıkışta iade edilir."))+"</div>";
       el.innerHTML=html.replace(/(\d)[ \u00a0]₺/g,"$1&nbsp;₺");   // 40.8: ₺ sayıya bitişik
+      belgeTopKontrol(el);
       // 51.8: "Değiştir" açılırken ölçüm yok (önceki sınıflar geçerli; klavye gelirken zorunlu yerleşim olmasın)
       if(olcme===false) ikonlariYerlestir(el); else if(olcme==="sonra"){ ikonlariYerlestir(el); requestAnimationFrame(function(){ ucDarAyar(el); }); } else ucDarAyar(el);
       Array.prototype.forEach.call(el.querySelectorAll("[data-ud]"),function(bt){
@@ -9220,6 +9347,15 @@
         });
       });
     };
+    // 59.2: belgedeki toplam formdakiyle (konaklama + ek ücret) tutmuyorsa Toplam satırı amber + "Belgede 77.001 ₺"
+    var belgeTopKontrol=function(el){
+      var row=el.querySelector(".ucBelgeTop"); if(!row || !belgeUc) return;
+      var uy=belgeUc.toplam!=null && Math.round(konaklama())!==Math.round(belgeUc.toplam);
+      row.classList.toggle("ucUyari",uy);
+      var nt=el.querySelector(".ucBelgeNot");
+      if(uy && !nt){ nt=document.createElement("div"); nt.className="ucBelgeNot"; row.insertAdjacentElement("afterend",nt); }
+      if(nt){ if(uy) nt.textContent=cev("Belgede")+" "+para(belgeUc.toplam); else nt.remove(); }
+    };
     var toplamTazele=function(){
       var el=document.getElementById("f-ucret"); if(!el) return;
       var s2=el.querySelectorAll(".ucSatir");
@@ -9232,6 +9368,7 @@
         else if(row.classList.contains("ucToplam")) dv.textContent=tl(konaklama());
       });
       var dn=document.getElementById("f-depNot"); if(dn) dn.textContent=cev(para(U.dep)+" depozito çıkışta iade edilir.");
+      belgeTopKontrol(el);
     };
     if(para0){
       if(h.eksik) acik.geceler=true;
@@ -9286,17 +9423,26 @@
     // 49.2 "Belgeden doldur" bağlantısı: boş alanları doldurur; tarih uyuşmazlığında "Belgedekini kullan" yerinde günceller
     var fo0=isim.closest(".overlay");
     belgeBagla({
-      ad:isim, tel:tel0, not:document.getElementById("f-note"), kaynak:"f-kaynak",
+      ad:isim, tel:tel0, not:document.getElementById("f-note"), kaynak:"f-kaynak", pkod:document.getElementById("f-pkod"),
       kisi:{ alan:document.getElementById("f-kisiAz").closest(".field"), elle:function(){ return kisiElle; }, oku:function(){ return kisi; },
         yaz:function(n){ kisi=Math.max(1,Math.min(50,n)); kisiYaz(); } },
       tutar:para0 ? { alan:document.getElementById("f-ucret"), elle:function(){ return ucretElle || !!t.teklif; }, oku:konaklama,
         yaz:function(n){ belgeToplam=n; U.geceler=Math.max(0,n-U.ek); acik.geceler=false; kartCiz(); kalanYaz(); },
-        // 52.3: belge dökümü (konaklama, ek ücretler, depozito) uygulamanın hesabının yerine
+        // 52.3: belge dökümü (konaklama, ek ücretler, depozito) uygulamanın hesabının yerine.
+        // 59.1: elle yazılmış / teklif fiyatı varsa önceki tutar "Önceden: … · Geri al" ile geri alınabilir
         belge:function(d){
           var ekT=d.ekler.reduce(function(a,e){ return a+e.tutar; },0);
-          belgeUc={gece:d.gece||g, ekler:d.ekler}; belgeToplam=d.konaklama+ekT;
+          var once={g:U.geceler, ek:U.ek, dep:U.dep, uc:belgeUc, bt:belgeToplam, elle:ucretElle, ad:belgeEkAd};
+          var eskiYazi=(ucretElle || t.teklif) && konaklama() ? para(konaklama()) : null;
+          var ayni=belgeUc && Math.round(konaklama())===Math.round(d.konaklama+ekT) && (d.depozito==null || Math.round(U.dep)===Math.round(d.depozito));
+          belgeUc={gece:d.gece||g, ekler:d.ekler, toplam:d.toplam!=null?d.toplam:null}; belgeToplam=d.konaklama+ekT; belgeEkAd=d.ekAd||"";
           U.geceler=d.konaklama; U.ek=ekT; if(d.depozito!=null) U.dep=d.depozito;
           acik={}; kartCiz(); kalanYaz();
+          var say=1+(d.ekler.length?1:0)+(d.depozito!=null?1:0);
+          if(ayni) return {say:say, degisen:[]};
+          return {say:say, degisen:[{ alan:document.getElementById("f-ucret"), kontrol:true, eski:eskiYazi,
+            geri:function(){ U.geceler=once.g; U.ek=once.ek; U.dep=once.dep; belgeUc=once.uc; belgeToplam=once.bt; ucretElle=once.elle; belgeEkAd=once.ad;
+              acik={}; kartCiz(); kalanYaz(); } }]};
         } } : null,
       kapora:para0 ? { alan:document.getElementById("f-kaporaSw").closest(".anahtar"), oku:function(){ return kaporaAcik ? sayi(document.getElementById("f-odenen").value) : 0; },
         yaz:function(n){
@@ -9338,6 +9484,7 @@
       var ra=basAlt(fo.querySelector(".sheet"));
       if(ra) ra.appendChild(kh); else fo.querySelector(".sheet .head").insertAdjacentElement("afterend",kh);
     }
+    if(fo) fo._rezForm={kaydet:function(){ btn.click(); }};   // 59.6
     if(t.dis && fo) fo._kapatSor=function(){
       var od0=document.getElementById("f-odenen");
       return !!(isim.value.trim() || document.getElementById("f-phone").value.trim() || document.getElementById("f-note").value.trim() || (od0 && sayi(od0.value)));
@@ -9350,6 +9497,7 @@
         people:document.getElementById("f-people").value||"",
         phone:document.getElementById("f-phone").value.trim(),
         note:document.getElementById("f-note").value.trim(),
+        platformKodu:document.getElementById("f-pkod").value.trim().slice(0,60),   // 59.3
         // Bakıcı tutar göndermez; tutarı veritabanı gecelik fiyatlardan hesaplar
         tutar:para0?U.geceler:0,
         ekUcret:para0?U.ek:0,
@@ -9357,10 +9505,12 @@
         odenen:0, odemeler:[] };
       // depozito bu rezervasyon için sabitlenir (villa ayarı sonra değişse de)
       if(para0) yeni.depozito={tutar:U.dep};
+      if(para0 && belgeUc && U.ek && belgeEkAd) yeni.ekUcretAd=belgeEkAd;   // 59.2
+      if(!yeni.platformKodu) delete yeni.platformKodu;
       // 32.6: dış takvim özelliği açıksa önce kontrol listesi; sonuç uygunsa bitir() ile kayıt
       var bitir=function(disKontrol){
       if(disKontrol && disKontrol!=="tamam") yeni.disKontrol=disKontrol;
-      if(fo) fo._kapatSor=null;
+      if(fo){ fo._kapatSor=null; fo._rezForm=null; fo._belgeDoldu=false; }
       var ayni=v.rez.filter(function(x){ return x.id===yeni.id; })[0];   // 33.2: sunucunun oluşturduğu satır yenilemeyle gelmiş olabilir
       if(ayni) Object.assign(ayni,yeni); else v.rez.push(yeni);
       var ilk=(para0 && kaporaAcik)?sayi(document.getElementById("f-odenen").value):0;
@@ -9764,44 +9914,71 @@
     var s=el.querySelector(".secili");
     if(s) try{ var sx=s.getBoundingClientRect(), ex=el.getBoundingClientRect(); if(sx.right>ex.right-8 || sx.left<ex.left) el.scrollLeft+=sx.left-ex.left-16; }catch(e){}
   }
+  // 59.1–59.4: belgedeki bilgi alana YAZILIR (yeni formda da, eşleşen kaydı güncelleyen "düzenle" formunda da). Alanın önceki dolu
+  // değeri altında küçük gri satırda kalır: "Önceden: x · Geri al" (Geri al o alanı eski değerine döndürür). Belgede olmayan alanlar
+  // olduğu gibi kalır. Değişen alanlar 1,5 sn açık yeşil yanıp söner; emin olunmayanlar amber kenar + "kontrol edin" ile işaretli kalır.
+  // Doldurunca form doldurulan ilk alana ≈400 ms kayar (hareket azaltılmışsa anında); başlığın altında yeşil şerit:
+  // "Belgeden 9 bilgi dolduruldu · Kontrol edip Kaydet'e basın". Kaydedilmemiş belge doldurması "değişiklik" sayılır (59.6).
+  // Formun verdiği ek bağlantılar: pkod (Platform rezervasyon no. alanı) · kayitli (var olan kaydın formu: dolu değerler gerçektir) ·
+  // tarih.alan (tarih satırı; kaydırma hedefi) · odenen() (kayıtta alınmış ödeme)
   function belgeUygula(a,A,secenek){
-    var kok=A.kok.closest(".sheet")||document;
-    // 52.4: belge tarihleri geçmişteyse önce sorulur (yanlış belge olabilir); "Yine de kullan" demeden hiçbir alan dolmaz
+    var kok=A.kok.closest(".sheet")||document, fo=A.kok.closest(".overlay");
+    // 52.4: belge tarihleri geçmişteyse önce sorulur (yanlış belge olabilir); "Doldur" demeden hiçbir alan dolmaz (59.5)
     var bugunK=fmt(today), sonTarih=a.cikis_tarihi||a.giris_tarihi;
     if(!(secenek && secenek.onayli) && sonTarih && sonTarih<bugunK){
       var s0=document.getElementById("bd-sonuc");
       s0.innerHTML='<div class="bdUyari" role="alert"><div>'+esc(cev("Belgedeki tarihler geçmişte ("+belgeAralik(a.giris_tarihi,a.cikis_tarihi,true)+"). Yanlış belge olabilir."))+"</div>"+
-        '<div class="bdDugmeler"><button type="button" class="big" id="bd-gecmisKullan">'+esc(cev("Yine de kullan"))+"</button>"+
+        '<div class="bdDugmeler"><button type="button" class="big" id="bd-gecmisKullan">'+esc(cev("Doldur"))+"</button>"+
         '<button type="button" class="big ghost" id="bd-gecmisVaz">'+esc(cev("Vazgeç"))+"</button></div></div>";
       document.getElementById("bd-gecmisKullan").onclick=function(){ belgeUygula(a,A,{onayli:true}); };
       document.getElementById("bd-gecmisVaz").onclick=function(){ s0.innerHTML=""; };
       titret("belge_hata"); rhBildir("belge:okundu");
       return;
     }
-    Array.prototype.forEach.call(kok.querySelectorAll(".belgeFark, .belgeKontrol"),function(e){ e.remove(); });
+    var bos=!["misafir_adi","telefon","yetiskin","cocuk","giris_tarihi","cikis_tarihi","toplam_tutar","alinan_odeme","kaynak","not","rezervasyon_kodu","konaklama_tutari","kalan_odeme","platformdan_gelecek"]
+      .some(function(k){ return a[k]!=null && a[k]!==""; });
+    if(bos) return belgeHata(A,cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
+    Array.prototype.forEach.call(kok.querySelectorAll(".belgeFark, .belgeKontrol, .belgeOnce"),function(e){ e.remove(); });
+    Array.prototype.forEach.call(kok.querySelectorAll(".belgeEmin"),function(e){ e.classList.remove("belgeEmin"); });
     var emin={}; (a.emin_olunmayanlar||[]).forEach(function(k){ emin[k]=1; });
-    var n=0, farkSay=0;
+    var n=0, farkSay=0, degisen=[];
     var LAB=".eyebrow, .ttAd, .ucAd, .kanalBaslik";
     var isaretle=function(el,kontrol){
       if(!el) return;
-      // 51.8: vurgu bitince yalnız ::after kalkar; konum / katman (bdKap) kalır: kaydırırken alanlar yeniden yerleşmez
-      if(el.classList.contains("belgeDoldu")){ el.classList.remove("belgeDoldu"); void el.offsetWidth; }
-      el.classList.add("bdKap"); el.classList.add("belgeDoldu");
-      setTimeout(function(){ el.classList.remove("belgeDoldu"); },2800);
-      if(kontrol){
+      if(degisen.indexOf(el)<0) degisen.push(el);
+      el.classList.add("bdKap");
+      if(kontrol && !el.classList.contains("belgeEmin")){
+        el.classList.add("belgeEmin");
         var lab=el.querySelector(LAB) || (el.classList.contains("anahtar") ? el.firstElementChild : el);
-        lab.insertAdjacentHTML("beforeend",'<span class="belgeKontrol">'+esc(cev("kontrol edin"))+"</span>");
+        if(!lab.querySelector(".belgeKontrol")) lab.insertAdjacentHTML("beforeend",'<span class="belgeKontrol">'+esc(cev("kontrol edin"))+"</span>");
         var uk=lab.closest && lab.closest(".ucretKart"); if(uk) requestAnimationFrame(function(){ ucDarAyar(uk); });   // 52.3: etiket eklenince yeniden ölç
-        el.addEventListener("input",function(){ var k=el.querySelector(".belgeKontrol"); if(k) k.remove(); },{once:true});
+        el.addEventListener("input",function(){ var k=el.querySelector(".belgeKontrol"); if(k) k.remove(); el.classList.remove("belgeEmin"); },{once:true});
       }
+    };
+    // "Önceden: x · Geri al" (tablodaki satırda satırın altında, alanda alanın altında)
+    var onceSatir=function(el,eskiYazi,geri){
+      if(!el || eskiYazi==null || eskiYazi==="") return;
+      var d=document.createElement("div"); d.className="belgeOnce";
+      d.innerHTML='<span class="boEski"></span><span aria-hidden="true">·</span><button type="button" class="bdGeri">'+esc(cev("Geri al"))+"</button>";
+      d.firstChild.textContent=cev("Önceden")+": "+eskiYazi;
+      d.querySelector("button").onclick=function(){
+        geri(); d.remove(); el.classList.remove("belgeDoldu","belgeEmin");
+        var k=el.querySelector(".belgeKontrol"); if(k) k.remove();
+        titret("secim");
+      };
+      var eski=el.nextElementSibling; while(eski && eski.classList.contains("belgeOnce")){ var x=eski; eski=eski.nextElementSibling; x.remove(); }
+      el.insertAdjacentElement("afterend",d);
     };
     var fark=function(el,metin){ if(!el) return; var d=document.createElement("div"); d.className="belgeFark"; d.textContent=metin; el.insertAdjacentElement("afterend",d); farkSay++; };
     var ayni=function(x,y){ var t=function(z){ return String(z).toLocaleLowerCase("tr").replace(/\s+/g," ").trim(); }; return t(x)===t(y); };
     var yaziAlan=function(inp,deger,k,esit){
       if(!inp || deger==null || deger==="") return;
-      var alan=inp.closest(".field")||inp.parentNode, simdi=inp.value.trim();
-      if(!simdi){ inp.value=deger; inp.dispatchEvent(new Event("input",{bubbles:true})); isaretle(alan,emin[k]); n++; }
-      else if(!(esit||ayni)(simdi,deger)) fark(alan,cev("Belgede")+": "+deger);
+      var alan=inp.closest(".field")||inp.parentNode, eski=inp.value.trim();
+      n++;
+      if(eski && (esit||ayni)(eski,deger)) return;   // zaten aynı: sayılır, işaretlenmez
+      inp.value=deger; inp.dispatchEvent(new Event("input",{bubbles:true}));
+      isaretle(alan,emin[k]);
+      if(eski) onceSatir(alan,eski,function(){ inp.value=eski; inp.dispatchEvent(new Event("input",{bubbles:true})); });
     };
     yaziAlan(A.ad,a.misafir_adi,"misafir_adi");
     yaziAlan(A.tel,a.telefon,"telefon",function(x,y){ return String(x).replace(/\D/g,"").slice(-10)===String(y).replace(/\D/g,"").slice(-10); });
@@ -9809,45 +9986,74 @@
     if(A.kisi && (a.yetiskin!=null || a.cocuk!=null)){
       var ks=(+a.yetiskin||0)+(+a.cocuk||0);
       if(ks>0){
-        if(!A.kisi.elle()){ A.kisi.yaz(ks); isaretle(A.kisi.alan,emin.yetiskin||emin.cocuk); n++; }
-        else if(A.kisi.oku()!==ks) fark(A.kisi.alan,cev("Belgede")+": "+cev(ks+" kişi"));
+        var eskiK=A.kisi.oku(), kElle=A.kisi.elle();
+        n++;
+        if(eskiK!==ks){
+          A.kisi.yaz(ks); isaretle(A.kisi.alan,emin.yetiskin||emin.cocuk);
+          if(kElle && eskiK) onceSatir(A.kisi.alan,cev(eskiK+" kişi"),function(){ A.kisi.yaz(eskiK); });
+        }
       }
     }
-    // kaynak: kilitli (dış takvim bloğu) ise dokunulmaz
+    // kaynak: kilitli (dış takvim bloğu) ise dokunulmaz, yalnız fark notu
     var kn=A.kaynak && document.getElementById(A.kaynak);
-    if(kn && a.kaynak && KANAL[a.kaynak] && !kn.classList.contains("kilitli") && kanalSecDeger(A.kaynak)!==a.kaynak){
-      var kAlan=document.getElementById(A.kaynak+"-alan");
-      if(!A.kaynakSabit && !kn._elle){ kanalSecYap(A.kaynak,a.kaynak); isaretle(kAlan,emin.kaynak); n++; }
-      else fark(kAlan,cev("Belgede")+": "+cev(KANAL[a.kaynak].ad));
+    if(kn && a.kaynak && KANAL[a.kaynak]){
+      var kAlan=document.getElementById(A.kaynak+"-alan"), eskiKn=kanalSecDeger(A.kaynak);
+      if(eskiKn===a.kaynak) n++;
+      else if(kn.classList.contains("kilitli")) fark(kAlan,cev("Belgede")+": "+cev(KANAL[a.kaynak].ad));
+      else {
+        kanalSecYap(A.kaynak,a.kaynak); isaretle(kAlan,emin.kaynak); n++;
+        if(eskiKn && KANAL[eskiKn] && (A.kayitli || kn._elle)) onceSatir(kAlan,cev(KANAL[eskiKn].ad),function(){ kanalSecYap(A.kaynak,eskiKn); });
+      }
     }
     // para: TRY değilse çevrilmez, alana yazılmaz; yalnız not
     var pb=a.para_birimi||"TRY";
     var paraYaz=function(x,birim){ return birim==="TRY" ? para(x) : binlik(Math.round(x))+" "+birim; };
-    // 52.3: belgedeki döküm (konaklama + ek ücretler + depozito) formun kendi hesabının yerine geçer; tutarlar hep "kontrol edin"
+    // 59.2: konaklama = konaklama_tutari (yoksa toplam − ek ücretler) · ek ücret = ek_ucretler toplamı, adı "Temizlik + Havlu" ·
+    // depozito ayrı (toplamın dışında) · belgedeki toplam formda karşılaştırılır (tutmazsa toplam satırı amber + "Belgede X ₺")
     var ekler=(a.ek_ucretler||[]).filter(function(e){ return e && e.tutar>0; }), ekTop=ekler.reduce(function(t,e){ return t+e.tutar; },0);
     var konak = a.konaklama_tutari!=null ? a.konaklama_tutari : (a.toplam_tutar!=null ? Math.max(0,a.toplam_tutar-ekTop) : null);
     var belgeToplami = a.toplam_tutar!=null ? a.toplam_tutar : (konak!=null ? konak+ekTop : null);
     var bGece = a.gece || (a.giris_tarihi && a.cikis_tarihi ? Math.round((parse(a.cikis_tarihi)-parse(a.giris_tarihi))/86400000) : null);
     if(A.tutar && belgeToplami!=null && belgeToplami>0){
       if(pb!=="TRY") fark(A.tutar.alan,cev("Belgede "+paraYaz(belgeToplami,pb)+" yazıyor."));
-      else if(!A.tutar.elle()){
-        if(A.tutar.belge && konak!=null) A.tutar.belge({gece:bGece, konaklama:konak, ekler:ekler, depozito:a.depozito});
-        else A.tutar.yaz(belgeToplami);
-        isaretle(A.tutar.alan,true); n++;
+      else if(A.tutar.belge && konak!=null){
+        var tb=A.tutar.belge({gece:bGece, konaklama:konak, ekler:ekler, ekAd:ekUcretAdi(ekler), depozito:a.depozito, toplam:a.toplam_tutar})||{};
+        n+=tb.say||0;
+        (tb.degisen||[]).forEach(function(d){ isaretle(d.alan,d.kontrol); if(d.eski) onceSatir(d.alan,d.eski,d.geri); });
+      } else {
+        var eskiT=A.tutar.oku(), tElle=A.tutar.elle();
+        n++;
+        if(Math.round(eskiT)!==Math.round(belgeToplami)){
+          A.tutar.yaz(belgeToplami); isaretle(A.tutar.alan,true);
+          if(tElle && eskiT) onceSatir(A.tutar.alan,para(eskiT),function(){ A.tutar.yaz(eskiT); });
+        }
       }
-      else if(Math.round(A.tutar.oku())!==Math.round(belgeToplami)) fark(A.tutar.alan,cev("Belgede")+": "+para(belgeToplami));
     }
     if(a.alinan_odeme!=null && a.alinan_odeme>0 && (A.kapora || A.kaporaNotYeri)){
       var kpYer=A.kapora ? A.kapora.alan : A.kaporaNotYeri;
       if(pb!=="TRY") fark(kpYer,cev("Belgede alınan ödeme "+paraYaz(a.alinan_odeme,pb)+" yazıyor."));
-      else if(!A.kapora) fark(kpYer,cev("Belgede alınan ödeme "+para(a.alinan_odeme)+" yazıyor. Ödemeler'den ekleyebilirsiniz."));
-      else if(!A.kapora.oku()){ A.kapora.yaz(a.alinan_odeme); isaretle(A.kapora.alan,emin.alinan_odeme); n++; }
-      else if(Math.round(A.kapora.oku())!==Math.round(a.alinan_odeme)) fark(kpYer,cev("Belgede alınan ödeme "+para(a.alinan_odeme)+" yazıyor."));
+      else if(!A.kapora){
+        // kayıtta zaten alınmış görünüyorsa not yok
+        if(!(A.odenen && A.odenen()>=a.alinan_odeme)) fark(kpYer,cev("Belgede alınan ödeme "+para(a.alinan_odeme)+" yazıyor. Ödemeler'den ekleyebilirsiniz."));
+      } else {
+        var eskiKp=A.kapora.oku(); n++;
+        if(Math.round(eskiKp)!==Math.round(a.alinan_odeme)){
+          A.kapora.yaz(a.alinan_odeme); isaretle(A.kapora.alan,emin.alinan_odeme);
+          if(eskiKp) onceSatir(A.kapora.alan,para(eskiKp),function(){ A.kapora.yaz(eskiKp); });
+        }
+      }
     }
-    // not: rezervasyon kodu, giriş saati, bebek, evcil hayvan, özel istek
-    var np=[];
-    if(a.rezervasyon_kodu) np.push(cev("Kod")+" "+a.rezervasyon_kodu);
-    // 52.3: ödeme planı (kaydedilecek ayrı sütun yok: nota yazılır, PROJE_DURUMU'nda veritabanı önerisi)
+    // 59.3: platformun rezervasyon numarası kendi alanına
+    if(A.pkod && a.rezervasyon_kodu) yaziAlan(A.pkod,String(a.rezervasyon_kodu).trim(),"rezervasyon_kodu",function(x,y){
+      return String(x).replace(/\s+/g,"").toLocaleUpperCase("tr")===String(y).replace(/\s+/g,"").toLocaleUpperCase("tr"); });
+    // 59.3: nota yalnız gerçek not: özel istek, varış saati, bebek, evcil hayvan. Kod, ücret, tarih, kişi sayısı ve ödeme planı YAZILMAZ.
+    var notM=belgeNotTemizle(a.not,a), np=[];
+    if(a.giris_saati && a.giris_saati!==GIRIS) np.push(cev("Varış saati")+" "+a.giris_saati);   // olağan giriş saatiyse yazılmaz
+    if(+a.bebek>0 && !/bebe/i.test(notM)) np.push(cev(a.bebek+" bebek"));
+    if(+a.evcil>0 && !/evcil|köpek|kopek|kedi/i.test(notM)) np.push(cev(a.evcil+" evcil hayvan"));
+    if(notM) np.push(notM);
+    if(np.length) yaziAlan(A.not,np.join(" · "),"not");
+    // ödeme planı (kalan / platformdan gelecek): yalnız bilgi kutusunda gösterilir
     var odemeL=[];
     if(pb==="TRY"){
       var kanalDen=(a.kaynak && KANAL[a.kaynak] && a.kaynak!=="direkt") ? KANAL[a.kaynak].den : cev("Platformdan");
@@ -9856,28 +10062,17 @@
         odemeL.push(cev((girisMi?"Girişte misafirden alınacak ":"Misafirden alınacak ")+para(a.kalan_odeme))+(a.kalan_odeme_tarihi?" ("+belgeAralik(a.kalan_odeme_tarihi)+")":""));
       }
       if(a.platformdan_gelecek>0) odemeL.push(cev(kanalDen+" gelecek "+para(a.platformdan_gelecek)));
-      if(ekler.length && !(A.tutar && A.tutar.belge)) ekler.forEach(function(e){ np.push(e.ad+" "+para(e.tutar)); });
-      else if(ekler.length) np.push(ekler.map(function(e){ return e.ad+" "+para(e.tutar); }).join(", "));
     }
-    odemeL.forEach(function(x){ np.push(x); });
-    if(a.giris_saati) np.push(cev("Giriş saati")+" "+a.giris_saati);
-    if(+a.bebek>0) np.push(cev(a.bebek+" bebek"));
-    if(+a.evcil>0) np.push(cev(a.evcil+" evcil hayvan"));
-    if(a.not) np.push(a.not);
-    yaziAlan(A.not,np.join(" · "),"not");
-    // tarih uyuşmazlığı: tarihler kendiliğinden değiştirilmez
+    // tarih uyuşmazlığı: tarihler kendiliğinden değiştirilmez ("Belgedekini kullan")
     var s=document.getElementById("bd-sonuc"), html="", tg=a.giris_tarihi, tc=a.cikis_tarihi, uyusmaz=false;
     if(A.tarih && (tg || tc)){
       var sg=A.tarih.giris(), sc=A.tarih.cikis();
       uyusmaz=!!((tg && tg!==sg) || (tc && tc!==sc));
+      if(!uyusmaz) n+=(tg?1:0)+(tc?1:0);
     }
-    var bos=!["misafir_adi","telefon","yetiskin","cocuk","giris_tarihi","cikis_tarihi","toplam_tutar","alinan_odeme","kaynak","not","rezervasyon_kodu","konaklama_tutari","kalan_odeme","platformdan_gelecek"]
-      .some(function(k){ return a[k]!=null && a[k]!==""; });
-    if(bos) return belgeHata(A,cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
-    if(n) html+='<div class="bdOzet">'+ikon("tik-daire",{boy:20})+"<span>"+esc(cev("Belgeden "+n+" bilgi alındı. Kontrol edip Kaydet'e basın."))+"</span></div>";
-    else html+='<div class="bdOzet">'+ikon("bilgi-i",{boy:20})+"<span>"+esc(cev(farkSay||uyusmaz ? "Formdaki bilgiler korundu. Belgedeki farklar notla gösterildi." : "Belgedeki bilgiler formdakilerle aynı."))+"</span></div>";
+    if(!degisen.length) html+='<div class="bdOzet">'+ikon("bilgi-i",{boy:20})+"<span>"+esc(cev(farkSay||uyusmaz ? "Formdaki bilgiler korundu. Belgedeki farklar notla gösterildi." : "Belgedeki bilgiler formdakilerle aynı."))+"</span></div>";
     if(odemeL.length) html+='<div class="bdOdeme"><div class="bdOdemeBas">'+esc(cev("Belgedeki ödeme planı"))+' <span class="belgeKontrol">'+esc(cev("kontrol edin"))+"</span></div>"+
-      odemeL.map(function(x){ return "<div>"+esc(x)+"</div>"; }).join("")+'<div class="sm muted">'+esc(cev("Not alanına da yazıldı."))+"</div></div>";
+      odemeL.map(function(x){ return "<div>"+esc(x)+"</div>"; }).join("")+"</div>";
     if(uyusmaz){
       // 52.4: yıl her zaman yazılır; yıl belgede yazmıyorsa "kontrol edin"
       html+='<div class="bdUyari" id="bd-tarihUyari" role="alert"><div>'+esc(cev("Belgede "+belgeAralik(tg,tc,true)+", seçili "+belgeAralik(A.tarih.giris(),A.tarih.cikis(),true)+"."))+
@@ -9896,10 +10091,99 @@
       if(h){ document.getElementById("bd-tarihHata").textContent=h; titret("belge_hata"); return; }
       var u=document.getElementById("bd-tarihUyari");
       u.outerHTML='<div class="bdOzet">'+ikon("takvim-tik",{boy:20})+"<span>"+esc(cev("Tarihler belgedekiyle değiştirildi: "+belgeAralik(tg,tc)+"."))+"</span></div>";
+      if(fo) fo._belgeDoldu=true;
+      if(A.tarih.alan) belgeVurgula([A.tarih.alan]);
       titret("secim");
     };
-    titret(n ? "belge_tamam" : "secim");
+    if(degisen.length && fo){
+      fo._belgeDoldu=true;   // 59.6: kaydedilmeden kapatılırken sorulur
+      belgeSerit(fo,cev("Belgeden "+n+" bilgi dolduruldu")+" · "+cev("Kontrol edip Kaydet'e basın"));
+      // ilk doldurulan alan: tarihler (düzenle formunda tarih satırı), yoksa sayfadaki sırayla ilk değişen alan.
+      // Tarih uyuşmuyorsa kaydırılmaz: uyarı ve "Belgedekini kullan" belge kartında görünür kalır.
+      var hedef=null;
+      if(!uyusmaz){
+        if(A.tarih && A.tarih.alan && (tg || tc)) hedef=A.tarih.alan;
+        else degisen.forEach(function(el){ if(!hedef || (hedef.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)) hedef=el; });
+      }
+      belgeKaydir(fo,hedef,function(){ belgeVurgula(degisen); });
+    }
+    titret(degisen.length ? "belge_tamam" : "secim");
     rhBildir("belge:okundu");
+  }
+  // 59.2: "Temizlik Ücreti" + "Havlu" → "Temizlik + Havlu" (satır adı "Ek ücret (Temizlik + Havlu)")
+  function ekUcretAdi(ekler){
+    var l=[];
+    (ekler||[]).forEach(function(e){
+      var ad=String(e && e.ad || "").replace(/\s+/g," ").trim().replace(/\s*(ücreti|ücret|ucreti|ucret|bedeli|fee)$/i,"").trim();
+      if(!ad) return;
+      ad=ad.charAt(0).toLocaleUpperCase("tr")+ad.slice(1);
+      if(l.indexOf(ad)<0) l.push(ad);
+    });
+    return l.join(" + ").slice(0,60);
+  }
+  // 59.3: modelin notuna yine de kod / ücret / tarih / kişi sayısı girdiyse o parçalar atılır (sunucu yeniden yüklenene kadar da)
+  function belgeNotTemizle(not,a){
+    var m=String(not||"").replace(/\s+/g," ").trim(); if(!m) return "";
+    var kod=String((a && a.rezervasyon_kodu) || "").trim();
+    var parca=m.split(/\s*(?:[·;\n]|\.(?=\s))\s*/), kalan=[];
+    parca.forEach(function(p){
+      var t=p.trim().replace(/\.$/,""); if(!t) return;
+      if(kod && t.toLocaleUpperCase("tr").indexOf(kod.toLocaleUpperCase("tr"))>=0) return;
+      if(/(rezervasyon|onay|booking)\s*(kodu|no|numarası|numarasi)|^kod\b/i.test(t)) return;
+      if(/\d[\d.,]*\s*(₺|tl\b|try\b|eur|usd|€|\$|£)/i.test(t) || /(₺|€|\$|£)\s*\d/.test(t)) return;
+      if(/\b\d{1,2}[./-]\d{1,2}([./-]\d{2,4})?\b/.test(t) || /\b\d{1,2}\s+(ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\b/i.test(t)) return;
+      if(/\b\d+\s*(kişi|yetişkin|çocuk|gece|misafir)\b/i.test(t)) return;
+      kalan.push(t);
+    });
+    if(kalan.length===parca.filter(function(p){ return p.trim(); }).length) return m;   // hiçbir şey atılmadıysa aynen
+    return kalan.length ? kalan.join(". ")+"." : "";
+  }
+  // 59.4: başlığın altında yeşil şerit (yapışkan başlığın içinde: form kayınca da görünür)
+  function belgeSerit(fo,metin){
+    var b=fo && fo.querySelector(".sheetBas"); if(!b) return;
+    var s=b.querySelector(".bdSerit");
+    if(!s){ s=document.createElement("div"); s.className="bdSerit"; s.setAttribute("role","status"); b.appendChild(s); }
+    s.innerHTML=ikon("tik-daire",{boy:18})+"<span></span>"; s.lastChild.textContent=metin;
+    fo.style.setProperty("--basH",(b.offsetHeight+8)+"px");
+  }
+  // 59.4: form ≈400 ms'de (yavaşlayarak) hedef alana kayar; hareket azaltılmışsa anında. Bitince bitti().
+  // Pencere yeni açılıyorsa (belge açılışta uygulanır) önce yerine oturması beklenir; konum dönüşümden etkilenmeyen offsetTop ile.
+  function belgeKaydir(fo,el,bitti){
+    var son=function(){ if(bitti) bitti(); };
+    if(!fo || !el || !el.isConnected){ son(); return; }
+    var sh=fo.querySelector(".sheet"), onceki=null, say=0;
+    var basla=function(){
+      if(!el.isConnected || !fo.isConnected){ son(); return; }
+      var y=0, e=el; while(e && e!==fo){ y+=e.offsetTop; e=e.offsetParent; }
+      var hedef = e===fo ? y-basYuksekligi(fo,el)-12
+        : fo.scrollTop+el.getBoundingClientRect().top-fo.getBoundingClientRect().top-parseFloat(getComputedStyle(fo).borderTopWidth||0)-basYuksekligi(fo,el)-12;
+      hedef=Math.max(0,Math.min(fo.scrollHeight-fo.clientHeight,hedef));
+      var bas=fo.scrollTop, fark=hedef-bas;
+      if(Math.abs(fark)<4){ son(); return; }
+      if(azHareket()){ fo.scrollTop=hedef; son(); return; }
+      var t0=null, sure=400;
+      var adim=function(t){
+        if(t0==null) t0=t;
+        var p=Math.min(1,(t-t0)/sure);
+        fo.scrollTop=bas+fark*(1-Math.pow(1-p,3));
+        if(p<1) requestAnimationFrame(adim); else son();
+      };
+      requestAnimationFrame(adim);
+    };
+    var otur=function(){
+      var t=sh ? sh.getBoundingClientRect().top : 0;
+      if((onceki!==null && Math.abs(t-onceki)<0.5) || ++say>45 || azHareket()){ basla(); return; }
+      onceki=t; requestAnimationFrame(otur);
+    };
+    requestAnimationFrame(otur);
+  }
+  // 59.1: değişen alanlar 1,5 sn açık yeşil (zemin ayrı katmanda, yalnız saydamlıkla söner)
+  function belgeVurgula(l){
+    (l||[]).forEach(function(el){
+      if(!el || !el.isConnected) return;
+      el.classList.add("bdKap"); el.classList.remove("belgeDoldu"); void el.offsetWidth; el.classList.add("belgeDoldu");
+      clearTimeout(el._bdT); el._bdT=setTimeout(function(){ el.classList.remove("belgeDoldu"); },1700);
+    });
   }
   // 52.5: çakışma mesajı ve çözüm düğmeleri (#bd-tarihHata yerinde)
   function belgeCakismaGoster(ck,a,A,tg,tc){
@@ -9921,7 +10205,7 @@
     }
     el.innerHTML=h;
     var fo=A.kok.closest(".overlay");
-    var formuBirak=function(){ if(fo){ fo._kapatSor=null; fo._formIlk=null; } };
+    var formuBirak=function(){ if(fo){ fo._kapatSor=null; fo._formIlk=null; fo._rezForm=null; fo._belgeDoldu=false; } };
     var b1=document.getElementById("bd-onaEkle");
     if(b1) b1.onclick=function(){
       // var olan kaydı güncelleyen form belgeyle dolu açılır (yeni kayıt açılmaz, çift rezervasyon olmaz); kaydetmeyi kullanıcı yapar
@@ -9956,9 +10240,11 @@
       var h=gor ? '<button type="button" class="maKart belgeGiris" data-bg="'+x[1]+'">'+
         '<span class="maKartIk">'+ikon("sihirli",{boy:24})+"</span>"+
         '<span class="maKartMetin"><span class="maKartBas">'+esc(cev("Belgeden rezervasyon ekle"))+"</span>"+
-        '<span class="maKartAlt">'+esc(cev("PDF, ekran görüntüsü ya da mesaj"))+"</span></span>"+ikon("sag",{boy:20})+"</button>" : "";
+        '<span class="maKartAlt">'+esc(cev("PDF, ekran görüntüsü ya da mesaj"))+"</span></span>"+ikon("sag",{boy:20})+"</button>"+
+        (paylasIpucuGorur() ? '<button type="button" class="bgPaylasLink">'+esc(cev("WhatsApp'tan tek dokunuşla göndermek için"))+"</button>" : "") : "";   // 59.7
       if(yer._h!==h){ yer.innerHTML=h; yer._h=h; }
       var b=yer.firstChild; if(b) b.onclick=belgeAnaAc;
+      var pl=yer.querySelector(".bgPaylasLink"); if(pl) pl.onclick=function(){ paylasRehberAc(false); };
     });
     // 53.4: hiç rezervasyon girilmemiş hesapta Villalar'daki düğme bir kez hafifçe vurgulanır
     var ab=document.querySelector("#anaBelgeYer .belgeGiris");
@@ -9975,11 +10261,76 @@
         : "Platformun gönderdiği PDF'i, ekran görüntüsünü ya da misafirin mesajını seçin. Villayı ve tarihleri belgeden bulalım; kaydetmeden önce siz kontrol edin."))+"</p>"+
       belgeHTML());
     o.querySelector(".sheet").classList.add("belgeAna");
-    var A={ana:true, sonuc:function(a){ belgeEslesmeGoster(a); }};
+    var A={ana:true, sonuc:function(a){
+      belgeEslesmeGoster(a);
+      if(gelen){ var l=document.querySelectorAll(".overlay:not(.kapaniyor) .sheet"); paylasIpucuEkle(l[l.length-1]); }   // 59.7
+    }};
     belgeBagla(A);
     rhSoru(REHBER.belgeAna);
     if(gelen){ belgeOnay(function(){ gelen(A); }); return; }   // 54: paylaşılan belge: onaydan sonra doğrudan okunur
     // 56.1: seçenekler zaten açık; ilk kullanım onayı ilk seçeneğe dokununca çıkar
+  }
+  // ================= 59.7 PAYLAŞIM LİSTESİNDE ÖNE ALMA =================
+  // iPhone uygulamaların paylaşım listesindeki sırasını değiştirmeye izin vermiyor; kullanıcı Villa Takvimim'i kendisi Favoriler'e
+  // ekleyebilir. "Belgeden rezervasyon ekle" kartının altındaki bağlantı (yalnız iPhone uygulamasında) 3 adımlık resimli pencereyi açar.
+  // Çizimler basit, uygulamanın renkleriyle (gerçek ekran görüntüsü / Apple görseli değil). İlk kez paylaşımla belge gelince bir kez ipucu.
+  function paylasIpucuGorur(){ return document.documentElement.classList.contains("native-ios"); }
+  function paylasCizim(n){
+    var y=function(x,yy,t,ek){ return '<text x="'+x+'" y="'+yy+'" '+(ek||"")+' font-size="11" fill="#101613">'+esc(cev(t))+"</text>"; };
+    var kap='<svg class="prCizim" viewBox="0 0 280 112" role="img" aria-hidden="true"><rect x="1" y="1" width="278" height="110" rx="14" fill="#F1F5F3"/>';
+    if(n===1) return kap+
+      '<rect x="16" y="16" width="134" height="60" rx="12" fill="#fff" stroke="#D9DFDB"/>'+
+      '<rect x="28" y="28" width="26" height="36" rx="4" fill="#FCE8EC" stroke="#9B2C4A" stroke-width="1.5"/>'+
+      '<text x="41" y="50" font-size="8" font-weight="700" text-anchor="middle" fill="#9B2C4A">PDF</text>'+
+      '<rect x="62" y="33" width="74" height="7" rx="3.5" fill="#C9D1CC"/><rect x="62" y="47" width="50" height="7" rx="3.5" fill="#E3E8E5"/>'+
+      '<circle cx="98" cy="70" r="16" fill="#0B5B57" opacity=".12"/><circle cx="98" cy="70" r="7.5" fill="#0B5B57" opacity=".4"/>'+
+      '<rect x="164" y="12" width="102" height="88" rx="12" fill="#fff" stroke="#D9DFDB"/>'+
+      y(178,34,"Yanıtla")+'<line x1="164" y1="43" x2="266" y2="43" stroke="#E3E8E5"/>'+
+      y(178,61,"İlet")+'<line x1="164" y1="70" x2="266" y2="70" stroke="#E3E8E5"/>'+
+      '<rect x="168" y="73" width="94" height="23" rx="7" fill="#E3EFEC"/>'+y(178,89,"Paylaş",'font-weight="700"').replace('fill="#101613"','fill="#0B5B57"')+
+      '<path d="M246 79v9m-4-5 4-4 4 4" fill="none" stroke="#0B5B57" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if(n===2) return kap+
+      '<rect x="176" y="10" width="90" height="26" rx="13" fill="#fff" stroke="#0B5B57" stroke-width="2"/>'+
+      '<text x="221" y="27" font-size="11" font-weight="700" text-anchor="middle" fill="#0B5B57">'+esc(cev("Düzenle"))+"</text>"+
+      [30,80,130,180].map(function(x,i){ return '<circle cx="'+x+'" cy="66" r="17" fill="'+["#C9D1CC","#D9DFDB","#C9D1CC","#D9DFDB"][i]+'"/>'+
+        '<rect x="'+(x-14)+'" y="90" width="28" height="6" rx="3" fill="#D9DFDB"/>'; }).join("")+
+      '<circle cx="236" cy="66" r="19" fill="#fff" stroke="#0B5B57" stroke-width="2.5"/>'+
+      '<circle cx="228" cy="66" r="2.2" fill="#101613"/><circle cx="236" cy="66" r="2.2" fill="#101613"/><circle cx="244" cy="66" r="2.2" fill="#101613"/>'+
+      '<text x="236" y="99" font-size="10" text-anchor="middle" fill="#101613">'+esc(cev("Diğer"))+"</text>"+
+      '<path d="M236 45c0-3 0-5 0-7" fill="none" stroke="#0B5B57" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 3"/></svg>';
+    return kap+
+      '<text x="16" y="24" font-size="11" font-weight="700" fill="#5F6A64">'+esc(cev("Favoriler"))+"</text>"+
+      '<rect x="12" y="32" width="256" height="32" rx="9" fill="#fff" stroke="#D9DFDB"/>'+
+      '<circle cx="31" cy="48" r="9" fill="#1E8E3E"/><path d="M31 43.5v9m-4.5-4.5h9" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'+
+      '<rect x="48" y="38" width="20" height="20" rx="5" fill="#0B5B57"/><rect x="52" y="44" width="12" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="1.4"/>'+
+      '<line x1="52" y1="47" x2="64" y2="47" stroke="#fff" stroke-width="1.2"/>'+
+      '<text x="76" y="52" font-size="12" font-weight="600" fill="#101613">Villa Takvimim</text>'+
+      '<rect x="12" y="70" width="256" height="32" rx="9" fill="#fff" stroke="#E3E8E5" opacity=".8"/>'+
+      '<circle cx="31" cy="86" r="9" fill="#D9DFDB"/><rect x="48" y="76" width="20" height="20" rx="5" fill="#E3E8E5"/>'+
+      '<rect x="76" y="82" width="70" height="8" rx="4" fill="#E3E8E5"/></svg>';
+  }
+  function paylasRehberAc(katman){
+    var adim=function(n,metin){ return '<div class="prAdim"><span class="prNo" aria-hidden="true">'+n+'</span><p class="prMetin">'+metin+"</p>"+paylasCizim(n)+"</div>"; };
+    var b=function(t){ return "<b>"+esc(cev(t))+"</b>"; };
+    perde('<div class="head"><h2>'+esc(cev("WhatsApp'tan tek dokunuşla"))+"</h2>"+kapatBtn()+"</div>"+
+      '<p class="sm muted prGiris">'+esc(cev("iPhone, paylaşım listesindeki uygulama sırasını değiştirmemize izin vermiyor. Bir kez Favoriler'e eklerseniz Villa Takvimim hep en başta görünür."))+"</p>"+
+      adim(1,esc(cev("WhatsApp'ta belgeye uzun basın"))+" → "+b("Paylaş")+".")+
+      adim(2,esc(cev("Uygulama sırasının sonundaki"))+" "+b("Diğer (•••)")+" → "+esc(cev("sağ üstte"))+" "+b("Düzenle")+".")+
+      adim(3,esc(cev("Villa Takvimim'in yanındaki yeşil"))+" "+b("+")+" → "+esc(cev("Favoriler'e eklenir, artık hep en başta."))+"")+
+      '<button type="button" class="big" data-ik="tik" id="pr-tamam">'+esc(cev("Anladım"))+"</button>",
+      undefined, katman ? {katman:true} : undefined);
+    document.getElementById("pr-tamam").onclick=function(){ kapat(); };
+  }
+  // ilk kez paylaşımla gelen belge okununca (eşleşme / villa seçimi penceresinde) bir kez
+  function paylasIpucuEkle(sh){
+    if(!sh || !paylasIpucuGorur() || store.get("vt-paylas-ipucu")==="1") return;
+    store.set("vt-paylas-ipucu","1");
+    var d=document.createElement("div"); d.className="paylasIpucu"; d.setAttribute("role","note");
+    d.innerHTML=ikon("bilgi-i",{boy:18})+"<span><span></span> <button type=\"button\" class=\"prNasil\"></button></span>";
+    d.querySelector("span > span").textContent=cev("Bir dahaki sefere daha hızlı: Villa Takvimim'i paylaşım listesinde Favoriler'e ekleyin")+" ·";
+    var nb=d.querySelector(".prNasil"); nb.textContent=cev("Nasıl?");
+    nb.onclick=function(){ paylasRehberAc(true); };
+    sh.appendChild(d);
   }
   // ================= 54 "PAYLAŞ → VILLA TAKVIMIM" =================
   // native.js gelen dosyanın adresini verir. Uygulama hazır olunca (giriş yapılmış, villalar yüklü, açılış perdesi ve açık pencere
@@ -10076,7 +10427,7 @@
           sat(a.kalan_odeme_tarihi && a.kalan_odeme_tarihi!==g ? "Misafirden alınacak" : "Girişte alınacak",a.kalan_odeme>0?tl(a.kalan_odeme):"","kalan_odeme")+
           sat("Kaynak",a.kaynak && KANAL[a.kaynak] ? KANAL[a.kaynak].ad : "","kaynak")+
         "</div></div>"+
-      '<div class="bdDugmeler bgDugmeler"><button type="button" class="big" data-ik="tik" id="bg-evet">'+esc(cev(gecmis?"Yine de doldur":"Evet, doldur"))+"</button>"+
+      '<div class="bdDugmeler bgDugmeler"><button type="button" class="big" data-ik="tik" id="bg-evet">'+esc(cev(gecmis?"Doldur":"Evet, doldur"))+"</button>"+
         '<button type="button" class="big ghost" id="bg-baska">'+esc(cev("Başka villa seç"))+"</button>"+
         '<button type="button" class="big ghost" id="bg-vaz">'+esc(cev("Vazgeç"))+"</button></div>");
     o.querySelector(".sheet").classList.add("belgeEslesme");
@@ -10223,6 +10574,7 @@
       "<h3>"+esc(r.guest)+"</h3>"+kapatBtn()+"</div>"+
       // 33.4: başlığın altında kanal ("Airbnb'den"), rengiyle
       (rezKanal(aktif(),r)?'<div class="kanalSatir" id="d-kanal">'+kanalHap(rezKanal(aktif(),r))+'<span style="color:'+kanal(rezKanal(aktif(),r)).renk+'">'+esc(cev(kanal(rezKanal(aktif(),r)).den))+"</span></div>":"")+
+      (r.platformKodu?'<div class="dPkod" id="d-pkod">'+pkodRozet(aktif(),r)+"</div>":"")+   // 59.3
       // 17.4: en üstte "Ödemeyi al ve misafiri yerleştir" / "Misafir çıktı mı?"
       akisBlok(aktif(),r)+
       '<div class="cols girCikCols">'+
@@ -10647,57 +10999,90 @@
 
   function duzenleSheet(r){
     var v=aktif();
+    var ekAd=r.ekUcretAd||"";   // 59.2: ek ücretin adı ("Temizlik"); satır adı "Ek ücret (Temizlik)"
+    var ekEtiket=function(){ return cev("Ek ücret")+(ekAd?" ("+ekAd+")":""); };
     perde('<div class="head"><h2>Rezervasyonu düzenle</h2>'+kapatBtn()+"</div>"+
       '<div class="sm muted" style="margin:.5rem 0 1.25rem">Tarihleri değiştirirseniz takvim güncellenir. Alınan ödemeler korunur.</div>'+
       belgeHTML()+   // 49.2
-      '<div class="ikili">'+
+      '<div class="ikili" id="dz-tarihler">'+
         '<div class="field"><div class="eyebrow" style="margin-bottom:.375rem">Giriş</div>'+
         tarihInput("dz-bas",r.start)+"</div>"+
         '<div class="field"><div class="eyebrow" style="margin-bottom:.375rem">Çıkış</div>'+
         tarihInput("dz-bit",r.end)+"</div>"+
       "</div>"+
-      alan("dz-guest","Ad soyad","","text",r.guest)+
+      alan("dz-guest","Ad soyad","","text",esc(r.guest||""))+
       kanalSecHTML("dz-kaynak",rezKanal(v,r),dtBagliMi(v,r))+
       alan("dz-people","Kaç kişi","2","number",r.people)+
-      alan("dz-phone","Telefon","İsteğe bağlı","telefon",r.phone)+
-      alan("dz-note","Not","İsteğe bağlı","text",r.note)+
-      // 40.8: tutarlar hizalı tabloda (ad solda, tutar sütunu sağa yaslı, ₺ bitişik), altta canlı Toplam
+      alan("dz-phone","Telefon","İsteğe bağlı","telefon",esc(r.phone||""))+
+      alan("dz-pkod","Platform rezervasyon no.","İsteğe bağlı","text",esc(r.platformKodu||""))+   // 59.3
+      alan("dz-note","Not","İsteğe bağlı","text",esc(r.note||""))+
+      // 40.8: tutarlar hizalı tabloda (ad solda, tutar sütunu sağa yaslı, ₺ bitişik), altta canlı Toplam.
+      // 59.2: Toplam = konaklama + ek ücret; depozito toplamın dışında (çıkışta iade), Toplam'ın altında ayrı satır
       (paraGorur()? (function(){ var k=kalemler(v,r);
-        var gir=function(id,ad,val){ return '<label class="ttSatir" for="'+id+'"><span class="ttAd">'+esc(cev(ad))+'</span><span class="ttDeger">'+
+        var gir=function(id,ad,val){ return '<label class="ttSatir" for="'+id+'"><span class="ttAd">'+ad+'</span><span class="ttDeger">'+
           '<input id="'+id+'" type="tel" inputmode="numeric" autocomplete="off" placeholder="0" value="'+val+'"><span class="ttTl">₺</span></span></label>'; };
         return '<div class="eyebrow" style="margin:.25rem 0 .5rem">'+esc(cev("Tutarlar"))+"</div>"+
           '<div class="tutarTablo" id="dz-tutarlar">'+
-          gir("dz-tutar","Konaklama ücreti",k.geceler?binlik(k.geceler):"")+
-          gir("dz-ek","Ek ücret",k.ek?binlik(k.ek):"")+
-          gir("dz-dep","Depozito",k.dep?binlik(k.dep):"")+
-          '<div class="ttSatir ttToplam"><span class="ttAd">'+esc(cev("Toplam"))+'</span><span class="ttDeger"><span class="ttSonuc" id="dz-toplam"></span><span class="ttTl">₺</span></span></div>'+
-          "</div>"; })() : "")+
+          gir("dz-tutar",esc(cev("Konaklama ücreti")),k.geceler?binlik(k.geceler):"")+
+          gir("dz-ek",'<span id="dz-ekAd">'+esc(ekEtiket())+"</span>",k.ek?binlik(k.ek):"")+
+          '<div class="ttSatir ttToplam" id="dz-toplamSatir"><span class="ttAd">'+esc(cev("Toplam"))+'<span class="ttBelgeTop hide" id="dz-belgeTop"></span></span>'+
+            '<span class="ttDeger"><span class="ttSonuc" id="dz-toplam"></span><span class="ttTl">₺</span></span></div>'+
+          gir("dz-dep",esc(cev("Depozito")),k.dep?binlik(k.dep):"")+
+          "</div>"+
+          '<div class="ttDepNot">'+esc(cev("Depozito toplamın dışında, çıkışta iade edilir."))+"</div>"; })() : "")+
       '<div class="sm warn" id="dz-hata" style="min-height:1.25rem"></div>'+
       '<button class="big" data-ik="tik" id="dz-kaydet">Değişiklikleri kaydet</button>');
     formTakip();   // 40.6: gri alana dokununca kaydedilmemiş değişiklik sorulur
+    var dzO=document.getElementById("dz-kaydet").closest(".overlay");
+    if(dzO) dzO._rezForm={kaydet:function(){ document.getElementById("dz-kaydet").click(); }};   // 59.6
 
     ["dz-tutar","dz-ek","dz-dep"].forEach(function(id){ var e=document.getElementById(id); if(e) sayiBicimle(e); });
-    var dzTop=document.getElementById("dz-toplam");
+    var dzTop=document.getElementById("dz-toplam"), belgeTop=null;
     var dzTopYaz=function(){ if(!dzTop) return;
-      dzTop.textContent=binlik(["dz-tutar","dz-ek","dz-dep"].reduce(function(a,id){ return a+sayi(document.getElementById(id).value); },0))||"0"; };
+      var top=["dz-tutar","dz-ek"].reduce(function(a,id){ return a+sayi(document.getElementById(id).value); },0);
+      dzTop.textContent=binlik(top)||"0";
+      // 59.2: belgedeki toplamla tutmuyorsa amber + "Belgede 77.001 ₺"
+      var uy=belgeTop!=null && Math.round(top)!==Math.round(belgeTop), bt=document.getElementById("dz-belgeTop");
+      document.getElementById("dz-toplamSatir").classList.toggle("ttUyari",uy);
+      bt.classList.toggle("hide",!uy); bt.textContent=uy ? cev("Belgede")+" "+para(belgeTop) : "";
+    };
+    var ekAdYaz=function(){ var e=document.getElementById("dz-ekAd"); if(e) e.textContent=ekEtiket(); };
     if(dzTop){ dzTopYaz(); document.getElementById("dz-tutarlar").addEventListener("input",dzTopYaz); ttDarAyar(document.getElementById("dz-tutarlar")); }
     kanalSecBagla("dz-kaynak");
-    // 49.2 "Belgeden doldur": kayıttaki dolu alanlar kullanıcının yazdığı sayılır (yalnız "Belgede: …" notu)
+    // 49.2 "Belgeden doldur" · 59.1: belge kayıttaki değerleri DEĞİŞTİRİR; eskisi "Önceden: x · Geri al" ile altında kalır
     var dzP=document.getElementById("dz-people"), dzT=document.getElementById("dz-tutar");
     var dzTarih=function(id,val){ var i=document.getElementById(id); i.value=val; i.dispatchEvent(new Event("input",{bubbles:true})); };
     belgeBagla({
       ad:document.getElementById("dz-guest"), tel:document.getElementById("dz-phone"), not:document.getElementById("dz-note"),
-      kaynak:"dz-kaynak", kaynakSabit:true,
+      pkod:document.getElementById("dz-pkod"), kaynak:"dz-kaynak", kayitli:true,
       kisi:{ alan:dzP.closest(".field"), elle:function(){ return !!dzP.value.trim(); }, oku:function(){ return sayi(dzP.value); },
         yaz:function(n){ dzP.value=String(n); dzP.dispatchEvent(new Event("input",{bubbles:true})); } },
       tutar:dzT ? { alan:dzT.closest(".ttSatir"), elle:function(){ return !!sayi(dzT.value); }, oku:function(){ return sayi(dzT.value); },
         yaz:function(n){ dzT.value=binlik(n); dzT.dispatchEvent(new Event("input",{bubbles:true})); },
-        belge:function(d){   // 52.3: konaklama · ek ücret (toplamı) · depozito ayrı alanlarına
-          var yz=function(id,n){ var e=document.getElementById(id); if(e && n!=null){ e.value=n?binlik(n):""; e.dispatchEvent(new Event("input",{bubbles:true})); } };
-          yz("dz-tutar",d.konaklama); yz("dz-ek",d.ekler.reduce(function(a,e){ return a+e.tutar; },0)); if(d.depozito!=null) yz("dz-dep",d.depozito);
+        // 52.3 / 59.2: konaklama · ek ücret (toplamı, adıyla) · depozito ayrı alanlarına; belgede olmayan tutar olduğu gibi kalır
+        belge:function(d){
+          var degisen=[], say=0;
+          var satir=function(id,deger,kontrol,adYeni){
+            var e=document.getElementById(id); if(!e || deger==null) return;
+            say++;
+            var eski=sayi(e.value), eskiAd=ekAd, adDegis=id==="dz-ek" && adYeni!=null && adYeni!==ekAd;
+            if(Math.round(eski)===Math.round(deger) && !adDegis) return;
+            e.value=deger?binlik(deger):""; e.dispatchEvent(new Event("input",{bubbles:true}));
+            if(id==="dz-ek"){ ekAd=adYeni||""; ekAdYaz(); }
+            degisen.push({ alan:e.closest(".ttSatir"), kontrol:kontrol,
+              eski:eski ? para(eski)+(id==="dz-ek" && eskiAd && adDegis ? " ("+eskiAd+")" : "") : null,
+              geri:function(){ e.value=eski?binlik(eski):""; e.dispatchEvent(new Event("input",{bubbles:true})); if(id==="dz-ek"){ ekAd=eskiAd; ekAdYaz(); } } });
+          };
+          belgeTop=d.toplam!=null ? d.toplam : null;
+          satir("dz-tutar",d.konaklama,true);
+          if(d.ekler.length) satir("dz-ek",d.ekler.reduce(function(a,e){ return a+e.tutar; },0),false,d.ekAd||"");
+          if(d.depozito!=null) satir("dz-dep",d.depozito,false);
+          dzTopYaz(); ttDarAyar(document.getElementById("dz-tutarlar"));
+          return {say:say, degisen:degisen};
         } } : null,
-      kapora:null, kaporaNotYeri:dzT ? document.getElementById("dz-tutarlar") : null,
+      kapora:null, kaporaNotYeri:dzT ? document.getElementById("dz-tutarlar") : null, odenen:function(){ return r.odenen||0; },
       tarih:{ giris:function(){ return document.getElementById("dz-bas").value; }, cikis:function(){ return document.getElementById("dz-bit").value; },
+        alan:document.getElementById("dz-tarihler"),
         kilitli:false, haric:r.id, degis:function(g1,c1){ dzTarih("dz-bas",g1); dzTarih("dz-bit",c1); return null; } }
     });
     document.getElementById("dz-kaydet").onclick=function(){
@@ -10715,14 +11100,18 @@
       r.people=document.getElementById("dz-people").value||"";
       r.phone=document.getElementById("dz-phone").value.trim();
       r.note=document.getElementById("dz-note").value.trim();
+      var pk=document.getElementById("dz-pkod").value.trim().slice(0,60);   // 59.3
+      if(pk) r.platformKodu=pk; else delete r.platformKodu;
       var dzK=kanalSecDeger("dz-kaynak"); if(dzK) r.kaynak=dzK;
       if(paraGorur()){
         var yeniGece=Math.round((parse(b2)-parse(b1))/86400000);
         r.tutar=sayi(document.getElementById("dz-tutar").value);
         r.ekUcret=sayi(document.getElementById("dz-ek").value);
         if(yeniGece!==eskiGece && !document.getElementById("dz-ek").value) r.ekUcret=ekUcretHesap(v,yeniGece);
+        if(r.ekUcret && ekAd) r.ekUcretAd=ekAd; else delete r.ekUcretAd;   // 59.2
         r.depozito={tutar:sayi(document.getElementById("dz-dep").value)};
       }
+      if(dzO){ dzO._rezForm=null; dzO._belgeDoldu=false; }
       kapat(); ciz(); kaydet(); olc("rez_duzenle"); tamam(cev("Rezervasyon güncellendi"));
     };
   }
@@ -14317,12 +14706,20 @@
 
 
   // ================= REZERVASYON FORMU =================
-  function rezKod(r){
-    if(!r.kod){
-      var a="ABCDEFGHJKLMNPRSTUVYZ23456789", k="";
-      for(var i=0;i<8;i++) k+=a[Math.floor(Math.random()*a.length)];
-      r.kod=k; kaydet();
+  // 59.3: yeni kodlar "VT" + 6 karakter (karışan harf / rakam yok: O/0, I/1 alfabede değil). Var olan kodlar DEĞİŞMEZ (misafire giden
+  // PDF'lerde yazıyor). Kullanıcının villalarında aynısı varsa yeniden üretilir.
+  function yeniRezKod(){
+    var a="ABCDEFGHJKLMNPRSTUVYZ23456789", var_={};
+    (S.villalar||[]).forEach(function(v){ (v.rez||[]).forEach(function(x){ if(x.kod) var_[String(x.kod).toUpperCase()]=1; }); });
+    for(var d=0;d<50;d++){
+      var k="VT";
+      for(var i=0;i<6;i++) k+=a[Math.floor(Math.random()*a.length)];
+      if(!var_[k]) return k;
     }
+    return k;
+  }
+  function rezKod(r){
+    if(!r.kod){ r.kod=yeniRezKod(); kaydet(); }
     return r.kod;
   }
   function uzunTarih(k){
@@ -16101,7 +16498,8 @@
   // Paneli kapat: aşağı kayar, arka plan açılır (--hiz-kapa). anlik=true ise hemen kaldırır.
   function kapatOverlay(o,anlik){
     if(!o || o.classList.contains("kapaniyor")) return;
-    if(anlik!==true && o._kapatSor && o._kapatSor()){ cikisSor(o); return; }
+    // 59.6: rezervasyon formu (yeni / düzenle) Kapat'ta da sorar; diğer pencereler yalnız _kapatSor ile
+    if(anlik!==true && (o._rezForm ? formDegisti(o) : (o._kapatSor && o._kapatSor()))){ cikisSor(o); return; }
     if(anlik || azHareket()){ o.remove(); kilitDenetle(); return; }
     if(o._morfKapat && !o.classList.contains("geriAciliyor") && o._morfKapat()) return;   // 34.1: karta küçülerek döner
     o.classList.remove("geriAciliyor");
@@ -16172,15 +16570,40 @@
   }
   function formDegisti(o){
     if(o._kapatSor && o._kapatSor()) return true;
+    if(o._belgeDoldu) return true;   // 59.6: belgeden doldurulup kaydedilmemiş form
     return o._formIlk!=null && !!o._formDokun && formDegerleri(o)!==o._formIlk;
   }
   // 33.2: "Yazdıklarınız kaydedilmedi, çıkılsın mı?" (formun üstünde ayrı katman; formu kapatmaz)
+  // 59.6: rezervasyon formunda (fo._rezForm) üç seçenek: [Kaydet] (birincil) · [Kaydetmeden çık] (kırmızı yazı) · [Düzenlemeye dön].
+  // 10 dakikalık tarih ayırması dolduysa metne "Ayırdığınız tarihlerin süresi doldu." eklenir.
   function cikisSor(fo,yz){
     yz=yz||{};
     var sh=fo.querySelector(".sheet"); if(sh) sh.style.transform="";
     titret("hata");
     var o=document.createElement("div");
     o.className="overlay";
+    if(fo._rezForm){
+      var tutBitti=!!(TUT && TUT.o===fo && Date.now()>=TUT.son);
+      o.innerHTML='<div class="sheet csRez" role="alertdialog" aria-modal="true" aria-labelledby="cs-bas"><h2 id="cs-bas" style="margin:0 0 .5rem"></h2>'+
+        (tutBitti?'<p class="csTut" style="margin:0 0 .5rem;font-size:1rem;line-height:1.5"></p>':"")+
+        '<div style="height:.75rem"></div>'+
+        '<button class="big" type="button" id="csKaydet"></button>'+
+        '<button class="big ghost csKirmizi" type="button" id="csCik" style="margin-top:.5rem"></button>'+
+        '<button class="big ghost" type="button" id="csDevam" style="margin-top:.5rem"></button></div>';
+      o.querySelector("h2").textContent=cev("Değişiklikler kaydedilmedi");
+      if(tutBitti) o.querySelector(".csTut").textContent=cev("Ayırdığınız tarihlerin süresi doldu.");
+      o.querySelector("#csKaydet").textContent=cev("Kaydet");
+      o.querySelector("#csCik").textContent=cev("Kaydetmeden çık");
+      o.querySelector("#csDevam").textContent=cev("Düzenlemeye dön");
+      var kapaR=function(){ o.remove(); kilitDenetle(); };
+      o.querySelector("#csDevam").onclick=kapaR;
+      o.querySelector("#csKaydet").onclick=function(){ kapaR(); var rf=fo._rezForm; if(rf && rf.kaydet) rf.kaydet(); };
+      o.querySelector("#csCik").onclick=function(){ kapaR(); fo._kapatSor=null; fo._formIlk=null; fo._rezForm=null; fo._belgeDoldu=false; kapatOverlay(fo); };
+      o.addEventListener("click",function(e){ if(e.target===o) kapaR(); });
+      document.body.appendChild(o);
+      panelKademe(o,null);
+      return;
+    }
     o.innerHTML='<div class="sheet"><p style="margin:0 0 1.25rem;font-size:1rem;line-height:1.5"></p>'+
       '<button class="big" type="button" id="csDevam"></button>'+
       '<button class="big ghost" type="button" id="csCik" style="margin-top:.5rem"></button></div>';
@@ -16194,6 +16617,14 @@
     document.body.appendChild(o);
     panelKademe(o,null);
   }
+  // 59.6: Android geri tuşu (native.js → "vt-geri"): en üstteki pencere Kapat gibi kapanır; kaydedilmemiş değişiklik varsa önce sorulur
+  window.addEventListener("vt-geri",function(){
+    var l=document.querySelectorAll(".overlay:not(.kapaniyor)"), o=l[l.length-1]; if(!o) return;
+    if(o.classList.contains("mfaZorunlu") || (window.Rehber && Rehber.aktif && Rehber.aktif())) return;
+    if(!o.querySelector(".sheet .x")){ o.remove(); kilitDenetle(); return; }   // soru / uyarı katmanları
+    if(formDegisti(o)){ cikisSor(o,{metin:"Değişiklikler kaydedilmedi. Çıkılsın mı?", devam:"Devam et"}); return; }
+    kapatOverlay(o);
+  });
   // Tarayıcının alert() kutusu yerine uygulamanın kendi paneli.
   // Açık bir formun üstüne ayrı katman olarak açılır, formu kapatmaz.
   function uyari(metin){
