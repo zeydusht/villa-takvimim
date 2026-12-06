@@ -2,7 +2,7 @@
 
 _Son güncelleme: 6 Aralık 2026_
 
-**Şu an: Görev 61 + 62 + 63 hazır, yerelde commit (Face ID kilidi; gerçek paylaşım uzantısı; telefonda belge okuma). Üçü tek push ile main'e gidiyor. Görev 59 + 60 main'de → TestFlight build 296. Canlıya gönderilmedi.**
+**Şu an: Görev 61 + 62 + 63 main'de → TestFlight build 297 (Face ID kilidi; gerçek paylaşım uzantısı; telefonda belge okuma). Actions üçü de yeşil. Canlıya gönderilmedi.**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -157,6 +157,7 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
 - [ ] Görev 63 — Zeyd iPhone'da (yeni build gelince) denesin: bir Villasepeti rezervasyon formu PDF'ini (ya da ekran görüntüsünü) WhatsApp →
       Paylaş → Villa Takvimim ile gönderin → form dolmalı, yeşil şeritte "Telefonda okundu · bilgileriniz dışarı gönderilmedi" yazmalı.
       Başka bir belge (ör. Airbnb) gönderince "Telefonda okunamadı … gönderilsin mi?" sorusu çıkmalı.
+- [x] Görev 61 + 62 + 63 tek push ile main'e gönderildi (6 Aralık) → TestFlight build 297; Actions üçü de yeşil. Canlıya (canli) gönderilmedi; Zeyd söyleyince.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -1443,4 +1444,12 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Villasepeti rezervasyon formu artık telefonda, yapay zekâsız ve dışarı gönderilmeden okunuyor (PDF, ekran görüntüsü, yapıştırılan metin).
   Telefon emin değilse o belge için izin soruluyor; izin verilirse Claude okuyor. Hesap → Gizlilik'te bunun ayarı var.
 - Yeni belge türü eklemek için: docs/okuyucu-sablonlari.md.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
+
+## 6 Aralık 2026 — Görev 61 + 62 + 63 gönderildi (Claude Code)
+- Üç commit (61, 62, 63) `git pull --rebase` sonrası main'e TEK push ile gitti (uzakta yeni commit yoktu).
+- GitHub Actions: iOS (TestFlight) yeşil → TestFlight build 297 (işlenmesi 10–30 dk). İki dağıtım profili (VT AppStore CI, VT AppStore CI Paylas)
+  App Group'lu hazırlandı; "Paylaşım uzantısı içeride, App Group ikisinde de var, sürümler aynı"; Push yetkisi imzada var. Vision eklentisi ve
+  paylaşım uzantısı ilk kez derlendi, hata yok. Yüklemede yalnız bilinen iOS 27 SDK uyarısı (Nisan 2027). Android deneme APK yeşil; test sitesi
+  yeşil (zeydusht.github.io/villa-takvimim sw `vt-2026-12-06-g63`).
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
