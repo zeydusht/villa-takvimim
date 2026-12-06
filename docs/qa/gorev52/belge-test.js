@@ -36,7 +36,7 @@ async function sayfa(b) {
     if (sessionStorage.getItem("kuruldu")) return;
     sessionStorage.setItem("kuruldu", "1");
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
-    localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 })); localStorage.setItem("vt-belge-onay", "evet");
+    localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 })); localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
   });
   const p = await ctx.newPage();
   p.hatalar = []; p.on("pageerror", e => { if (!/ResizeObserver loop/.test(e.message)) p.hatalar.push(e.message); });
@@ -64,7 +64,7 @@ async function formAc(p) {
 const oku = async p => {
   if (!(await p.evaluate(() => { const e = document.getElementById("bd-metin"); return !!e && e.offsetParent !== null; }))) {
     await p.click('[data-bd="metin"]'); await bekle(250); }
-  await p.fill("#bd-metin", fs.readFileSync(path.join(__dirname, "../gorev49/ornekler/villasepeti-form.txt"), "utf8"));
+  await p.fill("#bd-metin", fs.readFileSync(path.join(__dirname, "../gorev49/ornekler/villasepeti-form.txt"), "utf8").replace("VİLLA SEPETİ", "VS (test: Görev 63 telefonda okumasın, sahte sunucu okusun)"));
   await p.click("#bd-oku"); await bekle(1200);
 };
 const yazi = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, " ").trim() : ""; }, s);

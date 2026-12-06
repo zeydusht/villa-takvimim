@@ -35,7 +35,7 @@ async function sayfa(b, ayar) {
     if (sessionStorage.getItem("kuruldu")) return;
     sessionStorage.setItem("kuruldu", "1");
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
-    localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 })); localStorage.setItem("vt-belge-onay", "evet");
+    localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 })); localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
   });
   const p = await ctx.newPage();
   p.hatalar = []; p.on("pageerror", e => { if (!/ResizeObserver loop/.test(e.message)) p.hatalar.push(e.message); });
@@ -88,7 +88,7 @@ const rezBul = (p, vid, ad) => p.evaluate(([vid, ad]) => { const v = __S().villa
       dep: document.getElementById("dz-dep").value, top: document.getElementById("dz-toplam").textContent,
       topUyari: document.getElementById("dz-toplamSatir").classList.contains("ttUyari"),
       pkod: document.getElementById("dz-pkod").value, not: document.getElementById("dz-note").value,
-      serit: (document.querySelector(".overlay:not(.kapaniyor) .sheetBas .bdSerit") || {}).textContent || "",
+      serit: (document.querySelector(".overlay:not(.kapaniyor) .sheetBas .bdSeritBas") || {}).textContent || "",
       kayma: document.querySelector(".overlay:not(.kapaniyor)").scrollTop,
       tarihUst: Math.round(document.getElementById("dz-tarihler").getBoundingClientRect().top)
     }));
@@ -157,7 +157,7 @@ const rezBul = (p, vid, ad) => p.evaluate(([vid, ad]) => { const v = __S().villa
     await okut(p, VS({ villa_adi: "VİLLA DENİZ", giris_tarihi: "2027-08-02", cikis_tarihi: "2027-08-07", kalan_odeme_tarihi: "2027-08-02", toplam_tutar: 80000 }));
     await p.click("#bg-evet"); await bekle(1700);
     const f = await p.evaluate(() => ({ ad: document.getElementById("f-guest").value, pkod: document.getElementById("f-pkod").value, not: document.getElementById("f-note").value,
-      ucret: document.getElementById("f-ucret").innerText.replace(/\s+/g, " "), serit: (document.querySelector(".overlay:not(.kapaniyor) .bdSerit") || {}).textContent || "" }));
+      ucret: document.getElementById("f-ucret").innerText.replace(/\s+/g, " "), serit: (document.querySelector(".overlay:not(.kapaniyor) .bdSeritBas") || {}).textContent || "" }));
     kontrol("yeni formda: ad, platform no. VS6XHESF, not boş, ücret dökümü (72.001 + Temizlik 5.000); belge toplamı 80.000 tutmuyor → amber 'Belgede 80.000 ₺'",
       f.ad === "Onur Çelik" && f.pkod === "VS6XHESF" && f.not === "" && /72\.001/.test(f.ucret) && /Temizlik Ücreti 5\.000/.test(f.ucret) && /Belgede 80\.000/.test(f.ucret) &&
       /Belgeden \d+ bilgi dolduruldu/.test(f.serit), JSON.stringify(f));

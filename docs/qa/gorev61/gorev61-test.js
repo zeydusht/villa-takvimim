@@ -48,7 +48,7 @@ async function sayfa(b, o) {
     if (sessionStorage.getItem("kuruldu")) return;
     sessionStorage.setItem("kuruldu", "1");
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
-    localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 })); localStorage.setItem("vt-belge-onay", "evet");
+    localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 })); localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
     localStorage.setItem("vt-bildirim-soruldu", JSON.stringify({ n: 2, t: Date.now(), r: 0 }));
     if (dil) localStorage.setItem("villa-takvim-dil", dil);
   }, [o.bio || B.izin, o.dil || null]);

@@ -5,3 +5,5 @@
 *.pbxproj  text eol=lf
 *.strings  text eol=lf
 *.entitlements text eol=lf
+# Görev 63: gömülü pdf.js (Mozilla, küçültülmüş) bayt bayt aynen kalsın
+www/okuyucu/pdfjs/** -text

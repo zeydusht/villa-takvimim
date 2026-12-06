@@ -252,6 +252,11 @@
       return P.Filesystem.deleteFile({ path: u }).catch(function () {});
     };
   }
+  // 63.1: cihaz üstü metin tanıma (Apple Vision; ios/App/App/VTMetinTaniPlugin.swift). Fotoğraf telefonda okunur, hiçbir yere
+  // gitmez. Android'de yok (sayfa resmi telefonda okuyamaz → izin sorusu).
+  if (P.VTMetinTani && P.VTMetinTani.tani) {
+    window.VTNative.metinTani = function (b64) { return P.VTMetinTani.tani({ veri: b64 }); };
+  }
   // 55.1: iPhone bildirimleri (APNs, @capacitor/push-notifications). İzin yalnız istenince (ilk açılışta değil).
   // Token gelince "vt-push-token" olayı; uygulama açıkken gelen bildirim "vt-push-geldi" (iOS banner yok, sayfa kendi kartını
   // gösterir: capacitor.config presentationOptions []); bildirime dokununca "vt-push-dokundu" (kapalıyken açıldıysa bekleyenDokunus).

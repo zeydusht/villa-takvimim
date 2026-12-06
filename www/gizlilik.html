@@ -71,20 +71,20 @@
   <li><b>Kime iletilir:</b> abonelik durumunu mağazadan almak için RevenueCat hizmeti kullanılır. Bu hizmete yalnızca hesabınızın rastgele kimlik numarası ve mağazanın satın alma kaydı gider; adınız, e-postanız ve villa bilgileriniz gitmez.</li>
   <li><b>İptal:</b> App Store / Google Play hesap ayarlarınızdan istediğiniz zaman iptal edebilirsiniz.</li>
 </ul>
-<h3 id="belge">Belgeden doldur (yapay zekâ ile okuma)</h3>
-<p>Belgeden doldur özelliğini kullandığınızda seçtiğiniz belge, içindeki bilgileri okumak için Anthropic'e (yapay zekâ hizmeti) gönderilir. Belge ve okunan bilgiler bizde ya da Anthropic'te saklanmaz, yapay zekâ eğitiminde kullanılmaz. Özelliği kullanmak isteğe bağlıdır.</p>
+<h3 id="belge">Belgeden doldur (önce telefonda okuma)</h3>
+<p>Bilinen platform belgeleri (ör. Villasepeti rezervasyon formu) telefonunuzun içinde, kurallarla okunur; belge dışarı gönderilmez. Telefonda okunamayan bir belge yalnızca sizin izninizle (ya da Hesap → Gizlilik'te "Sormadan gönder"i seçtiyseniz) okunmak için Anthropic'e (yapay zekâ hizmeti) gönderilir. Belge ve okunan bilgiler bizde ya da Anthropic'te saklanmaz, yapay zekâ eğitiminde kullanılmaz. Özelliği kullanmak isteğe bağlıdır.</p>
 <ul>
-  <li><b>Ne gönderilir:</b> yalnızca o an seçtiğiniz belge (Airbnb / Booking onayı, ekran görüntüsü, form fotoğrafı ya da yapıştırdığınız mesaj) ve formda seçili giriş-çıkış tarihleri. Fotoğraflar göndermeden önce cihazınızda küçültülür.</li>
+  <li><b>Ne gönderilir (yalnız telefonda okunamayan belgede, izninizle):</b> yalnızca o an seçtiğiniz belge (Airbnb / Booking onayı, ekran görüntüsü, form fotoğrafı ya da yapıştırdığınız mesaj) ve formda seçili giriş-çıkış tarihleri. Fotoğraflar göndermeden önce cihazınızda küçültülür.</li>
   <li><b>Ne döner:</b> misafir adı, telefon, kişi sayısı, tarihler, tutar gibi alanlar. Bunlar yalnızca formdaki boş alanlara yazılır; siz "Kaydet"e basmadıkça hiçbir yere kaydedilmez.</li>
   <li><b>Ne tutulur:</b> günlük kullanım sınırı için yalnızca "belge okundu" olayı ve hesabınız (belge içeriği, ad, telefon yok).</li>
-  <li><b>Nerede işlenir:</b> Anthropic'in sunucularında (ABD). Belge yalnızca okuma isteği sürdüğü kadar işlenir. İlk kullanımda bu bilgi ayrıca gösterilir ve onayınız istenir.</li>
+  <li><b>Nerede işlenir:</b> telefonda okunan belge cihazınızda kalır. Gönderilen belge Anthropic'in sunucularında (ABD) yalnızca okuma isteği sürdüğü kadar işlenir. Göndermeden önce her seferinde sorulur; bunu Hesap → Gizlilik → "Telefonda okunamayan belgeler" ayarından değiştirebilirsiniz (Her seferinde sor / Sormadan gönder / Hiç gönderme).</li>
 </ul>
 
 <p>Kimlik numarası, pasaport, kredi kartı veya konum verisi toplanmaz. Uygulamada reklam, izleme çerezi veya üçüncü taraf analitik yazılımı bulunmaz.</p>
 
 <h2>3. Veriler nerede saklanıyor?</h2>
 <p>Veriler Supabase altyapısında, Avrupa Birliği (Frankfurt, Almanya) bölgesindeki sunucularda tutulur. Aktarım sırasında TLS ile, sunucuda ise şifreli olarak saklanır.</p>
-<p>"Belgeden doldur" özelliğini kullanırsanız seçtiğiniz belge, okunmak için Anthropic'in ABD'deki sunucularına gönderilir ve saklanmaz (2. bölüm).</p>
+<p>"Belgeden doldur" özelliğinde telefonda okunamayan bir belgeyi göndermeyi seçerseniz, belge okunmak için Anthropic'in ABD'deki sunucularına gönderilir ve saklanmaz (2. bölüm).</p>
 <div class="kutu">KVKK'ya göre kişisel verilerin yurt dışına aktarılması ayrı bir hukuki dayanak gerektirir. Villa sahibi olarak misafir verilerini bu uygulamaya girmeniz, bu aktarıma ilişkin gerekli bilgilendirme ve dayanağı sağladığınız anlamına gelir.</div>
 
 <h2>4. Kim ne görebiliyor?</h2>

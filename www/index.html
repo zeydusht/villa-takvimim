@@ -1636,6 +1636,9 @@
   .bdSerit{display:flex; align-items:flex-start; gap:.5rem; margin:.625rem 0 0; padding:.5rem .75rem; border-radius:var(--kose);
     background:var(--giris-zemin); color:var(--giris-renk); font-size:.9375rem; line-height:1.4; font-weight:500}
   .bdSerit > svg.ik{flex:none; margin-top:.0625rem}
+  .bdSeritMetin{display:flex; flex-direction:column; gap:.25rem; min-width:0}
+  .bdOkuyan{display:flex; align-items:flex-start; gap:.375rem; font-size:.8125rem; font-weight:600; line-height:1.35}
+  .bdOkuyan > svg.ik{flex:none; margin-top:.0625rem}
   /* 59.2: belgedeki toplam formdakiyle tutmuyor */
   .ttSatir.ttToplam.ttUyari{background:var(--od-amber-zemin); margin:0 -1rem; padding-left:1rem; padding-right:1rem; box-shadow:none}
   .ttSatir.ttToplam.ttUyari .ttAd, .ttSatir.ttToplam.ttUyari .ttSonuc, .ttSatir.ttToplam.ttUyari .ttTl{color:var(--od-amber-yazi)}
@@ -2981,8 +2984,21 @@
     <div class="grup"><div class="anahtar" id="olcumSatir" data-ikk="hesap:kalkan"><span>Kullanım istatistiklerini paylaş
       <span class="satirAlt">Hangi özelliklerin kullanıldığını sayar. Misafir, fiyat ve kişisel bilgi gönderilmez.</span></span>
       <span class="svic on" id="hs-olcum" role="switch" aria-checked="true" aria-label="Kullanım istatistiklerini paylaş"><i></i></span></div></div>
-    <!-- 49.3: "Belgeden doldur" gizlilik notu (İngilizcesi dil.js) -->
-    <p class="sm muted" id="belgeGizlilik" style="margin:.75rem .25rem 0;line-height:1.5">Belgeden doldur özelliğini kullandığınızda seçtiğiniz belge, içindeki bilgileri okumak için Anthropic'e (yapay zekâ hizmeti) gönderilir. Belge ve okunan bilgiler bizde ya da Anthropic'te saklanmaz, yapay zekâ eğitiminde kullanılmaz. Özelliği kullanmak isteğe bağlıdır.</p>
+    <!-- 63.4: telefonda okunamayan belgeler (cihazda saklanır; varsayılan "Her seferinde sor"). Eski 49.3 tek seferlik onayın yerine. -->
+    <div class="sm muted" id="hsBelgeBas" style="margin:1.25rem 0 .5rem">Telefonda okunamayan belgeler</div>
+    <div class="secKartlar duzeyKartlar" id="hsBelgeGonder" role="radiogroup" aria-labelledby="hsBelgeBas" style="margin-top:0">
+      <button type="button" class="secKart" role="radio" aria-checked="false" data-bgg="sor"><span class="secKartMetin">
+        <span class="secKartBas">Her seferinde sor</span><span class="secKartAlt">Belge ancak siz "Gönder" derseniz Anthropic'e (Claude) gider</span></span>
+        <span class="duzeyIsaret" aria-hidden="true"></span></button>
+      <button type="button" class="secKart" role="radio" aria-checked="false" data-bgg="gonder"><span class="secKartMetin">
+        <span class="secKartBas">Sormadan gönder</span><span class="secKartAlt">Telefonda okunamayan belge sormadan Claude ile okunur</span></span>
+        <span class="duzeyIsaret" aria-hidden="true"></span></button>
+      <button type="button" class="secKart" role="radio" aria-checked="false" data-bgg="hic"><span class="secKartMetin">
+        <span class="secKartBas">Hiç gönderme</span><span class="secKartAlt">Telefonda okunamazsa bilgileri elle girersiniz</span></span>
+        <span class="duzeyIsaret" aria-hidden="true"></span></button>
+    </div>
+    <!-- 49.3 / 63: "Belgeden doldur" gizlilik notu (İngilizcesi dil.js) -->
+    <p class="sm muted" id="belgeGizlilik" style="margin:.75rem .25rem 0;line-height:1.5">Belgeden doldur: bilinen platform belgeleri (ör. Villasepeti formu) telefonunuzun içinde okunur, dışarı gönderilmez. Telefonda okunamayan belge yalnız yukarıdaki ayara göre okunmak için Anthropic'e (Claude, yapay zekâ hizmeti) gönderilir. Belge ve okunan bilgiler bizde ya da Anthropic'te saklanmaz, yapay zekâ eğitiminde kullanılmaz.</p>
     <!-- 18.21: Yardım -->
     <div class="eyebrow" style="margin:2.25rem 0 .25rem" data-iki="hesap:yardim">Yardım</div>
     <div class="grup">
@@ -10051,33 +10067,59 @@
     titret("belge_hata");
   }
   // okuma işi: hazirla() gövdeyi verir (resim küçültme dahil); İptal, süre aşımı ya da form kapanınca sonuç yok sayılır
+  // 63: okuma işi. Önce telefonda (VTOkuyucu: şablon + "emin" denetimi); emin ise belge HİÇBİR YERE gitmez. Emin değilse
+  // "Telefonda okunamayan belgeler" ayarına göre: sor (o belge için) · sormadan gönder · hiç gönderme. Gönderilirse rezervasyon-oku.
+  // hazirla() gövdeyi verir (resim küçültme dahil); İptal, süre aşımı ya da form kapanınca sonuç yok sayılır. Soru açıkken süre işlemez.
   function belgeBasla(A,hazirla){
     if(BELGE.is) return;
-    if(navigator.onLine===false) return belgeHata(A,cev("İnternet bağlantısı gerekiyor."));
     var ctrl=window.AbortController ? new AbortController() : null;
     var is={bitti:false};
     var bitir=function(){ if(is.bitti) return false; is.bitti=true; clearTimeout(is.zaman); if(BELGE.is===is) BELGE.is=null; belgeDurum(false); return true; };
+    var sureBaslat=function(){
+      clearTimeout(is.zaman);
+      is.zaman=setTimeout(function(){ if(bitir()){ if(ctrl) ctrl.abort(); belgeHata(A,cev("Belge okunamadı, bilgileri elle girebilirsiniz.")); } },BELGE.sure);
+    };
+    var acik=function(){ return A.kok && document.body.contains(A.kok); };
     is.iptal=function(){ if(bitir() && ctrl) ctrl.abort(); };
-    is.zaman=setTimeout(function(){ if(bitir()){ if(ctrl) ctrl.abort(); belgeHata(A,cev("Belge okunamadı, bilgileri elle girebilirsiniz.")); } },BELGE.sure);
+    sureBaslat();
     BELGE.is=is; belgeDurum(true);
-    Promise.resolve().then(hazirla).then(function(g){
-      if(is.bitti) return null;
+    var sunucu=function(g){
+      if(navigator.onLine===false) throw belgeHataNesne(cev("İnternet bağlantısı gerekiyor."));
       var tg=A.tarih && A.tarih.giris(), tc=A.tarih && A.tarih.cikis();
       if(tg || tc) g.ipucu={giris:tg||null, cikis:tc||null};
-      return belgeIstek(g,ctrl && ctrl.signal);
-    }).then(function(r){
-      if(!r || is.bitti) return null;
-      return r.text().then(function(t){ var d=null; try{ d=t?JSON.parse(t):null; }catch(e){} return {r:r, d:d}; });
+      return belgeIstek(g,ctrl && ctrl.signal).then(function(r){
+        if(!r || is.bitti) return null;
+        return r.text().then(function(t){ var d=null; try{ d=t?JSON.parse(t):null; }catch(e){} return {r:r, d:d}; });
+      });
+    };
+    Promise.resolve().then(hazirla).then(function(g){
+      if(is.bitti) return null;
+      if(window.VILLA_DEMO) return sunucu(g);   // Demo2: zaten hiçbir yere gitmez
+      return belgeYerel(g).then(function(y){
+        if(is.bitti) return null;
+        if(y && y.durum==="emin"){ y.alanlar.okuyan="telefon"; return {alanlar:y.alanlar}; }
+        clearTimeout(is.zaman);
+        return belgeIzinAl().then(function(izin){
+          if(is.bitti) return null;
+          if(!izin){ bitir(); if(acik()) belgeGonderilmedi(A); return null; }
+          sureBaslat();
+          return sunucu(g);
+        });
+      });
     }).then(function(x){
       if(!x || !bitir()) return;
-      if(!A.kok || !document.body.contains(A.kok)) return;   // form kapandı
-      if(x.r.ok && x.d && x.d.alanlar) return A.sonuc ? A.sonuc(x.d.alanlar) : belgeUygula(x.d.alanlar,A);
+      if(!acik()) return;   // form kapandı
+      if(x.alanlar) return A.sonuc ? A.sonuc(x.alanlar) : belgeUygula(x.alanlar,A);
+      if(x.r.ok && x.d && x.d.alanlar){
+        if(!window.VILLA_DEMO) x.d.alanlar.okuyan="claude";
+        return A.sonuc ? A.sonuc(x.d.alanlar) : belgeUygula(x.d.alanlar,A);
+      }
       // 50.1: sunucu {hata} döndürdüyse o metin; gövdesiz 404 / 5xx → "şu an çalışmıyor"
       belgeHata(A, (x.d && x.d.hata) ? cev(String(x.d.hata))
         : (x.r.status===404 || x.r.status>=500) ? cev(BELGE_CALISMIYOR) : cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
     }).catch(function(e){
       if(!bitir()) return;
-      if(!A.kok || !document.body.contains(A.kok)) return;
+      if(!acik()) return;
       // 50.1: yalnız cihaz çevrimdışıysa "internet" denir. Çevrimiçiyken isteğin hiç cevap alamaması (TypeError: CORS'suz 404,
       // sunucu kapalı) internet sorunu değildir: "şu an çalışmıyor".
       belgeHata(A, e && e.belge ? e.message
@@ -10085,6 +10127,39 @@
         : (e && e.name==="TypeError") ? cev(BELGE_CALISMIYOR)
         : cev("Belge okunamadı, bilgileri elle girebilirsiniz."));
     });
+  }
+  // ================= 63 TELEFONDA OKUMA =================
+  // www/okuyucu/okuyucu.js (+ sablonlar/, pdfjs/) yalnız ilk belge okunurken yüklenir. PDF → pdf.js, iPhone'da fotoğraf → Apple Vision
+  // (VTNative.metinTani; Android'de ve webde resim telefonda okunmaz → izin sorusu), metin olduğu gibi. Okunan metin yalnız bellekte.
+  // Sonuç: { durum: "emin" | "emin_degil" | "taninmadi", alanlar, sorunlar, sure } ya da null (telefonda okunamadı).
+  var OKUYUCU={soz:null};
+  function okuyucuYukle(){
+    if(!OKUYUCU.soz) OKUYUCU.soz=new Promise(function(ok,no){
+      if(window.VTOkuyucu && VTOkuyucu.oku) return ok();
+      var b=document.createElement("script"); b.src="okuyucu/okuyucu.js"; b.async=true;
+      b.onload=function(){ ok(); }; b.onerror=function(){ no(new Error("okuyucu")); };
+      document.head.appendChild(b);
+    }).then(function(){ return VTOkuyucu.yukle(); }).catch(function(e){ OKUYUCU.soz=null; throw e; });
+    return OKUYUCU.soz;
+  }
+  function belgeYerel(g){
+    var t0=Date.now(), diller=null;
+    return okuyucuYukle().then(function(){
+      if(g.tur==="metin") return VTOkuyucu.metinSatirlari(g.veri);
+      if(g.tur==="pdf") return VTOkuyucu.pdfSatirlari(g.veri);
+      if(g.tur==="resim" && window.VTNative && VTNative.metinTani) return VTNative.metinTani(g.veri).then(function(r){
+        diller=(r && r.diller) || null;
+        return VTOkuyucu.satirlarYap((r && r.parcalar) || []);
+      });
+      return null;
+    }).then(function(satirlar){
+      if(!satirlar) return null;
+      var r=VTOkuyucu.oku(satirlar); r.sure=Date.now()-t0;
+      // telefon Türkçe tanımıyorsa (ı, ş, ğ …) ad "kontrol edin" diye işaretlenir
+      if(r.durum==="emin" && diller && diller.indexOf("tr-TR")<0) r.alanlar.emin_olunmayanlar=["misafir_adi"];
+      BELGE.sonYerel={durum:r.durum, sablon:r.sablon, sorunlar:r.sorunlar, sure:r.sure};   // test / hata ayıklama (içerik yok)
+      return r;
+    }).catch(function(){ BELGE.sonYerel={durum:"hata"}; return null; });
   }
   // "12–15 Ağustos" · "30 Temmuz – 2 Ağustos"
   // 52.4: yil → yıl da yazılır ("16–21 Ağustos 2026"; yıl farklıysa iki yıl)
@@ -10313,7 +10388,7 @@
     };
     if(degisen.length && fo){
       fo._belgeDoldu=true;   // 59.6: kaydedilmeden kapatılırken sorulur
-      belgeSerit(fo,cev("Belgeden "+n+" bilgi dolduruldu")+" · "+cev("Kontrol edip Kaydet'e basın"));
+      belgeSerit(fo,cev("Belgeden "+n+" bilgi dolduruldu")+" · "+cev("Kontrol edip Kaydet'e basın"),a.okuyan);   // 63.5
       // ilk doldurulan alan: tarihler (düzenle formunda tarih satırı), yoksa sayfadaki sırayla ilk değişen alan.
       // Tarih uyuşmuyorsa kaydırılmaz: uyarı ve "Belgedekini kullan" belge kartında görünür kalır.
       var hedef=null;
@@ -10355,11 +10430,19 @@
     return kalan.length ? kalan.join(". ")+"." : "";
   }
   // 59.4: başlığın altında yeşil şerit (yapışkan başlığın içinde: form kayınca da görünür)
-  function belgeSerit(fo,metin){
+  // 63.5: altında kim okudu: "Telefonda okundu · bilgileriniz dışarı gönderilmedi" (kilit) ya da "Claude ile okundu"
+  function belgeSerit(fo,metin,okuyan){
     var b=fo && fo.querySelector(".sheetBas"); if(!b) return;
     var s=b.querySelector(".bdSerit");
     if(!s){ s=document.createElement("div"); s.className="bdSerit"; s.setAttribute("role","status"); b.appendChild(s); }
-    s.innerHTML=ikon("tik-daire",{boy:18})+"<span></span>"; s.lastChild.textContent=metin;
+    s.innerHTML=ikon("tik-daire",{boy:18})+'<span class="bdSeritMetin"><span class="bdSeritBas"></span></span>';
+    s.querySelector(".bdSeritBas").textContent=metin;
+    if(okuyan==="telefon" || okuyan==="claude"){
+      var k=document.createElement("span"); k.className="bdOkuyan "+okuyan;
+      k.innerHTML=ikon(okuyan==="telefon"?"kilit":"sihirli",{boy:15})+"<span></span>";
+      k.lastChild.textContent=cev(okuyan==="telefon" ? "Telefonda okundu · bilgileriniz dışarı gönderilmedi" : "Claude ile okundu");
+      s.querySelector(".bdSeritMetin").appendChild(k);
+    }
     fo.style.setProperty("--basH",(b.offsetHeight+8)+"px");
   }
   // 59.4: form ≈400 ms'de (yavaşlayarak) hedef alana kayar; hareket azaltılmışsa anında. Bitince bitti().
@@ -10733,31 +10816,45 @@
       };
     });
   }
-  // 49.3: ilk kullanımda bir kez kısa bilgi: "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?" (Devam / Vazgeç).
-  // "Devam" cihazda hatırlanır; "Vazgeç" hiçbir şey göndermez (düğmeye yeniden basılınca yine sorulur).
-  var BELGE_ONAY="vt-belge-onay";
-  function belgeOnay(devam){
-    var k=null; try{ k=localStorage.getItem(BELGE_ONAY); }catch(e){}
-    if(k==="evet") return devam();
-    var o=document.createElement("div");
-    o.className="overlay belgeOnayKatman";
-    o.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bo-bas"><h2 id="bo-bas" style="margin:0 0 .5rem"></h2>'+
-      '<p style="margin:0 0 .75rem;font-size:1rem;line-height:1.5"></p>'+
-      '<a class="linkBtn" href="gizlilik.html#belge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;margin:0 0 1rem"></a>'+
-      '<button class="big" type="button" id="bo-devam"></button>'+
-      '<button class="big ghost" type="button" id="bo-vaz" style="margin-top:.5rem"></button></div>';
-    o.querySelector("h2").textContent=cev("Belgeden doldur");
-    o.querySelector("p").textContent=cev("Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?");
-    o.querySelector("a").textContent=cev("Gizlilik metnini açın");
-    o.querySelector("#bo-devam").textContent=cev("Devam");
-    o.querySelector("#bo-vaz").textContent=cev("Vazgeç");
-    var kapa=function(){ o.remove(); kilitDenetle(); };
-    o.querySelector("#bo-vaz").onclick=kapa;
-    o.querySelector("#bo-devam").onclick=function(){ try{ localStorage.setItem(BELGE_ONAY,"evet"); }catch(e){} kapa(); devam(); };
-    o.addEventListener("click",function(e){ if(e.target===o) kapa(); });
-    document.body.appendChild(o);
-    panelKademe(o,null);
-    titret("pencere");
+  // 63.4: "Telefonda okunamayan belgeler" ayarı (cihazda): sor (varsayılan) · gonder (sormadan) · hic. Eski 49.3 tek seferlik onay
+  // (vt-belge-onay) bu ayara dönüştü: belge seçilirken artık sorulmaz; telefonda okunamayan belge için o an sorulur. Eski onayı
+  // vermiş olan da "Sormadan gönder"e kendiliğinden geçmez.
+  var BELGE_GONDER="vt-belge-gonder";
+  function belgeGonderAyar(){ var k=null; try{ k=localStorage.getItem(BELGE_GONDER); }catch(e){} return k==="gonder" || k==="hic" ? k : "sor"; }
+  function belgeOnay(devam){ devam(); }
+  function belgeIzinAl(){
+    var ay=belgeGonderAyar();
+    if(ay!=="sor") return Promise.resolve(ay==="gonder");
+    return new Promise(function(ok){
+      var o=document.createElement("div");
+      o.className="overlay belgeOnayKatman belgeIzin";
+      o.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bo-bas"><h2 id="bo-bas" style="margin:0 0 .5rem"></h2>'+
+        '<p style="margin:0 0 .75rem;font-size:1rem;line-height:1.5"></p>'+
+        '<a class="linkBtn" href="gizlilik.html#belge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;margin:0 0 1rem"></a>'+
+        '<button class="big" type="button" id="bo-gonder"></button>'+
+        '<button class="big ghost" type="button" id="bo-elle" style="margin-top:.5rem"></button></div>';
+      o.querySelector("h2").textContent=cev("Telefonda okunamadı");
+      o.querySelector("p").textContent=cev("Bu belgeyi telefonda okuyamadım. Daha güçlü okuma için belge Anthropic'e (Claude) gönderilsin mi? Belge saklanmaz.");
+      o.querySelector("a").textContent=cev("Gizlilik metnini açın");
+      o.querySelector("#bo-gonder").textContent=cev("Gönder ve oku");
+      o.querySelector("#bo-elle").textContent=cev("Elle doldururum");
+      var bitti=false, kapa=function(sonuc){ if(bitti) return; bitti=true; o.remove(); kilitDenetle(); ok(sonuc); };
+      o.querySelector("#bo-gonder").onclick=function(){ kapa(true); };
+      o.querySelector("#bo-elle").onclick=function(){ kapa(false); };
+      o.addEventListener("click",function(e){ if(e.target===o) kapa(false); });
+      document.body.appendChild(o);
+      panelKademe(o,null);
+      titret("pencere");
+    });
+  }
+  // gönderilmedi: "Elle doldururum" → sakin bilgi; "Hiç gönderme" ayarı → nerede değiştirileceği
+  function belgeGonderilmedi(A){
+    var s=document.getElementById("bd-sonuc"); if(!s) return;
+    var hic=belgeGonderAyar()==="hic";
+    s.innerHTML='<div class="bdOzet" role="status">'+ikon("bilgi-i",{boy:20})+"<span></span></div>";
+    s.querySelector("span").textContent=hic
+      ? cev("Bu belge telefonda okunamadı; bilgileri elle girebilirsiniz. Belgeyi Claude ile okutmak için: Hesap → Gizlilik.")
+      : cev("Belge gönderilmedi. Bilgileri elle girebilirsiniz.");
   }
 
   // Tarih alanı: görünen metin "7 Kas 2026" biçiminde; altta telefonun kendi tarih seçicisi açılır
@@ -11974,6 +12071,7 @@
     document.getElementById("hsTitresimBolum").classList[app?"remove":"add"]("hide");
     document.getElementById("hs-titresim").className="svic"+(store.get(TITRESIM)==="kapali"?"":" on");
     olcumCiz();
+    belgeGonderCiz();   // 63.4
     uyelikCiz(); if(bulut) aboBaslat();   // 30.4
     // 16.3 kilit: yalnız uygulamada, girişli kullanıcıda ve eklenti varsa
     var kilitVar=!!(app && bulut && window.VTAcilis && VTAcilis.kilitDestek());
@@ -12093,6 +12191,17 @@
     var a=!(window.VT && VT.olcumAcik) || VT.olcumAcik(), sw=document.getElementById("hs-olcum");
     sw.className="svic"+(a?" on":""); sw.setAttribute("aria-checked",String(a));
   }
+  // 63.4: Hesap → Gizlilik → "Telefonda okunamayan belgeler"
+  function belgeGonderCiz(){
+    var d=belgeGonderAyar(), b=document.getElementById("hsBelgeGonder"); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll("[data-bgg]"),function(x){
+      var on=x.dataset.bgg===d; x.classList.toggle("on",on); x.setAttribute("aria-checked",String(on)); });
+  }
+  document.getElementById("hsBelgeGonder").addEventListener("click",function(e){
+    var x=e.target.closest("[data-bgg]"); if(!x || x.dataset.bgg===belgeGonderAyar()) return;
+    try{ localStorage.setItem(BELGE_GONDER,x.dataset.bgg); }catch(er){}
+    titret("secim"); belgeGonderCiz();
+  });
   document.getElementById("olcumSatir").onclick=function(){
     if(!(window.VT && VT.olcumAyarla)) return;
     VT.olcumAyarla(!VT.olcumAcik()); olcumCiz();

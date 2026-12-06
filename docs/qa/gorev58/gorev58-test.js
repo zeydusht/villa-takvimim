@@ -44,7 +44,7 @@ async function sayfa(b, o) {
     sessionStorage.setItem("kuruldu", "1");
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
     localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 }));
-    localStorage.setItem("vt-belge-onay", "evet");
+    localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-gonder", "gonder");
     if (saklama) localStorage.setItem("vt-bildirim-soruldu", saklama);
   }, [o.native !== false, o.kamera || "prompt", o.foto || "prompt", o.push || "granted", o.pushCevap || "granted", o.saklama || null]);
   const p = await ctx.newPage();
@@ -203,7 +203,7 @@ async function kutuResim(p, ad) {
   {
     const p = await sayfa(b, { push: "prompt", pushCevap: "granted" });
     await formAc(p);
-    const r = await kaydet(p, "Ayşe Demir");
+    await p.evaluate(() => { __K.titresim = []; }); const r = await kaydet(p, "Ayşe Demir");
     await bekle(350);
     const kart = await p.evaluate(() => { const e = document.querySelector(".overlay:not(.kapaniyor) .pushKart"); return e ? e.innerText.replace(/\s+/g, " ") : ""; });
     kontrol("bildirim kartı 'Rezervasyonu kaydet'e basınca hemen (≤ 400 ms), 'Rezervasyon kaydedildi' bildirimiyle aynı anda",
@@ -212,6 +212,8 @@ async function kutuResim(p, ad) {
       /Rezervasyon yaklaşınca haber verelim mi\?/.test(kart) && /Misafir gelmeden önce ve çıkış günü telefonunuza bildirim gelir\./.test(kart) &&
       /Evet, haber ver/.test(kart) && /Şimdi değil/.test(kart), kart);
     await p.screenshot({ path: KLAS + "/585-bildirim-kaydetle-390.png" });
+    // kaydın başarı titreşimi tik çizilince (~450 ms) gelir; 80 ms kuralı Evet titreşimini yutmasın diye onu bekle (Görev 63'te ortaya çıkan zamanlama yarışı)
+    await p.waitForFunction(() => __K.titresim.includes("SUCCESS"), null, { timeout: 2000 }).catch(() => {}); await bekle(120);
     await p.evaluate(() => { __K.titresim = []; });
     await p.click("#push-ac"); await bekle(900);
     const k = await K(p);

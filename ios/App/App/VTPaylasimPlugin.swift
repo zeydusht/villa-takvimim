@@ -65,9 +65,10 @@ public class VTPaylasimPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-// Uygulamanın kendi eklentisi Capacitor'a buradan tanıtılır (SceneDelegate bu denetleyiciyi kullanır).
+// Uygulamanın kendi eklentileri Capacitor'a buradan tanıtılır (SceneDelegate bu denetleyiciyi kullanır).
 class VTBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(VTPaylasimPlugin())
+        bridge?.registerPluginInstance(VTMetinTaniPlugin())   // Görev 63.1
     }
 }

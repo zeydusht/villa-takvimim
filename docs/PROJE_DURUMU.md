@@ -2,7 +2,7 @@
 
 _Son güncelleme: 6 Aralık 2026_
 
-**Şu an: Görev 61 + 62 hazır, yerelde commit (Face ID kilidi; gerçek paylaşım uzantısı). Görev 63 ile birlikte tek push bekliyor. Görev 59 + 60 main'de → TestFlight build 296. Canlıya gönderilmedi.**
+**Şu an: Görev 61 + 62 + 63 hazır, yerelde commit (Face ID kilidi; gerçek paylaşım uzantısı; telefonda belge okuma). Üçü tek push ile main'e gidiyor. Görev 59 + 60 main'de → TestFlight build 296. Canlıya gönderilmedi.**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -151,6 +151,12 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       de gruba bağlı (Push açık). CI ilk derlemede iki dağıtım profilini (uygulama + uzantı) App Group'lu yeniden üretir.
 - [ ] Görev 62 — Zeyd iPhone'da (yeni build gelince) denesin: WhatsApp'ta bir rezervasyon PDF'ine dokunup açın → sağ alttaki Paylaş →
       uygulama sırasında Villa Takvimim → uygulama açılmalı ve onay kartı gelmeli. Listede yoksa sola kaydırıp Diğer (•••) → Düzenle → +.
+- [ ] Görev 63 (docs/GOREV63.md): bilinen belgeler (Villasepeti rezervasyon formu) telefonda yapay zekâsız okunur; emin değilse o belge
+      için izin sorulur, izinle Claude okur. Hesap → Gizlilik → "Telefonda okunamayan belgeler" (Her seferinde sor / Sormadan gönder /
+      Hiç gönderme). Yapıldı, yerelde commit; 61 + 62 + 63 tek push. Yeni şablon (Airbnb, Booking…) eklemek: docs/okuyucu-sablonlari.md.
+- [ ] Görev 63 — Zeyd iPhone'da (yeni build gelince) denesin: bir Villasepeti rezervasyon formu PDF'ini (ya da ekran görüntüsünü) WhatsApp →
+      Paylaş → Villa Takvimim ile gönderin → form dolmalı, yeşil şeritte "Telefonda okundu · bilgileriniz dışarı gönderilmedi" yazmalı.
+      Başka bir belge (ör. Airbnb) gönderince "Telefonda okunamadı … gönderilsin mi?" sorusu çıkmalı.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -1240,6 +1246,22 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       rehber normal / büyük / çok büyük yazı). 59.7 testi yeni yere göre güncellendi. Eski testler 53, 54, 58, 59, 61 geçiyor (58'de bildirim
       titreşimi bir kez zamanlamadan düştü, tekrarında geçti). ASC profil testi 20/20, Deno 32. sw `vt-2026-12-06-g62`; `npx cap sync` yapıldı.
 
+- [x] Görev 63 — telefonda okuma (bilinen belgeler yapay zekâsız; emin değilse izinle Claude) · Claude Code (6 Aralık). Yerelde commit;
+      61 + 62 + 63 tek push. Veritabanı / deploy / canlı yok; rezervasyon-oku Edge Function'ına dokunulmadı.
+      63.1 www/okuyucu/: okuyucu.js (satır kurma, Türkçe sayı / para / tarih / kişi ayrıştırıcıları, şablon kaydı, ortak denetimler:
+      zorunlu alanlar, tarih sırası ve yıl, gece = tarih farkı, gecelik × gece ≈ konaklama, konaklama + ek = toplam, aynı alana iki farklı
+      değer → emin değil) ve sablonlar/villasepeti.js (VS kodu biçimi, VS + misafir = toplam). Çıktı rezervasyon-oku'nun "alanlar" biçiminde,
+      onay kartı / form aynı. PDF: pdf.js 6.5.438 (www/okuyucu/pdfjs, Apache-2.0, yalnız gerekince yüklenir, ilk 3 sayfa). Resim: iPhone'da
+      yeni yerel eklenti VTMetinTani (Apple Vision, cihazda, tr-TR + en-US; ios/App/App/VTMetinTaniPlugin.swift, VTBridgeViewController'da
+      kaydedilir). Android ve web resimde telefonda okuyamaz → soruya düşer. Yapıştırılan metin de önce telefonda denenir.
+      63.2 Emin değil / tanınmadı → "Telefonda okunamadı" sorusu [Gönder ve oku] [Elle doldururum]; eski 49.3 tek seferlik onay kalktı.
+      63.3 Formun yeşil şeridinde kim okudu: kilit "Telefonda okundu · bilgileriniz dışarı gönderilmedi" ya da "Claude ile okundu".
+      63.4 Hesap → Gizlilik → "Telefonda okunamayan belgeler" (cihazda vt-belge-gonder; varsayılan "Her seferinde sor"). gizlilik.html güncellendi.
+      Analitiğe yeni olay / misafir bilgisi eklenmedi. Örnek belgeler uydurma adlarla (docs/qa/gorev63/ornekler, üretici uret.js).
+      Test: okuyucu-test.js Chromium + WebKit 2 × 16 kontrol 0 hata (PDF ≈ 0,2–0,3 sn); gorev63-test.js 27 kontrol 0 hata (webkit 390 px,
+      sahte Vision). Eski testler 52, 53, 54, 58, 59, 60, 61, 62 geçiyor; 58'deki bildirim titreşimi kontrolü zamanlama yarışıymış, test
+      düzeltildi (README). Vision eklentisi Windows'ta derlenmez; ilk gerçek derleme CI'da. sw `vt-2026-12-06-g63`; `npx cap sync` yapıldı.
+
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
    ```sql
@@ -1414,4 +1436,11 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Görev 62 yapıldı, yerelde commit edildi; Görev 61 ve 63 ile tek push'ta gidecek.
 - iPhone'da WhatsApp / Dosyalar → Paylaş → Villa Takvimim artık gerçek paylaşım uzantısıyla: belge uygulamaya geçer, uygulama açılır, onay kartı gelir.
 - Rehber "Belgeden rezervasyon ekle" penceresine taşındı, adımlar doğru sırayla (PDF'i aç → Paylaş → Villa Takvimim).
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
+
+## 6 Aralık 2026 — Görev 63 özeti (Claude Code)
+- Görev 63 yapıldı, yerelde commit edildi; Görev 61 ve 62 ile tek push'ta gidiyor.
+- Villasepeti rezervasyon formu artık telefonda, yapay zekâsız ve dışarı gönderilmeden okunuyor (PDF, ekran görüntüsü, yapıştırılan metin).
+  Telefon emin değilse o belge için izin soruluyor; izin verilirse Claude okuyor. Hesap → Gizlilik'te bunun ayarı var.
+- Yeni belge türü eklemek için: docs/okuyucu-sablonlari.md.
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
