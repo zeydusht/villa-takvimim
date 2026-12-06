@@ -1,6 +1,8 @@
 // "bildirim" Edge Function'ı: yayındaki v5 (PM 30 Kasım'da Supabase'ten aldı) + Görev 55.3 iPhone (APNs) bildirimleri.
 // Web Push (VAPID) gönderimi v5 ile aynı. APNs: kuyruk bildirim_kuyrugu_tum() (docs/VERITABANI_GOREV55.sql) — SQL henüz
 // uygulanmadıysa eski bildirim_kuyrugu()'na döner (yalnız Web Push). APNS_* sırları yoksa APNs adımı atlanır.
+// Görev 60.1: bildirim_kuyrugu_tum() satırlarında eylem / ay da var (docs/VERITABANI_GOREV60.sql); apnsGovde bunları APNs gövdesine
+// koyar (uygulama dokununca ilgili pencereyi açar). SQL uygulanmadıysa sütunlar yok: bildirim eskisi gibi rezervasyonu açar.
 // Deploy yalnız PM.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { apnsAyar, apnsGonder, type ApnsSatir } from "./apns.ts";

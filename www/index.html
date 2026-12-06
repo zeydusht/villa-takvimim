@@ -1064,6 +1064,16 @@
   .bk-hata .bkIk{background:var(--uyari)}
   .bk-bilgi .bkIk{background:var(--soft); color:var(--ok)}
   .bkYazi{min-width:0}
+  /* 60.6: uygulama açıkken gelen bildirim kartı dokunulabilir (sağda ok) */
+  .bildirim.bkDokun{cursor:pointer}
+  .bkOk{display:inline-flex; flex:none; margin-left:.25rem; opacity:.7}
+  /* 60.5: aylık rapor bildiriminden gelince Gelir & gider'de "PDF indir" kartı */
+  .kRaporKart{display:flex; align-items:center; gap:.75rem; margin:1rem 0 0; padding:.75rem .75rem .75rem 1rem; border-radius:var(--kose);
+    background:#E8EAF1; box-shadow:inset 0 0 0 1.5px #D4D8E6}
+  .kRaporKart .krYazi{flex:1 1 auto; min-width:0}
+  .kRaporKart .krBas{font-size:1rem; color:var(--ink)}
+  .kRaporKart .krAlt{font-size:.8125rem; color:var(--muted); margin-top:.125rem}
+  .kRaporKart .big{width:auto; flex:none; margin:0; padding:.5rem 1rem; min-height:3rem}
   .bkGeri{padding:.25rem .25rem .25rem 1rem; gap:.5rem}
   .bkGeriBtn{color:var(--ok); font-weight:600; padding:.625rem .875rem; min-height:48px; border-radius:var(--kose); white-space:nowrap; flex:none}
   .bkGeriBtn:active{background:var(--basili-zemin)}
@@ -1319,6 +1329,10 @@
     transition:transform var(--hiz-bas) var(--egri-giris), border-color var(--hiz-bas), box-shadow var(--hiz-bas)}
   .secKart:active{transform:scale(.98)}
   .secKart.on{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
+  /* 60.4 bildirim düzeyi: seçim kartı, sağda yuvarlak işaret */
+  .duzeyKartlar .secKart{padding:.875rem 1rem}
+  .duzeyIsaret{flex:none; width:1.375rem; height:1.375rem; border-radius:50%; box-shadow:inset 0 0 0 2px var(--cerceve)}
+  .secKart.on .duzeyIsaret{box-shadow:inset 0 0 0 .4375rem var(--ink)}
   .secKartMetin{flex:1; min-width:0; display:flex; flex-direction:column; gap:.25rem}
   .secKartBas{font-size:1.0625rem; font-weight:500; line-height:1.3}
   .secKartAlt{font-size:.875rem; color:var(--muted); line-height:1.4}
@@ -2418,6 +2432,17 @@
   .akisSayfa{width:50%; flex:none; padding:.25rem; box-sizing:border-box}
   .akisIc:not(.ikinci) #ak-s2, .akisIc.ikinci #ak-s1{visibility:hidden; transition:visibility 0s var(--hiz-cubuk)}
   .akisEvet{min-height:3.75rem; font-size:1.0625rem}
+  /* 60.2 / 60.3 hızlı onay pencereleri (bildirime dokununca, Sıradaki'deki "Misafiri yerleştir"): iki kısa adım, büyük tutar */
+  .hizliPencere .akisIc:not(.ikinci)>.akisSayfa+.akisSayfa, .hizliPencere .akisIc.ikinci>.akisSayfa:first-child{visibility:hidden; transition:visibility 0s var(--hiz-cubuk)}
+  .hzAlt{margin:-.25rem 0 1.25rem; color:var(--muted); font-size:.9375rem}
+  .hzTutar{font-family:var(--serif); font-size:2.5rem; line-height:1.15; text-align:center; font-variant-numeric:tabular-nums; color:var(--ink); margin:0 0 .375rem}
+  .hzTutarAlt{text-align:center; color:var(--muted); font-size:.9375rem; line-height:1.4; margin:0 0 .25rem}
+  .hzTutarAlt > span{white-space:nowrap}
+  .hizliPencere .akisSayfa .big{margin-top:.625rem}
+  .hizliPencere .akisSayfa .akisEvet{margin-top:1.25rem}
+  .hzBaska{margin:.5rem 0 0}
+  .hzBaska .field{margin-bottom:.5rem}
+  @media (prefers-reduced-motion: reduce){ .hizliPencere .akisIc>.akisSayfa{transition:none !important} }
   .akisKucuk{display:block; margin:.75rem auto 0; min-height:3rem; padding:0 1rem; background:none; border:0;
     color:var(--muted); font-size:.9375rem; text-decoration:underline}
   .hazirSec.on{box-shadow:inset 0 0 0 2px var(--lacivert)}
@@ -2902,6 +2927,19 @@
         <div class="sm muted" style="margin-top:.125rem">Bir gün önce ve o gün sabahı</div></span>
         <span class="svic" id="hs-bildirim"><i></i></span></div></div>
       <div class="sm muted" id="hs-bildirimNot" style="margin-top:.5rem"></div>
+      <!-- 60.4: bildirim düzeyi (profiller.bildirim_duzeyi). Yalnız villa sahiplerinde; sunucu hazır değilse görünmez -->
+      <div class="hide" id="hsDuzeyBolum">
+        <div class="sm muted" style="margin:1.25rem 0 .5rem">Hangi bildirimler gelsin?</div>
+        <div class="secKartlar duzeyKartlar" role="radiogroup" aria-label="Hangi bildirimler gelsin?" style="margin-top:0">
+          <button type="button" class="secKart" role="radio" aria-checked="false" data-duzey="hepsi"><span class="secKartMetin">
+            <span class="secKartBas">Tüm bildirimler</span><span class="secKartAlt">Hatırlatmalar, misafir yerleşti, misafir çıktı ve aylık rapor</span></span>
+            <span class="duzeyIsaret" aria-hidden="true"></span></button>
+          <button type="button" class="secKart" role="radio" aria-checked="false" data-duzey="onemli"><span class="secKartMetin">
+            <span class="secKartBas">Yalnız önemli olanlar</span><span class="secKartAlt">Misafir yerleşti, misafir çıktı ve aylık rapor</span></span>
+            <span class="duzeyIsaret" aria-hidden="true"></span></button>
+        </div>
+        <div class="sm muted hide" id="hsDuzeyBakici" style="margin-top:.5rem">Bakıcısı olduğunuz villalarda iş bildirimleri (giriş, çıkış) her zaman gelir.</div>
+      </div>
     </div>
     <div class="hide" id="hsTitresimBolum">
       <div class="eyebrow" style="margin:2.25rem 0 .25rem" data-iki="hesap:titresim">Titreşim</div>
@@ -6560,10 +6598,175 @@
     if(typeof maTiklaEk2==="function") maTiklaEk2(e,t);
   }
 
-  // 59.9: "Gelmesi bekleniyor · Yerleştir" / "Çıkış saati geçti · Onayla": rezervasyon ayrıntısı açılır (en üstte "Ödemeyi al ve
-  // misafiri yerleştir" / "Misafir çıktı mı?" akışı). Görev 60.2–60.3 bunları iki adımlık hızlı pencerelerle değiştirir.
-  function yerlestirPencere(v,r){ if(!v || !r) return; if(S.aktif!==v.id || !document.getElementById("takvim") || document.getElementById("takvim").classList.contains("hide")) detayUstte(v,r); else detay(r); }
-  function cikisPencere(v,r){ yerlestirPencere(v,r); }
+  // 59.9: "Gelmesi bekleniyor · Yerleştir" / "Çıkış saati geçti · Onayla" düğmeleri; Görev 60.2–60.3'te iki adımlık hızlı pencereler.
+  // Onay verme yetkisi yoksa (ya da onay zaten verilmişse) eskisi gibi rezervasyon ayrıntısı açılır.
+  // ================= 60.2 / 60.3 HIZLI ONAY PENCERELERİ =================
+  // Bildirime dokununca (eylem yerlestir / cikis) ve Sıradaki, Takvim, Villalar'daki "Misafiri yerleştir" / "Yerleştir" / "Onayla"
+  // düğmelerinden açılır. İki kısa adım; "Henüz gelmedi" / "Henüz çıkmadı" hiçbir şey yazmaz. Kayıt yerleri değişmedi: ödeme →
+  // odemeKaydet (sahip: odemeler; bakıcı: rpc/bakici_odeme_ekle), onay → rezervasyonlar.giris_onay / cikis_onay, depozito →
+  // sahip r.depIade (rezervasyon_mali, senkron), bakıcı rpc/bakici_depozito_yaz (Görev 60 SQL). Ödeme / depozito ÖNCE yazılır, onay
+  // SONRA: sunucudaki tetikleyici (yerlesme_bildir / cikis_bildir) sahibe giden bildirime tutarı doğru yazsın.
+  function hzBaslik(v,r,giris){
+    var gun=giris?r.start:r.end, s=trSimdi();
+    var ne=gun===s.k?"Bugün":(gun===fmt(addDays(parse(s.k),1))?"Yarın":kisa(gun));
+    return '<div class="head"><h2>'+esc(r.guest||cev("Misafir"))+"</h2>"+kapatBtn()+"</div>"+
+      '<div class="hzAlt">'+esc((v.ad||"")+" · "+cev(ne)+" · "+cev(giris?"Giriş":"Çıkış")+" "+(giris?GIRIS:CIKIS))+"</div>";
+  }
+  // iki sayfa arasında kayar (odemeAlPanel'deki gibi); hareket azaltılmışsa anında
+  function hzSayfa(o,ikinci){
+    var ic=o.querySelector(".akisIc"); if(!ic) return;
+    ic.classList.toggle("ikinci",ikinci);
+    var s=ic.children;
+    s[0].setAttribute("aria-hidden",String(ikinci)); s[1].setAttribute("aria-hidden",String(!ikinci));
+    kademeOyna(Array.prototype.filter.call(s[ikinci?1:0].children,function(x){ return x.offsetHeight>0; }));
+  }
+  function hzYenile(){ depBekSonra(); }
+  function yerlestirPencere(v,r){
+    if(!v || !r) return;
+    if(r.girisOnay || !onayVerebilir(v)){ if(S.aktif!==v.id || document.getElementById("takvim").classList.contains("hide")) detayUstte(v,r); else detay(r); return; }
+    var kl=kalanGorur()?kalanTutar(v,r):0, dp=Math.min(kl,kalanDepozito(v,r));
+    var once=bakiciV(v)?0:(r.odenen||0), t=0, odendi=false;
+    var alt=[]; if(once>0) alt.push(cev("Kapora "+para(once)+" önceden alındı")); if(dp>0) alt.push(cev(para(dp)+" depozito dahil"));
+    var o=perde(hzBaslik(v,r,true)+
+      '<div class="akisKayar"><div class="akisIc'+(kl>0?"":" ikinci")+'" id="hz-ic">'+
+        '<div class="akisSayfa" id="hz-s1"'+(kl>0?"":' aria-hidden="true"')+">"+
+          '<div class="akisSoru">'+esc(cev("Kalan ödemeyi aldınız mı?"))+"</div>"+
+          '<div class="hzTutar" id="hz-tutarYazi">'+esc(para(kl))+"</div>"+
+          (alt.length?'<div class="hzTutarAlt">'+alt.map(function(x){ return "<span>"+esc(x)+"</span>"; }).join(" · ")+"</div>":"")+
+          '<button class="big akisEvet" type="button" data-ik="tik" id="hz-tam">'+esc(cev("Evet, "+para(kl)+" aldım"))+"</button>"+
+          '<button class="big renkli is-para" type="button" data-ik="kalem" id="hz-baska" aria-expanded="false">'+esc(cev("Başka tutar aldım"))+"</button>"+
+          '<div class="hzBaska hide" id="hz-baskaAlan">'+
+            '<div class="field"><label class="eyebrow" for="hz-tutar" style="display:block;margin-bottom:.375rem">'+esc(cev("Alınan tutar (₺)"))+"</label>"+
+            '<input id="hz-tutar" type="tel" inputmode="numeric" autocomplete="off"></div>'+
+            '<button class="big" type="button" data-ik="tik" id="hz-baskaTamam">'+esc(cev("Devam"))+"</button></div>"+
+          '<button class="akisKucuk" type="button" id="hz-almadim">'+esc(cev("Henüz almadım"))+"</button>"+
+        "</div>"+
+        '<div class="akisSayfa" id="hz-s2"'+(kl>0?' aria-hidden="true"':"")+">"+
+          '<div class="akisAlindi" id="hz-alindi"></div>'+
+          '<div class="akisSoru">'+esc(cev("Misafiri villaya yerleştirdiniz mi?"))+"</div>"+
+          '<button class="big akisEvet" type="button" data-ik="giris" id="hz-evet">'+esc(cev("Evet, yerleştirdim"))+"</button>"+
+          '<button class="akisKucuk" type="button" id="hz-gelmedi">'+esc(cev("Henüz gelmedi"))+"</button>"+
+        "</div>"+
+      "</div></div>",undefined,{katman:!!document.querySelector(".overlay:not(.kapaniyor)")});
+    o.classList.add("hizliPencere");
+    var el=function(id){ return o.querySelector("#"+id); };
+    var inp=el("hz-tutar"); sayiBicimle(inp);
+    var ikinci=function(tt){
+      t=tt;
+      var y=el("hz-alindi");
+      if(kl<=0) y.innerHTML="";
+      else if(t<=0) y.innerHTML='<span class="odRenk od-eksik">'+ikon("unlem-daire",{boy:18})+"<span>"+esc(cev("Ödeme alınmadı · "+para(kl)+" alınacak"))+"</span></span>";
+      else if(t<kl) y.innerHTML='<span class="odRenk od-eksik">'+ikon("unlem-daire",{boy:18})+"<span>"+esc(cev(para(t)+" alındı · "+para(kl-t)+" eksik"))+"</span></span>";
+      else y.innerHTML=ikon("tik",{boy:18,kalinlik:2.5})+"<span>"+esc(cev(para(t)+" alındı"))+"</span>";
+      try{ inp.blur(); }catch(x){}
+      titret("secim");
+      hzSayfa(o,true);
+    };
+    el("hz-tam").onclick=function(){ ikinci(kl); };
+    el("hz-almadim").onclick=function(){ ikinci(0); };
+    el("hz-baska").onclick=function(){
+      var a=el("hz-baskaAlan"), acik=a.classList.contains("hide");
+      a.classList.toggle("hide",!acik); this.setAttribute("aria-expanded",String(acik));
+      if(acik) try{ inp.focus(); }catch(x){}
+    };
+    el("hz-baskaTamam").onclick=function(){
+      var x=sayi(inp.value);
+      if(!x){ uyari(cev("Alınan tutarı girin.")); alanHata(inp); return; }
+      ikinci(x);
+    };
+    inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); el("hz-baskaTamam").click(); } });
+    el("hz-gelmedi").onclick=function(){ kapatOverlay(o); };
+    el("hz-evet").onclick=function(){
+      var btn=this;
+      kaydetIs(btn,function(){
+        return (t>0 && !odendi ? odemeKaydet(v,r,t).then(function(){ odendi=true; }) : Promise.resolve())
+          .then(function(){ return onayVer(v,r,"giris",new Date().toISOString()); });
+      },function(e){ return (t>0 && !odendi) ? odemeHata(e) : onayHata(e); }).then(function(x){
+        if(!r.girisOnay) return;   // hata: kaydetIs altta yazdı, pencere açık kalır
+        kapatOverlay(o,true); hzYenile();
+        tamam(cev(t>0 ? r.guest+" yerleştirildi · "+para(t)+" alındı" : r.guest+" yerleştirildi"));
+      });
+    };
+    return o;
+  }
+  // depozito adımı: sahip → eldeki depozito (kalemler); bakıcı → villanın depozitosu (tutar sunucuda; RPC yoksa adım yok)
+  function hzDepozito(v,r){
+    if(r.depIade) return 0;
+    if(bakiciV(v)) return (VT.bakiciDepozitoYaz && bulutta()) ? sayi((v.bilgi||{}).depozito) : 0;
+    return depSorabilir(v) ? kalemler(v,r).eldeDep : 0;
+  }
+  function cikisPencere(v,r){
+    if(!v || !r) return;
+    if(r.cikisOnay || !onayVerebilir(v)){ if(S.aktif!==v.id || document.getElementById("takvim").classList.contains("hide")) detayUstte(v,r); else detay(r); return; }
+    var elde=hzDepozito(v,r), ad=kisaAd(r.guest||cev("Misafir"));
+    var o=perde(hzBaslik(v,r,false)+
+      '<div class="akisKayar"><div class="akisIc" id="hc-ic">'+
+        '<div class="akisSayfa" id="hc-s1">'+
+          '<div class="akisSoru">'+esc(cev(ad+" çıktı mı?"))+"</div>"+
+          (elde>0?'<div class="hzTutarAlt">'+esc(cev("Depozito "+para(elde)+" iade edilecek"))+"</div>":"")+
+          '<button class="big akisEvet" type="button" data-ik="cikis" id="hc-cikti">'+esc(cev("Çıktı"))+"</button>"+
+          '<button class="akisKucuk" type="button" id="hc-henuz">'+esc(cev("Henüz çıkmadı"))+"</button>"+
+        "</div>"+
+        '<div class="akisSayfa" id="hc-s2" aria-hidden="true">'+
+          '<div class="akisSoru">'+esc(cev("Depozitoyu iade ettiniz mi?"))+"</div>"+
+          '<div class="hzTutar">'+esc(para(elde))+"</div>"+
+          '<button class="big akisEvet" type="button" data-ik="tik-daire" id="hc-iade">'+esc(cev("Tamamını iade ettim"))+"</button>"+
+          '<button class="big renkli is-para" type="button" data-ik="kalem" id="hc-kes" aria-expanded="false">'+esc(cev("Bir kısmını kestim"))+"</button>"+
+          '<div class="hzBaska hide" id="hc-kesAlan">'+
+            '<div class="field"><label class="eyebrow" for="hc-tutar" style="display:block;margin-bottom:.375rem">'+esc(cev("Kesilen tutar (₺)"))+"</label>"+
+            '<input id="hc-tutar" type="tel" inputmode="numeric" autocomplete="off"></div>'+
+            '<div class="field"><label class="eyebrow" for="hc-not" style="display:block;margin-bottom:.375rem">'+esc(cev("Sebep"))+"</label>"+
+            '<input id="hc-not" type="text" maxlength="120" placeholder="'+esc(cev("İsteğe bağlı, örn. kırık bardak"))+'"></div>'+
+            '<button class="big" type="button" data-ik="tik" id="hc-kesKaydet">'+esc(cev("Kaydet"))+"</button></div>"+
+          '<button class="big renkli is-para" type="button" data-ik="x-daire" id="hc-yok">'+esc(cev("Hiç iade etmedim"))+"</button>"+
+        "</div>"+
+      "</div></div>",undefined,{katman:!!document.querySelector(".overlay:not(.kapaniyor)")});
+    o.classList.add("hizliPencere");
+    var el=function(id){ return o.querySelector("#"+id); };
+    var tut=el("hc-tutar"); sayiBicimle(tut);
+    var depYazildi=false, depUyari="";
+    // d: null (depozito adımı yok) | {durum, kesilen, not}
+    var kaydetCikis=function(btn,d){
+      kaydetIs(btn,function(){
+        var once=Promise.resolve();
+        if(d && !depYazildi){
+          d.tarih=fmt(today);
+          if(bakiciV(v)){
+            once=VT.bakiciDepozitoYaz(r.id,d.durum,d.kesilen,d.not).then(function(){ depYazildi=true; },function(e){
+              // sunucuda hazır değilse çıkış yine kaydedilir; depozito kararı sahibe kalır
+              if(/bakici_depozito_yaz|Could not find the function|PGRST202|\(404\)/i.test(String((e&&e.message)||""))){ depYazildi=true; depUyari="Depozito kaydedilemedi: bu özellik sunucuda henüz hazır değil. Villa sahibine haber verin."; return; }
+              throw e;
+            });
+          } else { r.depIade=d; kaydet(); depYazildi=true; }
+        }
+        return once.then(function(){ return onayVer(v,r,"cikis",new Date().toISOString()); });
+      },onayHata).then(function(){
+        if(!r.cikisOnay) return;
+        kapatOverlay(o,true); hzYenile();
+        var ek = !d ? "" : (d.durum==="iade" ? " · depozito iade edildi" : (d.durum==="kesildi" ? " · depozitodan "+para(d.kesilen)+" kesildi" : " · depozito iade edilmedi"));
+        tamam(cev(r.guest+" çıktı")+(ek?cev(ek):""));
+        if(depUyari) setTimeout(function(){ bildir(cev(depUyari),5000,"uyari"); },1200);
+      });
+    };
+    el("hc-henuz").onclick=function(){ kapatOverlay(o); };
+    el("hc-cikti").onclick=function(){ if(elde>0){ titret("secim"); hzSayfa(o,true); } else kaydetCikis(this,null); };
+    el("hc-iade").onclick=function(){ kaydetCikis(this,{durum:"iade", kesilen:0}); };
+    el("hc-yok").onclick=function(){ kaydetCikis(this,{durum:"tutuldu", kesilen:elde}); };
+    el("hc-kes").onclick=function(){
+      var a=el("hc-kesAlan"), acik=a.classList.contains("hide");
+      a.classList.toggle("hide",!acik); this.setAttribute("aria-expanded",String(acik));
+      if(acik) try{ tut.focus(); }catch(x){}
+    };
+    el("hc-kesKaydet").onclick=function(){
+      var x=sayi(tut.value);
+      if(!x){ uyari(cev("Kesilen tutarı girin.")); alanHata(tut); return; }
+      if(x>elde){ uyari(cev("Kesilen tutar sizdeki depozitodan fazla olamaz.")); alanHata(tut); return; }
+      try{ tut.blur(); }catch(y){}
+      kaydetCikis(this,{durum:"kesildi", kesilen:x, not:el("hc-not").value.trim()});
+    };
+    tut.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); el("hc-kesKaydet").click(); } });
+    return o;
+  }
   // Rezervasyon detayı Takvim sekmesinin ÜSTÜNDE açılır; kapatınca Takvim'de kalınır.
   function detayUstte(v,r){
     S.aktif=v.id; MAP=harita(v.rez); S.salt=false; S.ustDetay=true;
@@ -11408,26 +11611,64 @@
     VT.cihazTokenKaydet(t).then(function(){ store.set(PUSH_TOKEN,t); if(eski && eski!==t && VT.cihazTokenSil) VT.cihazTokenSil(eski).catch(function(){}); },function(){});
   }
   window.addEventListener("vt-push-token",function(e){ if(pushHazir()) pushTokenKaydet(e.detail && e.detail.token); });
-  // uygulama açıkken gelen bildirim: iOS banner yerine uygulamanın bildirim kartı + titreşim (51.6)
+  // uygulama açıkken gelen bildirim: iOS banner yerine uygulamanın bildirim kartı + titreşim (51.6). 60.6: karta dokununca
+  // bildirime dokunmakla aynı şey olur (60.1 eylemi: hızlı pencere / rapor / rezervasyon)
   window.addEventListener("vt-push-geldi",function(e){
-    if(!pushHazir()) return; var d=e.detail||{};
-    bildir((d.baslik?d.baslik+" · ":"")+(d.metin||""),5000,"bilgi");
+    if(!pushHazir()) return; var d=e.detail||{}, veri=d.veri||{};
+    var el=bildir((d.baslik?d.baslik+" · ":"")+(d.metin||""),6000,"bilgi");
+    if(!el || !(veri.villa_id || veri.eylem==="rapor")) return;
+    el.classList.add("bkDokun"); el.setAttribute("role","button"); el.setAttribute("tabindex","0");
+    el.insertAdjacentHTML("beforeend",'<span class="bkOk">'+ikon("sag",{boy:16})+"</span>");
+    var git=function(){ if(el._gitti) return; el._gitti=true; bildirKaldir(el); PUSH_AC.d=veri; PUSH_AC.n=0; pushRezAc(); };
+    el.addEventListener("click",git);
+    el.addEventListener("keydown",function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); git(); } });
   });
-  // bildirime dokununca ilgili rezervasyon açılır (uygulama kapalıyken açıldıysa veriler yüklenince)
-  var PUSH_AC={d:null, t:0};
-  window.addEventListener("vt-push-dokundu",function(e){ PUSH_AC.d=e.detail||{}; pushRezAc(); });
+  // bildirime dokununca (60.1): eylem yerlestir → 60.2 hızlı pencere; cikis → 60.3 hızlı pencere; rapor → Gelir & gider (o ay);
+  // rezervasyon (ya da eylemsiz eski bildirim) → rezervasyon ayrıntısı. Uygulama kapalıyken açıldıysa veriler yüklenince
+  // (bekleyenDokunus); veriler 1 dakikada gelmezse vazgeçilir. Onay zaten verilmişse (başkası onayladıysa) ayrıntı açılır.
+  var PUSH_AC={d:null, t:0, n:0};
+  window.addEventListener("vt-push-dokundu",function(e){ PUSH_AC.d=e.detail||{}; PUSH_AC.n=0; pushRezAc(); });
+  function pushEylem(d){ var e=String((d&&d.eylem)||""); return /^(yerlestir|cikis|rapor|rezervasyon)$/.test(e) ? e : "rezervasyon"; }
+  function pushBitir(){ clearTimeout(PUSH_AC.t); PUSH_AC.d=null; PUSH_AC.n=0; if(window.VTNative && VTNative.push) VTNative.push.bekleyenDokunus=null; }
   function pushRezAc(){
-    if(!PUSH_AC.d && window.VTNative && VTNative.push && VTNative.push.bekleyenDokunus) PUSH_AC.d=VTNative.push.bekleyenDokunus;
+    if(!PUSH_AC.d && window.VTNative && VTNative.push && VTNative.push.bekleyenDokunus){ PUSH_AC.d=VTNative.push.bekleyenDokunus; PUSH_AC.n=0; }
     var d=PUSH_AC.d; if(!d || !pushHazir()) return;
     clearTimeout(PUSH_AC.t);
-    var v=S.villalar.filter(function(x){ return x.id===d.villa_id; })[0];
-    if(!v || document.getElementById("acilis")){ PUSH_AC.t=setTimeout(pushRezAc,1500); return; }
-    PUSH_AC.d=null; if(VTNative.push) VTNative.push.bekleyenDokunus=null;
+    var eylem=pushEylem(d);
+    var v=eylem==="rapor" ? raporVilla(d) : S.villalar.filter(function(x){ return x.id===d.villa_id; })[0];
+    if(!v || document.getElementById("acilis")){
+      if(++PUSH_AC.n<=40) PUSH_AC.t=setTimeout(pushRezAc,1500); else pushBitir();
+      return;
+    }
+    pushBitir();
+    pushEylemYap(eylem,v,d);
+  }
+  function pushEylemYap(eylem,v,d){
+    if(eylem==="rapor"){ raporAc(v,d.ay); return; }
     ac(v.id);
     var r=(v.rez||[]).filter(function(x){ return x.id===d.rezervasyon_id; })[0];
-    // 56.2: çıkan misafirin depozitosu sorulmadıysa (11:00 "çıkış yaptı" bildirimi) villa sayfası, kart öne çıkar
-    if(r && depBekliyor(v,r)){ setTimeout(depBekGoster,350); return; }
-    if(r){ var dd=parse(r.start); S.cursor=new Date(dd.getFullYear(),dd.getMonth(),1); ciz(); detay(r); }
+    if(!r) return;
+    var dd=parse(eylem==="cikis"?r.end:r.start); S.cursor=new Date(dd.getFullYear(),dd.getMonth(),1); ciz();
+    if(eylem==="yerlestir" && !r.girisOnay && onayVerebilir(v)){ setTimeout(function(){ if(aktif()===v) yerlestirPencere(v,r); },350); return; }
+    if(eylem==="cikis" && !r.cikisOnay && onayVerebilir(v)){ setTimeout(function(){ if(aktif()===v) cikisPencere(v,r); },350); return; }
+    // 56.2: çıkan misafirin depozitosu sorulmadıysa villa sayfası, kart öne çıkar
+    if(depBekliyor(v,r)){ setTimeout(depBekGoster,350); return; }
+    detay(r);
+  }
+  // 60.5: aylık rapor: bildirimdeki villa (o ay en çok rezervasyonu olan), yoksa sahibi olunan ilk villa
+  function raporVilla(d){
+    var l=sahipVillalari(); if(!l.length) return null;
+    return l.filter(function(x){ return x.id===d.villa_id; })[0] || l[0];
+  }
+  // Gelir & gider açılır, raporun ayı seçili (ay: "2026-11"; yoksa geçen ay); dönem çubuğunun altında "PDF indir" kartı
+  function raporAc(v,ay){
+    var m=/^(\d{4})-(\d{2})$/.exec(String(ay||"")), b=parse(trSimdi().k);
+    var a=m ? new Date(+m[1],+m[2]-1,1) : new Date(b.getFullYear(),b.getMonth()-1,1);
+    ac(v.id);
+    S.kasaMod="ay"; S.kasaAy=a; S.yil=a.getFullYear(); S.grafikYil=null; S.kasaAcilis=Date.now();
+    S.kasaRapor={y:a.getFullYear(), m:a.getMonth()};
+    goster("kasa"); cizKasa();
+    try{ window.scrollTo(0,0); }catch(e){}
   }
   // izin zaten verildiyse açılışta token tazelenir
   function pushBaslat(){ if(pushHazir() && VT.girisli && VT.girisli()) VTNative.push.tazele().catch(function(){}); pushRezAc(); }
@@ -11514,6 +11755,42 @@
     });
   }
   // Hesap → Bildirimler (uygulamada)
+  // 60.4: "Tüm bildirimler" (varsayılan) · "Yalnız önemli olanlar" (misafir yerleşti, misafir çıktı, aylık rapor). Kendi profil satırı,
+  // rpc/bildirim_duzeyi_oku / _yaz ile. Yalnız villa sahibi olan kullanıcıda; sunucuda fonksiyon yoksa (SQL uygulanmadıysa) bölüm gizli.
+  // Bakıcısı olunan villalarda iş bildirimleri düzeyden etkilenmez (sunucu süzer).
+  var DUZEY={deger:null, yukleniyor:false};
+  function duzeyCiz(bulut){
+    var b=document.getElementById("hsDuzeyBolum"); if(!b) return;
+    var gorur=!!bulut && !S.destek && sahipVillalari().length>0 && !!(window.VT && VT.bildirimDuzeyiOku);
+    if(!gorur){ b.classList.add("hide"); return; }
+    var kim=((VT.kullanici && VT.kullanici()) || {}).id || "";
+    if(DUZEY.kim!==kim){ DUZEY.kim=kim; DUZEY.deger=null; }   // başka hesapla girildiyse eski değer gösterilmez
+    document.getElementById("hsDuzeyBakici").classList.toggle("hide",!S.villalar.some(function(v){ return v.rol==="bakici"; }));
+    var yaz=function(){
+      b.classList.toggle("hide",!DUZEY.deger);
+      Array.prototype.forEach.call(b.querySelectorAll("[data-duzey]"),function(x){
+        var on=x.dataset.duzey===DUZEY.deger; x.classList.toggle("on",on); x.setAttribute("aria-checked",String(on)); });
+    };
+    yaz();
+    if(!b._bagli){
+      b._bagli=true;
+      b.addEventListener("click",function(e){
+        var x=e.target.closest("[data-duzey]"); if(!x || !DUZEY.deger || x.dataset.duzey===DUZEY.deger || b._yaziyor) return;
+        var eski=DUZEY.deger; DUZEY.deger=x.dataset.duzey; titret("secim"); yaz();
+        b._yaziyor=true;
+        VT.bildirimDuzeyiYaz(DUZEY.deger).then(function(){
+          b._yaziyor=false;
+          bildir(cev(DUZEY.deger==="onemli"?"Yalnız önemli bildirimler gelecek.":"Tüm bildirimler gelecek."),null,"basari");
+        },function(){
+          b._yaziyor=false; DUZEY.deger=eski; yaz();
+          uyari(cev("Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."));
+        });
+      });
+    }
+    if(DUZEY.yukleniyor) return;
+    DUZEY.yukleniyor=true;
+    VT.bildirimDuzeyiOku().then(function(d){ DUZEY.yukleniyor=false; DUZEY.deger=d; yaz(); },function(){ DUZEY.yukleniyor=false; yaz(); });
+  }
   function pushAnahtari(){
     var sw=document.getElementById("hs-bildirim"), not=document.getElementById("hs-bildirimNot");
     var yaz=function(d){
@@ -11645,6 +11922,7 @@
       b.classList[((window.DIL&&DIL.dil)||"tr")===b.dataset.d?"add":"remove"]("on"); });
     if(bulut && !appIci) bildirimAnahtari();
     else if(bulut && pushHazir()) pushAnahtari();   // 55.1
+    duzeyCiz(bulut);   // 60.4
     var app=appIci;
     document.getElementById("hsTitresimBolum").classList[app?"remove":"add"]("hide");
     document.getElementById("hs-titresim").className="svic"+(store.get(TITRESIM)==="kapali"?"":" on");
@@ -13350,7 +13628,7 @@
   document.getElementById("kasaBtn").onclick=function(){
     if(!aktif()) return;
     S.yil=today.getFullYear(); S.kasaAy=new Date(today.getFullYear(),today.getMonth(),1);
-    S.kasaMod="yil"; S.grafikYil=null; S.kasaAcilis=Date.now();
+    S.kasaMod="yil"; S.grafikYil=null; S.kasaAcilis=Date.now(); S.kasaRapor=null;
     goster("kasa"); cizKasa();
     try{ window.scrollTo(0,0); }catch(e){} };
   document.getElementById("kGiderEkle").onclick=function(){ if(aktif()) hareketSheet("gider"); };
@@ -13402,7 +13680,23 @@
     kb.innerHTML=bos?bosHal("fis","Bu dönemde kayıt yok.",'<button class="big" data-ik="arti" id="kBosGider">'+esc(cev("Gider ekle"))+"</button>"):"";
     var g=document.getElementById("kBosGider"); if(g) g.onclick=function(){ if(aktif()) hareketSheet("gider"); };
   }
-  function cizKasa(){ cizKasaIc(); kasaBosCiz(); }
+  function cizKasa(){ cizKasaIc(); kasaBosCiz(); kRaporKartCiz(); }
+  // 60.5: aylık rapor bildiriminden gelindiyse, o ay seçili kaldıkça dönem çubuğunun altında "PDF indir" (Daha fazla'daki
+  // "Dönem raporunu indir (PDF)" ile aynı rapor)
+  function kRaporKartCiz(){
+    var k=document.getElementById("kRaporKart"), r=S.kasaRapor;
+    var on=!!r && S.kasaMod==="ay" && !!S.kasaAy && S.kasaAy.getFullYear()===r.y && S.kasaAy.getMonth()===r.m;
+    if(!on){ if(k) k.remove(); return; }
+    if(!k){
+      var oz=document.querySelector("#kasa .ozetKart"); if(!oz) return;
+      k=document.createElement("div"); k.id="kRaporKart"; k.className="kRaporKart";
+      oz.insertAdjacentElement("beforebegin",k);
+    }
+    k.innerHTML='<div class="krYazi"><div class="krBas">'+esc(cev(AYLAR[r.m]+" "+r.y+" raporu"))+"</div>"+
+      '<div class="krAlt">'+esc(cev("Gelir, gider ve rezervasyonlar tek dosyada"))+"</div></div>"+
+      '<button class="big renkli is-para" type="button" data-ik="dosya-indir" id="kRaporPdf">'+esc(cev("PDF indir"))+"</button>";
+    document.getElementById("kRaporPdf").onclick=function(){ var p=document.getElementById("kasaPdf"); if(p && !p.disabled) p.click(); };
+  }
   function cizKasaIc(){
     var v=aktif(); if(!v) return;
     var a=kasaAralik(S.kasaMod,S.yil,S.kasaAy);

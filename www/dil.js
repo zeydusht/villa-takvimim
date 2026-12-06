@@ -1382,7 +1382,33 @@
     "iCal linkini ekle":"Add the iCal link",
     "Dene ve bağla":"Test and connect",
     "Talep güncellendi":"Request updated",
-    "Linki kendiniz bağlamak için bu karta dokunun. İsterseniz üstteki kartla bağlamayı ekibimize bırakabilirsiniz.":"Tap this card to connect the link yourself. Or use the card above to let our team do it."
+    "Linki kendiniz bağlamak için bu karta dokunun. İsterseniz üstteki kartla bağlamayı ekibimize bırakabilirsiniz.":"Tap this card to connect the link yourself. Or use the card above to let our team do it.",
+    // Görev 60: hızlı giriş / çıkış pencereleri, aylık rapor, bildirim düzeyi
+    "Kalan ödemeyi aldınız mı?":"Did you receive the remaining payment?",
+    "Başka tutar aldım":"I received a different amount",
+    "Alınan tutar (₺)":"Amount received (₺)",
+    "Henüz almadım":"Not yet",
+    "Misafiri villaya yerleştirdiniz mi?":"Have you checked the guest in?",
+    "Henüz gelmedi":"Not arrived yet",
+    "Henüz çıkmadı":"Not checked out yet",
+    "Depozitoyu iade ettiniz mi?":"Did you return the deposit?",
+    "Tamamını iade ettim":"I returned all of it",
+    "İsteğe bağlı, örn. kırık bardak":"Optional, e.g. broken glass",
+    "Kesilen tutarı girin.":"Enter the amount deducted.",
+    "Kesilen tutar sizdeki depozitodan fazla olamaz.":"The amount deducted can't be more than the deposit you hold.",
+    "Depozito kaydedilemedi: bu özellik sunucuda henüz hazır değil. Villa sahibine haber verin.":"The deposit couldn't be saved: this feature isn't ready on the server yet. Let the villa owner know.",
+    "· depozito iade edildi":"· deposit returned",
+    "· depozito iade edilmedi":"· deposit not returned",
+    "PDF indir":"Download PDF",
+    "Gelir, gider ve rezervasyonlar tek dosyada":"Income, expenses and reservations in one file",
+    "Hangi bildirimler gelsin?":"Which notifications do you want?",
+    "Tüm bildirimler":"All notifications",
+    "Hatırlatmalar, misafir yerleşti, misafir çıktı ve aylık rapor":"Reminders, guest checked in, guest checked out and monthly report",
+    "Yalnız önemli olanlar":"Only the important ones",
+    "Misafir yerleşti, misafir çıktı ve aylık rapor":"Guest checked in, guest checked out and monthly report",
+    "Bakıcısı olduğunuz villalarda iş bildirimleri (giriş, çıkış) her zaman gelir.":"For villas you look after, work notifications (check-in, check-out) always arrive.",
+    "Yalnız önemli bildirimler gelecek.":"You'll only get important notifications.",
+    "Tüm bildirimler gelecek.":"You'll get all notifications."
   };
 
   // ---------- kalıplı metinler ----------
@@ -1398,6 +1424,16 @@
     // Görev 49.2 "Belgeden doldur" (özelden genele)
     [/^Belgeden (\d+) bilgi alındı\. Kontrol edip Kaydet'e basın\.$/, "$1 details taken from the document. Check them and tap Save."],
     [/^Belgeden (\d+) bilgi dolduruldu$/, "$1 details filled from the document"],   // 59.4
+    // Görev 60 hızlı pencereler ve rapor kartı
+    [/^Kapora (.+) önceden alındı$/, "Down payment of $1 received earlier"],
+    [/^(.+) depozito dahil$/, "incl. $1 deposit"],
+    [/^Evet, (.+) aldım$/, "Yes, I received $1"],
+    [/^Ödeme alınmadı · (.+) alınacak$/, "Payment not received · $1 to collect"],
+    [/^(.+) alındı · (.+) eksik$/, "$1 received · $2 short"],
+    [/^Depozito (.+) iade edilecek$/, "Deposit of $1 to be returned"],
+    [/^· depozitodan (.+) kesildi$/, "· $1 deducted from the deposit"],
+    [/^(.+) çıktı mı\?$/, "Has $1 checked out?"],
+    [/^(.+ \d{4}) raporu$/, "$1 report"],
     [/^Ek ücret \((.+)\)$/, "Extra fee ($1)"],
     [/^Belgedeki tarihler (.+), seçili tarihler (.+)\.$/, "Document dates: $1. Selected dates: $2."],
     // Görev 52

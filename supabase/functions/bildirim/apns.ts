@@ -8,6 +8,7 @@ export interface ApnsAyar { p8: string; keyId: string; teamId: string; bundleId:
 export interface ApnsSatir {
   token: string; ortam?: string | null; baslik: string; metin: string; anahtar?: string | null;
   villa_id?: string | null; rezervasyon_id?: string | null;
+  eylem?: string | null; ay?: string | null;   // 60.1: dokununca ne açılsın (bildirim_kuyrugu_tum)
 }
 export interface ApnsSonuc { gonderilen: number; silinecek: string[]; hatalar: string[] }
 
@@ -49,13 +50,19 @@ export async function jwtAl(a: ApnsAyar, simdiMs: number): Promise<string> {
 }
 export function jwtOnbellekSifirla() { onbellek = null; }
 
-// Bildirim gövdesi: başlık / metin, ses, villa başına grup (thread-id); dokununca açılacak villa / rezervasyon
+// 60.1: uygulama bildirime dokununca: yerlestir → giriş hızlı penceresi, cikis → çıkış hızlı penceresi,
+// rapor → Gelir & gider (ay: "2026-11"), rezervasyon → rezervasyon ayrıntısı. Bilinmeyen değer gönderilmez.
+export const EYLEMLER = ["yerlestir", "cikis", "rapor", "rezervasyon"];
+
+// Bildirim gövdesi: başlık / metin, ses, villa başına grup (thread-id); dokununca açılacak villa / rezervasyon / eylem
 export function apnsGovde(s: ApnsSatir) {
   const g: Record<string, unknown> = {
     aps: { alert: { title: s.baslik, body: s.metin }, sound: "default", ...(s.villa_id ? { "thread-id": s.villa_id } : {}) },
   };
   if (s.villa_id) g.villa_id = s.villa_id;
   if (s.rezervasyon_id) g.rezervasyon_id = s.rezervasyon_id;
+  if (s.eylem && EYLEMLER.includes(s.eylem)) g.eylem = s.eylem;
+  if (s.ay && /^\d{4}-\d{2}$/.test(s.ay)) g.ay = s.ay;
   return g;
 }
 export function apnsAdres(s: ApnsSatir): string {

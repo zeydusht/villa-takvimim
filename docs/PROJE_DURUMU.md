@@ -2,6 +2,8 @@
 
 _Son güncelleme: 6 Aralık 2026_
 
+**Şu an: Görev 59 + 60 hazır, SQL ve deploy PM onayı bekliyor, push bekliyor.** (İkisi yerelde ayrı commit; main'e push edilmedi.)
+
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
 Repo: github.com/zeydusht/villa-takvimim (public; Claude GitHub App kurulu).
@@ -129,6 +131,17 @@ Veritabanı aynı: Supabase "VillaTakvim Project" (qmfyqixilkvcvidigngt).
       Zeyd'in onayıyla). Uygulanana kadar uygulama bu iki alanı sunucuya göndermeden kaydeder (değer telefonda kalır, hata yok).
 - [ ] Görev 59 — PM: `rezervasyon-oku` yeniden deploy edilmeli (oku.ts: not alanına yalnız gerçek not; kod, ücret, tarih, kişi sayısı
       yazılmaz). Deploy edilene kadar uygulama nottaki kod / tutar / tarih parçalarını kendisi ayıklıyor.
+- [x] Görev 60 (docs/GOREV60.md): bildirime dokununca tek ekranda giriş / çıkış onayı (ödeme + depozito), aylık rapor bildirimi,
+      "Yalnız önemli olanlar" bildirim düzeyi — yapıldı, yerelde commit, PUSH YOK.
+- [ ] Görev 60 — PM: `docs/VERITABANI_GOREV60.sql` PM onayı bekliyor (Zeyd'in onayıyla, SQL Editor'da). Yeni bildirim metinleri ve
+      saatleri, profiller.bildirim_duzeyi, bakici_depozito_yaz, bildirim_anlik'e eylem sütunları, tr_cikis_bildir, bildirim_kuyrugu_tum
+      dönüşüne eylem / ay. Uygulamadan önce yayındaki bildirim_kuyrugu()'nun Görev 40'taki gibi olduğuna bakılmalı (dosyanın başında).
+      Dosyanın sonunda begin … rollback deneme bloğu var (uygulamadan önce çalıştırılıp hata vermediği görülebilir).
+- [ ] Görev 60 — PM: `bildirim` function yeniden deploy edilmeli (apns.ts: APNs gövdesine eylem / ay). SQL'den sonra; sıra ters olursa
+      da bir şey bozulmaz (eylem gelmezse uygulama eskisi gibi rezervasyonu açar).
+- [ ] Görev 60 — PM (isteğe bağlı): cron'u yarım saatte bir çalıştırmak (SQL dosyasında 9. madde, yorumda). Yapılmazsa 10:30 "çıktı mı?"
+      bildirimi 11:00'de gider.
+- [ ] Görev 59 + 60 tek derleme için push bekliyor (Zeyd onayıyla main'e push → TestFlight). Canlıya (canli) ayrıca, Zeyd söyleyince.
 - [ ] DİKKAT: Artık main'e her push TestFlight'a yeni build yükler. Yalnız belge değişikliklerinde commit'e `[skip ci]` ekle.
 - [ ] Nisan 2027'den önce: Apple, yüklemelerde iOS 27 SDK (Xcode 27) isteyecek (uyarı 90725). ios.yml `latest-stable` kullanıyor;
       Xcode 27 runner'a gelince kendiliğinden geçer, Mart 2027'de kontrol et.
@@ -1150,6 +1163,34 @@ telefon boyutunda test eder, önce/sonra gösterir, sonraki bölümün mesajın�
       takılıyor — aynı takılma 59'dan önceki sürümde de var (tarihe bağlı eski test sorunu). Deno: 31 test geçti. sw `vt-2026-12-06-g59`;
       `npx cap sync` yapıldı.
 
+- [x] Görev 60 — bildirime dokununca hızlı onay, aylık rapor, bildirim düzeyi · Claude Code (6 Aralık). Yerelde commit, PUSH YOK.
+      Veritabanı / deploy / canlı yok. SQL: `docs/VERITABANI_GOREV60.sql` (PM onayı bekliyor). `bildirim` function değişti, deploy edilmedi.
+      60.1 APNs gövdesine `eylem` (yerlestir · cikis · rapor · rezervasyon) ve `ay`; dokununca (uygulama kapalıyken de) eyleme göre hızlı
+      pencere / Gelir & gider / rezervasyon. Onay zaten verildiyse ayrıntı açılır; veriler 1 dk'da gelmezse vazgeçilir.
+      60.2 hızlı giriş penceresi: "Kalan ödemeyi aldınız mı?" büyük tutar + "Kapora X önceden alındı · Y depozito dahil" → [Evet, X aldım] ·
+      [Başka tutar aldım] · [Henüz almadım] → "Misafiri villaya yerleştirdiniz mi?" [Evet, yerleştirdim] · [Henüz gelmedi]. Kalan 0 ise
+      ilk adım yok. "Evet"te önce ödeme (sahip odemeler / bakıcı rpc/bakici_odeme_ekle), sonra giris_onay; "Henüz gelmedi" hiçbir şey
+      yazmaz. Bakıcıya kapora tutarı gösterilmez. Sıradaki / Takvim / Villalar'daki "Yerleştir" de bu pencereyi açar.
+      60.3 hızlı çıkış penceresi: "X çıktı mı?" [Çıktı] · [Henüz çıkmadı] → depozito varsa "Depozitoyu iade ettiniz mi?" [Tamamını iade
+      ettim] · [Bir kısmını kestim] (tutar + sebep) · [Hiç iade etmedim]. Önce depozito (sahip rezervasyon_mali / bakıcı yeni
+      rpc/bakici_depozito_yaz), sonra cikis_onay. RPC yoksa çıkış kaydedilir + "Villa sahibine haber verin". Sahibe / bakıcıya giden
+      anlık bildirimler (yerleştirildi · X alındı / eksik, çıktı · depozito, "Villa boşaldı · Bir sonraki giriş …") SQL tetikleyicilerinde.
+      60.4 Hesap → Bildirimler: "Tüm bildirimler" · "Yalnız önemli olanlar" (profiller.bildirim_duzeyi, rpc ile kendi satırı); yalnız villa
+      sahibinde, SQL uygulanmadıysa görünmez; bakıcısı olunan villalarda iş bildirimleri her zaman gelir (sunucu süzer).
+      60.5 ayın 1'i 10:00 "Kasım raporu hazır" (kullanıcı başına bir tane); dokununca o ay seçili Gelir & gider + "Kasım 2026 raporu ·
+      PDF indir" kartı. 60.6 başlık villa adı, metin ≤ 90 karakter, aynı gün aynı tür bir kez; uygulama açıkken kart + titreşim, karta
+      dokununca aynı eylem.
+      Kararlar / farklar: (1) Rapor örneği 90 karakteri aşıyor → başlık "Kasım raporu hazır", metin "9 rezervasyon · 125.400 ₺ gelir ·
+      18.000 ₺ gider · Kaynak: …" (sığmazsa "Kaynak:" düşer, en az kullanılan kaynaklar "diğer N"). (2) Rapor sahibi olunan BÜTÜN
+      villaların toplamı; dokununca o ay en çok rezervasyonu olan villanın Gelir & gider ekranı açılır (uygulama villa başına gösterir).
+      (3) Rapor hesabı uygulamadaki Gelir & gider ile aynı kurallar; farklar: mali satırı olmayan rezervasyonda SQL konaklamayı 0 sayar
+      (uygulama villa ayarından hesaplar), aynı gün birden çok ödemede sıra olusturma zamanına göre. (4) 09:00'daki eski "Bugün 10:00
+      çıkış · X" ve 11:00 "çıkış yaptı · villa hazırlığı" kalktı (yerine 09:00 "X 10:00'da çıkacak · depozito" ve 10:30 "X çıktı mı?").
+      (5) Bakıcı rezervasyonun kendi depozitosunu göremez; çıkış penceresinde villanın depozitosu yazar, kesinti tutarını sunucu sınırlar.
+      Test: `docs/qa/gorev60/gorev60-test.js` 57 kontrol 0 hata (webkit 390 px; sahte VTNative.push ve sahte Supabase cevapları). Eski testler:
+      59, 58, 56, 55, 54, 53, 52 geçiyor. Deno: 32 test geçti (apns eylem / ay testi dahil). SQL: pglast ile sözdizimi denetlendi; deneme bloğu çalıştırılmadı
+      (veritabanına dokunulmadı). sw `vt-2026-12-06-g60`; `npx cap sync` yapıldı.
+
 ## Veritabanı için gerekenler (Görev 18) — YAPILMADI (taslak; şimdilik cihazda saklanıyor)
 1. **Villa sırası kullanıcıya özel ve kalıcı olsun (18.16).** Şu an sıra cihazda (`vt-villa-sira`); başka telefonda varsayılan sıra görünür.
    ```sql
@@ -1296,4 +1337,11 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
 - Belgeden doldurunca eşleşen rezervasyon gerçekten güncelleniyor ("Önceden: … · Geri al"), ücretler doğru satırlarda, platform rezervasyon
   numarası kendi alanında, kaydetmeden çıkarken soruluyor, iPhone paylaşım rehberi eklendi, Sıradaki eski görünümünde.
 - Bekleyen: VERITABANI_GOREV59.sql PM onayı bekliyor; rezervasyon-oku yeniden deploy edilmeli.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.
+
+## 6 Aralık 2026 — Görev 60 özeti (Claude Code)
+- Görev 59 + 60 hazır, SQL ve deploy PM onayı bekliyor, push bekliyor. İkisi yerelde ayrı commit; main'e push edilmedi.
+- Bildirime dokununca tek ekran: girişte "Kalan ödemeyi aldınız mı?" → "Misafiri villaya yerleştirdiniz mi?"; çıkışta "X çıktı mı?" →
+  "Depozitoyu iade ettiniz mi?". Ayın 1'inde rapor bildirimi → Gelir & gider + PDF. Hesap → Bildirimler'de "Yalnız önemli olanlar".
+- Bekleyen: VERITABANI_GOREV60.sql PM onayı bekliyor; bildirim function yeniden deploy edilmeli; Görev 59 + 60 tek derleme için push bekliyor.
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Edge Function deploy edilmedi.

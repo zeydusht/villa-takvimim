@@ -498,6 +498,22 @@
       return isNaN(n) ? null : Math.max(0, Math.round(n));
     });
   };
+  // Görev 60.3: bakıcı çıkışta depozito kararını yazar (rpc/bakici_depozito_yaz; rezervasyon_mali'ye bakıcı doğrudan yazamaz).
+  // durum: iade | kesildi | tutuldu. Sunucuda fonksiyon yoksa hata döner; uygulama çıkışı yine kaydeder, sahibe haber verilmesini söyler.
+  VT.bakiciDepozitoYaz = function (rezId, durum, kesilen, not) {
+    return VT.rpc("bakici_depozito_yaz", { p_rez: rezId, p_durum: durum, p_kesilen: Math.round(kesilen || 0), p_not: not || null });
+  };
+  // Görev 60.4: bildirim düzeyi (profiller.bildirim_duzeyi: hepsi | onemli). Kendi satırı, rpc ile. Okunamazsa null (ayar gizlenir).
+  VT.bildirimDuzeyiOku = function () {
+    return VT.rpc("bildirim_duzeyi_oku", {}).then(function (d) {
+      var x = Array.isArray(d) ? d[0] : d;
+      if (x && typeof x === "object") { var a = Object.keys(x); x = a.length ? x[a[0]] : null; }
+      return x === "hepsi" || x === "onemli" ? x : null;
+    });
+  };
+  VT.bildirimDuzeyiYaz = function (duzey) {
+    return VT.rpc("bildirim_duzeyi_yaz", { p_duzey: duzey });
+  };
   // onay sütunları (yoksa undefined)
   function onaylar(r) {
     return { girisOnay: r.giris_onay || undefined, cikisOnay: r.cikis_onay || undefined };

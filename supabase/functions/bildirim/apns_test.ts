@@ -36,6 +36,21 @@ Deno.test("55.3 gövde ve adres: alert, ses, thread-id (villa), villa_id / rezer
   esit([apnsAdres(s), apnsAdres({ ...s, ortam: "sandbox" })], ["https://api.push.apple.com/3/device/a1b2", "https://api.sandbox.push.apple.com/3/device/a1b2"]);
 });
 
+Deno.test("60.1 eylem: yerlestir / cikis / rezervasyon / rapor (+ ay) gövdeye girer; bilinmeyen eylem ve bozuk ay girmez", () => {
+  const s = { token: "a1", baslik: "Villa Salta", metin: "Ayşe Kaya 1 saat içinde gelecek · Girişte alınacak 10.200 ₺ (5.000 ₺ depozito dahil)",
+    anahtar: "giris1-r1", villa_id: "v1", rezervasyon_id: "r1", eylem: "yerlestir" };
+  esit(apnsGovde(s), { aps: { alert: { title: "Villa Salta", body: s.metin }, sound: "default", "thread-id": "v1" },
+    villa_id: "v1", rezervasyon_id: "r1", eylem: "yerlestir" });
+  esit((apnsGovde({ ...s, eylem: "cikis" }) as Record<string, unknown>).eylem, "cikis");
+  esit((apnsGovde({ ...s, eylem: "rezervasyon" }) as Record<string, unknown>).eylem, "rezervasyon");
+  const r = apnsGovde({ token: "a1", baslik: "Kasım raporu hazır", metin: "9 rezervasyon · 125.400 ₺ gelir · 18.000 ₺ gider",
+    anahtar: "rapor-2026-11", villa_id: "v1", eylem: "rapor", ay: "2026-11" }) as Record<string, unknown>;
+  esit([r.eylem, r.ay, r.rezervasyon_id], ["rapor", "2026-11", undefined]);
+  const k = apnsGovde({ ...s, eylem: "sil", ay: "kasim" }) as Record<string, unknown>;
+  dogru(!("eylem" in k) && !("ay" in k), "bilinmeyen eylem / bozuk ay yok");
+  dogru(s.metin.length <= 90, "15:00 metni 90 karakteri geçmiyor");
+});
+
 Deno.test("55.3 gönderim: başlıklar; 410 / BadDeviceToken / Unregistered → silinecek; diğer hata yalnız kod (token yazılmaz)", async () => {
   const { pem } = await ornekAnahtar();
   const a: ApnsAyar = { p8: pem, keyId: "K1", teamId: "T1", bundleId: "com.zeydtekin.villatakvim" };
