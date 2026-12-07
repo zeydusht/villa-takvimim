@@ -1453,3 +1453,38 @@ uygulama da opsiyonları bilgi'den bu sütunlara taşıyacak şekilde güncellen
   paylaşım uzantısı ilk kez derlendi, hata yok. Yüklemede yalnız bilinen iOS 27 SDK uyarısı (Nisan 2027). Android deneme APK yeşil; test sitesi
   yeşil (zeydusht.github.io/villa-takvimim sw `vt-2026-12-06-g63`).
 - Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
+
+## 7 Aralık 2026 — Görev 64 özeti (Claude Code)
+- 64.1: Belge okumadaki üç seçenekli ayar ve her belgedeki soru kalktı. Telefon okuyamazsa yalnız ilk seferde (gönderimden önce)
+  bir kez onay soruluyor [Tamam] [Vazgeç]; Tamam o cihazda saklanıyor. Gizlilik metni düzeltildi: bizde saklanmaz, Anthropic en fazla
+  30 gün içinde siler, eğitimde kullanmaz (www/gizlilik.html + Hesap notu).
+- 64.2: Sahte bulutta (gerçek veritabanına istek yok) 39 kombinasyon / 955 ekran (7 veri seti × 390-375 × normal-büyük-çok büyük + İngilizce)
+  ve 12 akış (kayıt-onay, villa, rezervasyon, ödeme, hesap silme, bakıcı, teklif + misafir sayfası, opsiyon, depozito, iCal, PDF,
+  kaydedilmemiş form) uçtan uca denendi. Rapor: docs/qa/QA_RAPORU_64.md; araçlar ve ekranlar: docs/qa/gorev64/.
+- 64.3: App Store / TestFlight kontrolü: izin metinleri TR/EN, şifreleme beyanı, yalnız iPhone, hesap silme, destek e-postası, Pro
+  ödeme ekranı kapalı; Sign in with Apple gerekmiyor (başka giriş yok). docs/APPSTORE.md'ye harici TestFlight test bilgileri
+  (Beta App Description, What to Test TR/EN, inceleme notu) ve gizlilik etiketi notu eklendi.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
+
+Bulunan / düzeltilen sorunlar:
+- P0: 0 bulundu.
+- P1: 1 bulundu, 1 düzeltildi — internet yokken açılışta "Hesabınız onay bekliyor" çıkıyor, cihazdaki veri siliniyordu.
+- P2: 12 bulundu, 11 düzeltildi — 8 haneli kasa tutarı, opsiyon listesi (Tümünü gör), kanal açıklaması ve uzun villa adı sayfayı
+  yana kaydırıyordu, çok büyük yazıda "Tümünü gör (138)" ve kart tutarı taşıyordu, İngilizcede "Villa yönetimi" ve "/ gece" Türkçe
+  kalıyordu, panel başlığında villa rozeti Kapat'ın altında kalıyordu, depozito satırında "+" tek kalıyordu, APPSTORE.md'deki eski
+  uygulama adı notu. Düzeltilmeyen 1: uzun adların kısaltılması (ürün kararı).
+
+PM kararı gereken maddeler:
+1. Canlı villatakvimim.com/gizlilik.html eski (belge / Anthropic bölümü yok); uygulamadaki bağlantı canlıyı açıyor. Harici
+   TestFlight / incelemeden önce yayınlanmalı.
+2. İnternet yokken açılışta son görülen takvim salt okunur gösterilsin mi (şimdi "Bağlantı kurulamadı · Tekrar dene")?
+3. Belge bulut onayını geri almanın yolu yok; Hesap → Gizlilik'e "Onayı geri al" eklensin mi?
+4. Onay metnindeki "bizde saklanmaz, Anthropic en fazla 30 gün" ifadesi hukuken onaylanmalı.
+5. Bakıcı rezervasyon iptal edebiliyor; istenen bu mu?
+6. Kalanı çok aşan ödeme (ör. 1.234.567 ₺) sorulmadan kabul ediliyor, yalnız "fazla alındı" yazıyor; onay sorulsun mu?
+7. Uzun villa / misafir adları 3–4 satır tam gösteriliyor; kısaltılsın mı?
+8. Gerçek hesapta "Deneme Villa (iCal testi)" gibi test verisi var; inceleme / demo hesabı temizlenip hazırlanmalı.
+9. Paketteki www/ical-deneme/ test .ics dosyaları çıkarılsın mı (zararsız)?
+
+Gönderim: Görev 64'ün commit'leri `git pull --rebase` sonrası main'e TEK push ile gitti. GitHub Actions iOS (TestFlight): yeşil → TestFlight build 298 (işlenmesi 10–30 dk). Test sitesi sw `vt-2026-12-07-g64b`.
+  Regresyon: A–L akışları (106 kontrol), 64.1 belge onayı (24), Görev 48 / 58 / 60 / 61 / 62 / 63 testleri — hepsi geçti.
