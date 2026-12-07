@@ -13958,7 +13958,7 @@
     document.getElementById("kGelir").textContent=para(h.gelir);
     // 14.9: alınacak depozito hariç; depozito altta küçük satır
     document.getElementById("kBekleyen").textContent=para(Math.max(0,h.bekleyen-h.bekleyenDep));
-    document.getElementById("kBekleyenAlt").textContent = h.bekleyenDep>0 ? cev("+ "+para(h.bekleyenDep)+" depozito") : "";
+    document.getElementById("kBekleyenAlt").textContent = h.bekleyenDep>0 ? cev("+ "+para(h.bekleyenDep)+" depozito").replace(/^\+ /,"+ ") : "";   // 64.2: "+" tek başına satırda kalmasın
     document.getElementById("kGider").textContent=para(h.gider);
     kkSigdir();
     document.getElementById("kasaAlt").textContent=v.ad||"Villa";
