@@ -1813,7 +1813,7 @@
   .rezKart .tarihIk{white-space:normal; flex-wrap:wrap}
   .rezKart{flex-wrap:wrap; container-type:inline-size}
   @container (max-width: 17rem){
-    .rezKart .rkSag{order:3; flex:1 1 100%; flex-direction:row; align-items:center; gap:.5rem; padding-left:3rem}
+    .rezKart .rkSag{order:3; flex:1 1 100%; flex-direction:row; align-items:center; gap:.375rem .5rem; flex-wrap:wrap; padding-left:3rem}   /* 64.2: çok büyük yazıda "4 gün sonra" + tutar sığmazsa tutar alt satıra iner (kartın dışına taşıyordu) */
   }
   .yakinEt{flex:none; font-size:.8235rem; border-radius:99px; padding:.1875rem .5625rem .25rem; white-space:nowrap;
     background:var(--lacivert-zemin); color:var(--lacivert); border:1.5px solid var(--lacivert-cerceve)}
