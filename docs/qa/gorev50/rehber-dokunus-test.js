@@ -16,7 +16,8 @@ async function sayfa(b, o = {}) {
     localStorage.setItem("vt-tur", "1"); localStorage.setItem("vt-yazi-soruldu", "1");
     if (o.yardimKapali) localStorage.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 }));
     if (o.rezGoruldu) localStorage.setItem("vt-ipucu:yerel", JSON.stringify({ g: { rez: 1 }, y: {}, k: 0 }));
-    if (o.onayli) localStorage.setItem("vt-belge-onay", "evet"); localStorage.setItem("vt-belge-bulut", "evet");
+    if (o.onayli) localStorage.setItem("vt-belge-onay", "evet");
+    if (!o.bulutSor) localStorage.setItem("vt-belge-bulut", "evet");   // 64.1: tek seferlik bulut onayı verilmiş sayılır
   }, o);
   const p = await ctx.newPage();
   // "ResizeObserver loop completed…" WebKit'in zararsız bildirimi (uygulama hatası değil; Görev 49 testinde de ara sıra çıkıyor)
@@ -45,7 +46,7 @@ async function formAc(p) {
   await p.click("#villalar button.kart >> nth=1"); await p.waitForSelector("#grid .cell"); await bekle(700);
   for (let i = 0; i < 3; i++) {
     const g = await p.evaluate(() => { const bug = new Date().toISOString().slice(0, 10);
-      const c = [...document.querySelectorAll("#grid .cell:not([disabled])")].filter(x => x.dataset.k > bug && !x.querySelector(".bar, .rz") && !/dolu|giris|cikis/.test(x.className)).map(x => x.dataset.k);
+      const c = [...document.querySelectorAll("#grid .cell:not([disabled])")].filter(x => x.dataset.k > bug && !x.querySelector(".bar, .rz") && !/dolu|giris|cikis|full|half|yarim/.test(x.className)).map(x => x.dataset.k);
       for (let j = 0; j + 2 < c.length; j++) if (new Date(c[j + 2]) - new Date(c[j]) === 2 * 864e5) return [c[j], c[j + 2]]; return null; });
     if (g) { await p.click('#grid .cell[data-k="' + g[0] + '"]'); await bekle(400); await p.click('#grid .cell[data-k="' + g[1] + '"]'); await bekle(700);
       const sp = await p.$("#spRez"); if (sp) { await sp.click(); await bekle(1400); } return g; }
@@ -84,35 +85,41 @@ async function formAc(p) {
   kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
   await p.context().close();
 
-  // ---------- 2) Rehber açıkken "Belgeden doldur" onay penceresi: Devam ve Vazgeç ilk dokunuşta ----------
-  p = await sayfa(b);
+  // ---------- 2) Rehber açıkken tek seferlik bulut onayı (64.1): telefonda okunamayan belgede "Oku" → onay penceresi ----------
+  // Seçenekler artık soru sormadan ilk dokunuşta açılır; onay yalnız belge buluta gidecekse çıkar. Rehber pencere açıkken durur,
+  // Tamam / Vazgeç ilk dokunuşta çalışır.
+  p = await sayfa(b, { bulutSor: true });
   await p.evaluate(() => { VT.oturum = { access_token: "test" }; });
   await formAc(p);
   s = await rh(p);
   kontrol("rezervasyon rehberi açık", !!s, s && s.metin);
-  await p.evaluate(() => document.querySelector('[data-bd="metin"]').click()); await bekle(500);   // rehberin üstünde pencere açılır
+  await p.evaluate(() => document.querySelector('[data-bd="metin"]').click()); await bekle(500);
+  kontrol("'Metin yapıştır' soru sormadan açıldı", !(await p.$(".belgeOnayKatman")) && await p.evaluate(() => !document.getElementById("bd-metinAlan").classList.contains("hide")));
+  const okut = async () => { if (await p.evaluate(() => document.getElementById("bd-metinAlan").classList.contains("hide"))) { await p.evaluate(() => document.querySelector('[data-bd="metin"]').click()); await bekle(400); }
+    await p.fill("#bd-metin", "Merhaba, 3 gece için yer var mı? Ahmet"); await p.evaluate(() => document.getElementById("bd-oku").click()); await bekle(700); };
+  await okut();
   s = await rh(p);
-  kontrol("onay penceresi açılınca rehber duraklıyor", !!(await p.$(".belgeOnayKatman")) && s && s.duraklat);
   await p.screenshot({ path: KLAS + "/502-onay-rehber-390.png" });
+  kontrol("telefonda okunamayan metin → onay penceresi; rehber duraklıyor", !!(await p.$(".belgeOnayKatman")) && (!s || s.duraklat), s ? "duraklat " + s.duraklat : "rehber yok");
   await dokun(p, "#bo-vaz"); await bekle(500);
   s = await rh(p);
-  kontrol("Vazgeç ilk dokunuşta kapatıyor; rehber kaldığı yerden sürüyor", !(await p.$(".belgeOnayKatman")) && s && !s.duraklat);
-  await p.evaluate(() => document.querySelector('[data-bd="metin"]').click()); await bekle(500);
-  await dokun(p, "#bo-devam"); await bekle(500);
-  kontrol("Devam ilk dokunuşta çalışıyor (seçilen seçenek hemen açıldı, hatırlandı)", !(await p.$(".belgeOnayKatman")) &&
-    await p.evaluate(() => !document.getElementById("bd-metinAlan").classList.contains("hide") && localStorage.getItem("vt-belge-onay") === "evet"));
+  kontrol("Vazgeç ilk dokunuşta kapatıyor; belge gönderilmedi, onay kaydedilmedi", !(await p.$(".belgeOnayKatman")) && await p.evaluate(() => localStorage.getItem("vt-belge-bulut") !== "evet"));
+  kontrol("rehber kaldığı yerden sürüyor (duraklama kalktı)", !s || !s.duraklat, s ? s.metin : "rehber yok");
+  await okut();
+  kontrol("sonraki okumada onay yine soruluyor", !!(await p.$(".belgeOnayKatman")));
+  await dokun(p, "#bo-tamam"); await bekle(500);
+  kontrol("Tamam ilk dokunuşta çalışıyor (pencere kapandı, cihazda hatırlandı)", !(await p.$(".belgeOnayKatman")) && await p.evaluate(() => localStorage.getItem("vt-belge-bulut") === "evet"));
   kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
   await p.context().close();
-  // "Belgeden doldur" ipucu: düğmeye dokunmak ipucunu bitirir VE düğmeyi açar (onay penceresi ilk dokunuşta)
-  p = await sayfa(b, { rezGoruldu: true });
+  // "Belgeden doldur" ipucu: düğmeye dokunmak ipucunu bitirir VE seçeneği ilk dokunuşta açar
+  p = await sayfa(b, { rezGoruldu: true, bulutSor: true });
   await p.evaluate(() => { VT.oturum = { access_token: "test" }; });
   await formAc(p);
   s = await rh(p);
   kontrol("belge ipucu açık", !!s && /Airbnb/.test(s.metin), s && s.metin);
   await dokun(p, '[data-bd="metin"]'); await bekle(600);
-  kontrol("ipucundayken seçeneğe 1 dokunuş: onay penceresi açıldı, ipucu bitti", !!(await p.$(".belgeOnayKatman")) && !(await rh(p)));
-  await dokun(p, "#bo-vaz"); await bekle(400);
-  kontrol("Vazgeç ilk dokunuşta", !(await p.$(".belgeOnayKatman")));
+  kontrol("ipucundayken seçeneğe 1 dokunuş: metin alanı açıldı, ipucu bitti, soru yok", !(await p.$(".belgeOnayKatman")) && !(await rh(p)) &&
+    await p.evaluate(() => !document.getElementById("bd-metinAlan").classList.contains("hide")));
   await p.context().close();
 
   // ---------- 3) Belge hata metni ----------

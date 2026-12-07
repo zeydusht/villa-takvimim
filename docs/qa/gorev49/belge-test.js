@@ -52,7 +52,7 @@ async function sayfa(b, o = {}) {
 async function formAc(p) {
   for (let i = 0; i < 3; i++) {
     const g = await p.evaluate(() => { const bug = new Date().toISOString().slice(0, 10);
-      const c = [...document.querySelectorAll("#grid .cell:not([disabled])")].filter(x => x.dataset.k > bug && !x.querySelector(".bar, .rz") && !/dolu|giris|cikis/.test(x.className)).map(x => x.dataset.k);
+      const c = [...document.querySelectorAll("#grid .cell:not([disabled])")].filter(x => x.dataset.k > bug && !x.querySelector(".bar, .rz") && !/dolu|giris|cikis|full|half|yarim/.test(x.className)).map(x => x.dataset.k);
       for (let j = 0; j + 2 < c.length; j++) if (new Date(c[j + 2]) - new Date(c[j]) === 2 * 864e5) return [c[j], c[j + 2]]; return null; });
     if (g) { await p.click('#grid .cell[data-k="' + g[0] + '"]'); await bekle(400); await p.click('#grid .cell[data-k="' + g[1] + '"]'); await bekle(700);
       const sp = await p.$("#spRez"); if (sp) { await sp.click(); await bekle(1000); } return g; }
@@ -72,6 +72,7 @@ const durum = p => p.evaluate(() => ({
   not: document.getElementById("f-note").value, kaynak: (document.querySelector("#f-kaynak .secili") || {}).dataset?.kanal,
   kapora: document.getElementById("f-odenen").value, ucret: document.getElementById("f-ucret").innerText.replace(/\s+/g, " "),
   sonuc: document.getElementById("bd-sonuc").innerText.replace(/\s+/g, " "), fark: [...document.querySelectorAll(".belgeFark")].map(x => x.textContent),
+  once: [...document.querySelectorAll(".belgeOnce .boEski")].map(x => x.textContent), serit: (document.querySelector(".bdSerit") || {}).innerText || "",
   kontrol: [...document.querySelectorAll(".belgeKontrol")].map(x => x.closest(".field, .ucretKart, .anahtar, .kanalAlan")?.id || x.parentNode.textContent),
   sari: document.querySelectorAll(".belgeDoldu").length,
   sariOpak: (() => { const e = document.querySelector(".belgeDoldu"); return e ? +getComputedStyle(e, "::after").opacity : 0; })(),
@@ -98,11 +99,11 @@ const goster = (p, sec) => p.evaluate(s => { const e = document.querySelector(s)
   await bekle(600); d = await durum(p);
   const ist = p.istekler[0] || {};
   kontrol("istek: tür metin, takvimdeki tarihler ipucu olarak gider", ist.tur === "metin" && ist.ipucu && ist.ipucu.giris === secili[0] && ist.ipucu.cikis === secili[1]);
-  kontrol("boş alanlar doldu (ad, kişi 4, not, kapora)", d.ad === "Selin Arslan" && d.kisi === "4" && /1 evcil hayvan/.test(d.not) && /Köpek/.test(d.not) && d.kapora === "3.000",
+  kontrol("boş alanlar doldu (ad, kişi 4, not, kapora; 59.3: 'Köpek' notta olduğundan '1 evcil hayvan' tekrar yazılmaz)", d.ad === "Selin Arslan" && d.kisi === "4" && /Köpek/.test(d.not) && !/evcil hayvan/.test(d.not) && d.kapora === "3.000",
     JSON.stringify({ ad: d.ad, kisi: d.kisi, not: d.not, kapora: d.kapora }));
   kontrol("sarı vurgu görünüyor", d.sari >= 3 && d.sariOpak > 0.5, d.sari + " alan, saydamlık " + d.sariOpak);
-  kontrol("yazılan telefon ezilmedi, 'Belgede: …' notu", d.tel === "0555 000 11 22" && d.fark.includes("Belgede: +905321112233"), d.fark.join(" | "));
-  kontrol("özet satırı", /^Belgeden \d+ bilgi alındı\. Kontrol edip Kaydet'e basın\./.test(d.sonuc), d.sonuc.slice(0, 70));
+  kontrol("59.1: yazılı telefon belgedekiyle değişti, eskisi 'Önceden: 0555 000 11 22 · Geri al' satırında", d.tel.replace(/\D/g, "").endsWith("5321112233") && d.once.includes("Önceden: 0555 000 11 22"), d.tel + " | " + d.once.join(" | "));
+  kontrol("özet şeridi (63.5): 'Belgeden N bilgi dolduruldu · Kontrol edip Kaydet'e basın'", /^Belgeden \d+ bilgi dolduruldu · Kontrol edip Kaydet'e basın/.test(d.serit), d.serit.slice(0, 90));
   kontrol("tarih uyuşmazlığı uyarısı (kendiliğinden değişmez)", /Belgede 12–15 Ağustos 2027, seçili /.test(d.sonuc) && !!(await p.$("#bd-tarihKullan")));
   await goster(p, "#bd"); await bekle(100); await ekran(p, "494-tarih-uyarisi-390");
   await bekle(2600);
@@ -115,10 +116,13 @@ const goster = (p, sec) => p.evaluate(s => { const e = document.querySelector(s)
   // ---------- 2) Airbnb PDF: tutar (ev sahibi kazancı) + "kontrol edin", kaynak işaretlenir ----------
   p = await sayfa(b); await formAc(p);
   p.cevap.govde = { alanlar: CEVAP.airbnb };
-  await dosyaSec(p, "dosya", "airbnb-onay.pdf"); await bekle(1100);
+  await dosyaSec(p, "dosya", "airbnb-onay.pdf");
+  for (let i = 0; i < 40 && !p.istekler.length; i++) await bekle(200);   // 63: önce telefonda (pdf.js) denenir, tanınmayınca buluta
+  await bekle(1100);
   d = await durum(p);
   kontrol("PDF isteği (tür pdf, application/pdf)", p.istekler[0]?.tur === "pdf" && p.istekler[0]?.mime === "application/pdf" && /^JVBERi0/.test(p.istekler[0]?.veri || ""));
-  kontrol("tutar yazıldı, 'kontrol edin' etiketi, kaynak Airbnb", /12\.354/.test(d.ucret) && /kontrol edin/.test(d.ucret) && d.kaynak === "airbnb" && /HMTEST1234/.test(d.not), d.ucret);
+  const pkod = await p.inputValue("#f-pkod").catch(() => "");
+  kontrol("tutar yazıldı, 'kontrol edin' etiketi, kaynak Airbnb, kod platform no. alanında (59.4)", /12\.354/.test(d.ucret) && /kontrol edin/.test(d.ucret) && d.kaynak === "airbnb" && pkod === "HMTEST1234", d.ucret + " | kaynak " + d.kaynak + " | pkod " + pkod);
   await p.context().close();
 
   // ---------- 3) Booking ekran görüntüsü (1170×2280): küçültülür; EUR tutar alana yazılmaz, notla gösterilir ----------
@@ -157,21 +161,16 @@ const goster = (p, sec) => p.evaluate(s => { const e = document.querySelector(s)
   const eskiAd = await p.inputValue("#dz-guest");
   p.cevap = { durum: 200, govde: { alanlar: CEVAP.airbnb }, gecikme: 200 };
   await metinOku(p, "deneme"); await bekle(700);
-  const dz = await p.evaluate(() => ({ ad: document.getElementById("dz-guest").value, fark: [...document.querySelectorAll(".belgeFark")].map(x => x.textContent) }));
-  kontrol("düzenleme: kayıttaki ad ezilmez, 'Belgede: Deniz Kaya' notu", dz.ad === eskiAd && dz.fark.includes("Belgede: Deniz Kaya"), dz.fark.join(" | "));
+  const dz = await p.evaluate(() => ({ ad: document.getElementById("dz-guest").value, once: [...document.querySelectorAll(".belgeOnce .boEski")].map(x => x.textContent) }));
+  kontrol("59.1 düzenleme: ad belgedekiyle değişti, eskisi 'Önceden: …' satırında (Geri al)", dz.ad === "Deniz Kaya" && dz.once.includes("Önceden: " + eskiAd), dz.ad + " | " + dz.once.join(" | "));
   kontrol("sayfa hatası yok", !p.hatalar.length, p.hatalar.join(" | "));
   await p.context().close();
 
-  // ---------- 5) İlk kullanım onayı ----------
+  // ---------- 5) İlk kullanım onayı: 64.1'de seçenek öncesi soru kalktı; tek seferlik bulut onayı docs/qa/gorev64/belge-onay-test.js'de ----------
   p = await sayfa(b, { onaysiz: true }); await formAc(p);
   await p.click('[data-bd="metin"]'); await bekle(400);
-  const onay = await p.evaluate(() => document.querySelector(".belgeOnayKatman p")?.textContent);
-  await p.click("#bo-vaz"); await bekle(300);
-  const kapali = await p.evaluate(() => document.getElementById("bd-metinAlan").classList.contains("hide") && !localStorage.getItem("vt-belge-onay"));
-  await p.click('[data-bd="metin"]'); await bekle(400); await p.click("#bo-devam"); await bekle(300);
-  kontrol("ilk kullanımda onay; Vazgeç bir şey açmaz, Devam hatırlanır ve seçenek hemen açılır (56.1)",
-    onay === "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?" && kapali &&
-    await p.evaluate(() => !document.getElementById("bd-metinAlan").classList.contains("hide") && localStorage.getItem("vt-belge-onay") === "evet"));
+  kontrol("64.1: 'Metin yapıştır' soru sormadan ilk dokunuşta açılır", !(await p.$(".belgeOnayKatman")) &&
+    await p.evaluate(() => !document.getElementById("bd-metinAlan").classList.contains("hide")));
   await p.context().close();
 
   // ---------- 6) 320 + Çok büyük yazı: taşma yok, ekran görüntüleri ----------

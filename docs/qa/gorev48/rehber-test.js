@@ -16,7 +16,8 @@ async function sayfa(b, gen, yazi) {
     if (y) localStorage.setItem("vt-yazi", y);
   }, yazi || "");
   const p = await ctx.newPage();
-  p.hatalar = []; p.on("pageerror", e => p.hatalar.push(e.message));
+  // "ResizeObserver loop completed…" WebKit'in zararsız bildirimi (uygulama hatası değil; 49 / 50 testlerinde de süzülüyor)
+  p.hatalar = []; p.on("pageerror", e => { if (!/ResizeObserver loop/.test(e.message)) p.hatalar.push(e.message); });
   await p.goto(ADRES); await bekle(1200);
   await p.setInputFiles("#dosya", DEMO); await p.waitForSelector("#villalar button.kart"); await bekle(600);
   return p;
@@ -25,7 +26,7 @@ async function sayfa(b, gen, yazi) {
 async function bosGunler(p) {
   for (let i = 0; i < 3; i++) {
     const l = await p.evaluate(() => { const d = new Date(), bug = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-      const c = [...document.querySelectorAll("#grid .cell:not([disabled])")].filter(x => x.dataset.k > bug && !x.querySelector(".bar, .rz") && !/dolu|giris|cikis/.test(x.className));
+      const c = [...document.querySelectorAll("#grid .cell:not([disabled])")].filter(x => x.dataset.k > bug && !x.querySelector(".bar, .rz") && !/dolu|giris|cikis|full|half|yarim/.test(x.className));
       return c.map(x => x.dataset.k); });
     for (let j = 0; j + 2 < l.length; j++) if (new Date(l[j + 2]) - new Date(l[j]) === 2 * 864e5) return [l[j], l[j + 2]];
     await p.click("#next"); await bekle(500);

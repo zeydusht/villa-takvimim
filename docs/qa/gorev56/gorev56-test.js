@@ -99,13 +99,13 @@ const yapi = p => p.evaluate(() => ({
     await p.evaluate(() => document.querySelector("#anaBelgeYer .belgeGiris").click()); await bekle(800);
     let y = await yapi(p);
     kontrol("web: başlık yalnız başlık (dokunulmaz, ok / aria-expanded yok), dört seçenek hep açık", y.bas === "DIV" && !y.eskiDugme && !y.aria && y.sec === SECENEK, JSON.stringify(y));
-    kontrol("web: pencere açılınca onay sorulmadı (ilk seçeneğe dokununca sorulur)", !(await p.$(".belgeOnayKatman")));
+    // Görev 63 / 64.1: belge seçerken onay sorulmaz (telefonda okunur); Anthropic onayı yalnız belge buluta gidecekken (docs/qa/gorev64/belge-onay-test.js)
+    kontrol("web: pencere açılınca onay sorulmadı", !(await p.$(".belgeOnayKatman")));
     await p.screenshot({ path: KLAS + "/561-belge-web-390.png" });
-    await p.click('[data-bd="galeri"]'); await bekle(400);
+    const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null), p.click('[data-bd="galeri"]')]);
     const onay = !!(await p.$(".belgeOnayKatman"));
-    const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null), p.click("#bo-devam")]);
     const g = fc && await fc.element().evaluate(e => ({ accept: e.accept, capture: e.getAttribute("capture") }));
-    kontrol("web: ilk dokunuşta onay; 'Devam' deyince galeri hemen açıldı (ikinci dokunuş yok), accept image/*", onay && g && g.accept === "image/*" && !g.capture, JSON.stringify(g));
+    kontrol("web: Galeriden seç → galeri ilk dokunuşta açıldı (onay yok), accept image/*", !onay && g && g.accept === "image/*" && !g.capture, JSON.stringify(g));
     const k = await secenekSecici(p, "kamera");
     kontrol("web: Fotoğraf çek → kamera doğrudan (capture=environment, image/*)", k.accept === "image/*" && k.capture === "environment", JSON.stringify(k));
     const d = await secenekSecici(p, "dosya");
