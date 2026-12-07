@@ -438,7 +438,7 @@
     "Misafirden alınan, çıkışta iade edilecek güvence parası. Gelire sayılmaz.":"A security amount taken from the guest and returned at check-out. Not counted as income.",
     "Villa adını yazın":"Enter the villa name", "Silmek için önce fotoğraflara dokunarak seçin.":"Tap photos to select them first.",
     "Bu fotoğraf zaten kapak.":"This photo is already the cover.",
-    "Yönetim":"Admin", "Bakıcı olarak villaya katıl":"Join a villa as caretaker",
+    "Yönetim":"Admin", "Villa yönetimi":"Villa management", "Bakıcı olarak villaya katıl":"Join a villa as caretaker",
     "Villa sahibinin gönderdiği 6 haneli kod":"6-character code from the villa owner",
     "Destek":"Support", "Bize ulaşın":"Contact us", "Gelişmiş":"Advanced", "Yedek al, geri yükle":"Back up, restore",
     "Verilerinizi dosyaya kaydedebilir ya da daha önce aldığınız bir yedeği geri yükleyebilirsiniz.":"Save your data to a file or restore a backup you made earlier.",
