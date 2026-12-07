@@ -2709,7 +2709,7 @@
   .barGeri:focus{outline:none}
   .barGeri:focus-visible::before{box-shadow:0 0 0 2px var(--ok), 0 0 0 5px #fff}
   /* sığmazsa yalnız ok: 48 pt dokunma alanı, 40 pt yarı saydam yuvarlak zemin */
-  .barGeri.yalnizOk{width:48px; padding:0; justify-content:center}
+  .barGeri.yalnizOk{width:48px; padding:0; justify-content:center; overflow:hidden}   /* 64.2: gizli ölçüm yazısı (uzun villa adı) sayfayı sağa kaydırıyordu */
   .barGeri.yalnizOk::before{inset:4px; border-radius:50%}
   .barGeri.yalnizOk .bgYazi{position:absolute; visibility:hidden; pointer-events:none}   /* 44.2: ölçülebilsin diye yer kaplamadan durur */
   .barMarka{white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis}
