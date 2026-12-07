@@ -3100,7 +3100,8 @@
     </div>
 
     <div class="section hide" id="opsBolum">
-      <div class="eyebrow" data-iki="ops:saat" data-g3d="bolum-opsiyon" style="margin-bottom:.5rem">Opsiyonlar</div>
+      <div class="bolumSatir"><div class="eyebrow" data-iki="ops:saat" data-g3d="bolum-opsiyon">Opsiyonlar</div>
+        <button class="tumuLink hide" data-tumu="ops">Tümünü gör</button></div>
       <div id="opsListe"></div>
     </div>
 
@@ -8631,11 +8632,17 @@
     var id=b.dataset.tumu;
     if(id==="rez") return tumRezSheet();
     if(id==="teklif"){ if(aktif() && teklifVerebilir()) teklifListeSheet(aktif()); return; }
+    if(id==="ops"){ var va=aktif(); if(va){ S.opsTumu=S.opsTumu||{}; S.opsTumu[va.id]=true; opsListeCiz(va); } return; }
     S.tumAcik=S.tumAcik||{}; S.tumAcik[id]=true; cizKasa();
   });
   function opsListeCiz(v){
-    var l=opsiyonlar(v).filter(opsGorunur).sort(function(a,b){ return a.start<b.start?-1:1; });
+    // 64.2: süresi dolanlar (7 gün daha görünür) sona; önizlemede önce süren opsiyonlar
+    var l=opsiyonlar(v).filter(opsGorunur).sort(function(a,b){ var da=opsAktif(a)?0:1, db=opsAktif(b)?0:1; return da!==db ? da-db : (a.start<b.start?-1:1); });
     document.getElementById("opsBolum").classList[(l.length && sahipMi())?"remove":"add"]("hide");
+    // 64.2: teklifler gibi kısa önizleme (ilk 3) + "Tümünü gör (N)"; dokununca bu villada hepsi açılır
+    var hepsi=!!(S.opsTumu && S.opsTumu[v.id]) || l.length<=3, tb=document.querySelector('#opsBolum [data-tumu="ops"]');
+    if(tb){ tb.classList[hepsi?"add":"remove"]("hide"); tb.textContent=cev("Tümünü gör")+" ("+l.length+")"; }
+    if(!hepsi) l=l.slice(0,3);
     document.getElementById("opsListe").innerHTML=l.length?'<div class="grup">'+l.map(function(o){
       var d=opsSonYaz(o), gc=Math.round((parse(o.end)-parse(o.start))/86400000);
       return '<button class="satirBtn" data-ops="'+esc(o.id)+'"><span class="ikKutu is-ops">'+ikon("saat",{boy:20})+"</span>"+
