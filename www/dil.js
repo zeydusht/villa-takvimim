@@ -1615,6 +1615,9 @@
     [/^(\d+) gün fiyatlandı · hafta içi (.+), hafta sonu (.+)$/, "$1 days priced · weekdays $2, weekends $3"],
     [/^(\d+) günün fiyatı silindi$/, "Prices removed for $1 days"],
     [/^([\d.,]+) ₺ \/ gece$/, "$1 ₺ / night"],
+    // 64.2: villa ekranındaki ay fiyat özeti ("Aralık: 9.000 ₺ – 11.500 ₺ / gece (12 gün)")
+    [/^([^:]+): (.+) \/ gece \((\d+) gün\)$/, "$1: $2 / night ($3 days)"],
+    [/^([^:]+): (.+) \/ gece$/, "$1: $2 / night"],
     [/^(\d+) gün$/, "$1 days"],
     [/^(\d+) \/ (\d+) gece$/, "$1 of $2 nights"],
     [/^Giriş (\d+:\d+) · (.+)$/, "Check-in $1 · $2"],
