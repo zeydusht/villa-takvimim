@@ -2090,7 +2090,7 @@
   .vRozet{flex:none; width:44px; height:44px; border-radius:12px; background:var(--soft) center/cover no-repeat;
     display:flex; align-items:center; justify-content:center; color:#fff; font-size:.9375rem; letter-spacing:.03em; line-height:1;
     box-shadow:inset 0 0 0 1px rgba(16,22,19,.08)}
-  .head.headRozet{display:flex; align-items:center; gap:.75rem; padding-right:3rem}
+  .head.headRozet{display:flex; align-items:center; gap:.75rem}   /* 64.2: sağ boşluk ".head:has(> .x)"ten (✕ Kapat hapı kadar); eski 3rem rozeti hapın altında bırakıyordu */
   .head.headRozet > h2{flex:1 1 auto; min-width:0}
   /* 12.10 özellik düğmeleri: 2 sütun, 48px; seçili değil = beyaz + gri, seçili = açık yeşil + yeşil + ✓ */
   .cipler.ozIzgara{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem}
@@ -2581,6 +2581,7 @@
   .ajSatir .ajIc, .head.headRozet > h2, .sayacSatir .sayacAd, .odaBaslik, .crmSatir > .crmMetin, .kontrolSatir .ksAd, .akisDurum .akisYazi{
     flex:1 1 var(--yazi-en-az); min-width:auto}
   .shKart, .ttSatir, .gunSatir, .secKart, .silinenSatir, .siraIpucu, .ajSatir, .head.headRozet, .sayacSatir, .kontrolSatir, .misSatir{flex-wrap:wrap}
+  .head.headRozet > h2{flex-basis:auto}   /* 64.2: başlık kısaysa rozet yanında kalır (8em taban rozeti hep alta itiyordu); sığmazsa yine alta iner */
   .misSatir{position:relative; row-gap:.25rem}
   .misSatir > .harfDaire{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:var(--ik-kutu); height:var(--ik-kutu)}
   .misSatir:has(> .harfDaire){padding-left:calc(24px + var(--ik-kutu))}
