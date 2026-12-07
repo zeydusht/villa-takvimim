@@ -158,7 +158,7 @@ Beklenen sonuç: **4+**.
 | Usage Data → Product Interaction | Analytics, App Functionality | Kullanım ölçümü (Görev 29.1; Hesap → Gizlilik'ten kapatılabilir) |
 | Diagnostics → Other Diagnostic Data | App Functionality | Hata türü ve yeri (mesaj yok) |
 
-- **Üçüncü tarafa giden veri (Görev 49, "Belgeden doldur"):** belgedeki misafir bilgileri (ad, telefon, tarih, tutar), **yalnız istek anında işlenir**. Kullanıcı bir belge seçtiğinde Anthropic'e (Claude Haiku 5.5) okunmak için gönderilir; ne bizde ne Anthropic'te saklanır, yapay zekâ eğitiminde kullanılmaz, izleme yok. Yukarıdaki satırlar (Name, Phone Number, Other User Content → App Functionality) bunu zaten kapsıyor; yeni tür işaretlenmez. Uygulama ilk kullanımda "Belge okunmak için Anthropic'e gönderilir, saklanmaz. Devam?" diye sorar.
+- **Üçüncü tarafa giden veri (Görev 49, "Belgeden doldur"):** belgedeki misafir bilgileri (ad, telefon, tarih, tutar), **yalnız istek anında işlenir**. Görev 63'ten beri bilinen belgeler (Villasepeti) önce telefonda, yapay zekâsız okunur. Telefonun okuyamadığı belge Anthropic'e (Claude) okunmak için gönderilir; bizde saklanmaz, Anthropic API'ye gelen girdi ve çıktıları en geç 30 gün içinde siler ve yapay zekâ eğitiminde kullanmaz, izleme yok. Yukarıdaki satırlar (Name, Phone Number, Other User Content → App Functionality) bunu zaten kapsıyor; yeni tür işaretlenmez. Görev 64.1: ilk kez bir belge buluta gidecekken uygulama bir kez sorar ("Telefonda okunamadı … Anthropic'e (Claude) gönderilir … [Tamam] [Vazgeç]"); Tamam denmeden hiçbir belge gönderilmez (5.1.2(i)).
 - "Do you or your third-party partners use data for tracking?" → **No**.
 - Toplanmayanlar: konum, kişiler (rehber), sağlık, finans bilgisi (kart), tarama / arama geçmişi, tanımlayıcılar (reklam kimliği), satın almalar (bu sürümde), hassas bilgi.
 - Crash Data işaretlenmez: çökme raporu toplanmıyor; hata türü "Other Diagnostic Data".
@@ -190,7 +190,52 @@ Native features in the iOS app:
 - Native share sheet for the guest villa page and booking forms
 - Saving and sharing booking forms as PDF
 - Adding villa and receipt photos from the camera or photo library
+
+Reading booking documents ("Fill from document"): known formats are read on the phone without AI. A document the phone
+cannot read is sent to Anthropic (Claude) only after the user taps "OK" in a one-time consent dialog; it is not stored by us.
 ```
+
+## Harici TestFlight — "Test bilgileri" (Görev 64.3, 7 Aralık 2026)
+
+App Store Connect → TestFlight → Test Bilgileri. Kısa tutuldu; Apple bu alanları harici test için Beta App Review'da okur.
+
+**Geri bildirim e-postası (Feedback Email):** `destek@villatakvimim.com`
+**Pazarlama / gizlilik adresi:** https://villatakvimim.com · https://villatakvimim.com/gizlilik
+**Giriş gerekli mi:** Evet → aşağıdaki "Demo inceleme hesabı" (e-posta + şifre yalnız App Store Connect'e girilir).
+
+**Beta uygulama açıklaması (Beta App Description), TR:**
+```
+Villa Takvimim, villa sahipleri ve yöneticileri için rezervasyon takvimidir. Villalarınızın dolu ve boş günlerini, misafirleri,
+kapora ve kalan ödemeleri, depozitoyu, gelir ve giderleri tek yerde tutar; misafirinize villa sayfası ve özel teklif gönderir.
+```
+
+**Beta App Description, EN:**
+```
+Villa Takvimim is a booking calendar for villa owners and managers. Keep booked and free days, guests, deposits, balances,
+damage deposits, income and expenses in one place, and send guests a villa page or a special offer.
+```
+
+**Ne test edilmeli (What to Test), TR:**
+```
+Villa ekleyin, takvimde iki gün seçip rezervasyon kaydedin, ödeme ekleyin. "Belgeden doldur" ile bir rezervasyon onayı okutun
+(ilk kez buluta giden belgede onay sorulur). Teklif gönderin ve misafir sayfasını açın. Hesap → Face ID kilidi, bildirimler.
+Sorunları ekran görüntüsüyle TestFlight'tan ya da destek@villatakvimim.com'a gönderin.
+```
+
+**What to Test, EN:**
+```
+Add a villa, pick two days on the calendar and save a booking, then add a payment. Try "Fill from document" with a booking
+confirmation (a one-time consent appears before a document is sent to the cloud). Send an offer and open the guest page.
+Account → Face ID lock, notifications. Please send issues with a screenshot via TestFlight or to destek@villatakvimim.com.
+```
+
+**Beta App Review notu:** yukarıdaki "İnceleme notu (Review Notes)" İngilizce metni aynen kullanılır.
+
+**Harici teste göndermeden önce (PM):**
+- Canlı sitedeki gizlilik metni eski (Görev 46): belge okuma / Anthropic bölümü yok. Uygulamadaki "Gizlilik" bağlantısı da
+  canlı sitedeki sayfayı açar. `www/gizlilik.html` canlıya gönderilmeden harici teste / incelemeye gönderilmemeli (5.1.2(i), 5.1.1).
+- Demo hesap kurulu mu, verisi güncel mi (aşağıdaki adımlar)? Rezervasyon tarihleri Kasım 2026 – Temmuz 2027.
+- İncelemecinin göreceği hesapta deneme verisi ("Deneme Villa (iCal testi)" gibi) olmamalı; demo hesap yalnız `demo-yedek.json` ile doldurulur.
 
 ## Demo inceleme hesabı (28 Kasım 2026)
 
@@ -223,5 +268,5 @@ Dosyalar: `docs/appstore-ekranlar/` (Türkçe `tr-1…6.png`, İngilizce `en-1�
 
 Notlar:
 - Gerçek villa fotoğrafları eklenirse 1. ve 5. ekran daha iyi görünür (şimdi harf rozetli). Fotoğraflar verilirse Claude Code ekranları aynı düzenle yeniden üretebilir.
-- Uygulamanın üst çubuğunda ve giriş ekranında ad "Villa Takvim", mağazada "Villa Takvimim". Hangisinin kullanılacağına Zeyd karar vermeli (değiştirmedim).
+- (Görev 64.3 kontrolü, 7 Aralık 2026) Ad her yerde aynı: uygulamanın üst çubuğu, giriş ekranı, iPhone ana ekranı (CFBundleDisplayName) ve mağaza "Villa Takvimim". Eski "Villa Takvim" notu artık geçerli değil.
 - Görüntülerdeki isimler, tutarlar ve villalar sahtedir.
