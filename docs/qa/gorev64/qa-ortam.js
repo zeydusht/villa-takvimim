@@ -223,9 +223,11 @@ async function ac(b, o) {
   await ctx.route(u => { const s = String(u); return !s.startsWith("http://127.0.0.1") && !s.startsWith(SB) && !s.startsWith("data:") && !s.startsWith("blob:"); }, r => r.abort("blockedbyclient").catch(() => {}));
   await ctx.route(u => /\/config\.js(\?|$)/.test(String(u)), r => r.fulfill({ status: 200, contentType: "text/javascript",
     body: 'window.VILLA_CONFIG={supabaseUrl:"' + SB + '",supabaseKey:"pk-qa",siteUrl:"https://villatakvimim.com",surum:"1.0.0"};' }));
-  if (o.kanca) await ctx.route(u => { const x = new URL(u); return x.hostname === "127.0.0.1" && (x.pathname === "/" || x.pathname.endsWith("/index.html")); }, async r => {
+  // kanca: sayfa koduna test kancası (window.__S); degistir (Görev 65): [[aranan, yerine], …] ek kancalar
+  if (o.kanca || o.degistir) await ctx.route(u => { const x = new URL(u); return x.hostname === "127.0.0.1" && (x.pathname === "/" || x.pathname.endsWith("/index.html")); }, async r => {
     const res = await r.fetch(); let t = await res.text();
     t = t.replace("  var BELGE={ is:null,", "  window.__S=function(){ return S; }; var BELGE={ is:null,");
+    (o.degistir || []).forEach(d => { if (t.indexOf(d[0]) < 0) throw new Error("kanca yeri yok: " + d[0]); t = t.replace(d[0], d[1]); });
     r.fulfill({ response: res, body: t });
   });
   const ses = o.oturumsuz ? null : oturum(V.kullanici.id, V.kullanici.eposta);

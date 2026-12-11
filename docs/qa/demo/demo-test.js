@@ -1,5 +1,7 @@
 // GÖREV DEMO — ?demo=1: giriş ekranı yok, 4 fotoğraflı örnek villa, dolu takvimler, "Demo" etiketi;
 // gerçek localStorage'a dokunulmaz, sunucuya (Supabase) hiçbir istek gitmez, bildirim izni istenmez.
+// Görev 65.1'den sonra: etiket yerine üstte sabit şerit ("Demo · örnek veriler, kaydedilmez" + "Demodan çık"),
+// fotoğraflar uygulamanın içinde (img/demo/), dışarıya hiç istek yok; iPhone bildirim kartı "Demo'da kullanılamaz" der.
 // webkit + chromium; telefon (390×844, dokunmatik) ve bilgisayar (1280×800).
 // Kullanım: node docs/qa/demo/demo-test.js <adres> <ekran klasörü>
 const { webkit, chromium } = require("playwright-core");
@@ -43,20 +45,17 @@ async function senaryo(tarayici, ad, cihaz) {
   const a = await p.evaluate(() => ({
     demo: !!window.VILLA_DEMO, giris: !document.getElementById("giris").classList.contains("hide"),
     villalar: [...document.querySelectorAll("#villalar button.kart")].map(k => ({ ad: (k.querySelector(".kAd,.vAd,h3,.ad") || k).textContent.trim().split("\n")[0],
-      foto: /images\.unsplash\.com/.test(k.innerHTML + getComputedStyle(k.querySelector("[style*=background],img") || k).backgroundImage) })),
+      foto: /img\/demo\/[a-z]+-1(-k)?\.webp/.test(k.innerHTML + getComputedStyle(k.querySelector("[style*=background],img") || k).backgroundImage) })),
     yazi: document.documentElement.getAttribute("data-yazi") }));
   kontrol(on + "giriş ekranı yok, doğrudan Villalarım; 4 villa, hepsi fotoğraflı", a.demo && !a.giris && a.villalar.length === 4 && a.villalar.every(v => v.foto), JSON.stringify(a.villalar.map(v => v.foto)));
-  kontrol(on + "gerçek kayıtlar demoya karışmadı (gerçek villa ve yazı boyutu görünmüyor)", !(await p.evaluate(() => document.body.innerText.includes("Gerçek Villa"))) && a.yazi !== "buyuk");
-  const et = await p.evaluate(() => { const e = document.getElementById("demoEtiket"), r = e.getBoundingClientRect(), b = document.querySelector(".appBarIc").getBoundingClientRect();
-    const baslik = document.querySelector(".appBarIc"); const yr = document.createRange(); yr.selectNodeContents(baslik); const t = yr.getBoundingClientRect();
-    return { gor: r.width > 0 && r.top >= 0 && r.bottom <= 80, metin: e.textContent.trim(), cakisma: !(r.left >= t.right || r.right <= t.left), sutunIci: r.right <= b.right + 24 + 12 }; });
-  kontrol(on + "üstte küçük 'Demo' etiketi; başlıkla çakışmıyor, uygulama sütununun içinde", et.gor && et.metin === "Demo" && !et.cakisma && et.sutunIci, JSON.stringify(et));
+  // 65.1: yazı boyutu tercihi (vt-yazi) bilerek demoya taşınır; veriler taşınmaz
+  kontrol(on + "gerçek kayıtlar demoya karışmadı (gerçek villa görünmüyor); yazı boyutu tercihi demoda da geçerli", !(await p.evaluate(() => document.body.innerText.includes("Gerçek Villa"))) && a.yazi === "buyuk", a.yazi);
+  // 65.1: etiket yerine üstte sabit şerit; uygulama çubuğu şeridin altında başlar
+  const et = await p.evaluate(() => { const e = document.getElementById("demoSerit"), r = e.getBoundingClientRect(), b = document.querySelector(".appBar").getBoundingClientRect();
+    return { ust: r.top, alt: Math.round(r.bottom), bar: Math.round(b.top), metin: e.innerText.replace(/\s+/g, " ").trim(), cik: !!document.getElementById("demoCik"), eski: !!document.getElementById("demoEtiket") }; });
+  kontrol(on + "üstte şerit 'Demo · örnek veriler, kaydedilmez' + 'Demodan çık'; uygulama çubuğuyla çakışmıyor",
+    et.ust === 0 && et.metin === "Demo · örnek veriler, kaydedilmez Demodan çık" && et.cik && !et.eski && et.bar >= et.alt - 1, JSON.stringify(et));
   if (ad === "webkit") await p.screenshot({ path: KLAS + "/demo-1-villalar-" + cihaz + ".png" });
-  await p.click("#demoEtiket"); await bekle(250);
-  const bilgi = await p.evaluate(() => { const k = document.getElementById("demoBilgi"); return !k.hidden && k.textContent; });
-  kontrol(on + "etikete dokununca açıklama: değişiklikler kaydedilmez", /kaydedilmez/.test(bilgi || ""), bilgi);
-  if (ad === "webkit" && tel) await p.screenshot({ path: KLAS + "/demo-2-etiket-bilgi-telefon.png", clip: { x: 0, y: 0, width: 390, height: 200 } });
-  await p.mouse.click(5, 400); await bekle(200);
 
   // 3) villa ekranı: dolu takvim
   await p.click("#villalar button.kart >> nth=2"); await p.waitForSelector("#grid .cell"); await bekle(1200);
@@ -90,11 +89,11 @@ async function senaryo(tarayici, ad, cihaz) {
   kontrol(on + "bildirim izni hiç istenmedi; Notification.requestPermission demoda pencere açmıyor ('default')",
     (await p.evaluate(() => window.__izin)) === 0 && (await p.evaluate(() => window.Notification ? Notification.requestPermission() : "default")) === "default" &&
     (await p.evaluate(() => window.__izin)) === 0);
-  // 6) ağ: yalnız bu site + Unsplash görselleri; Supabase'e ve başka yere istek yok
+  // 6) ağ: yalnız bu site (65.1: fotoğraflar da uygulamanın içinden); Supabase'e ve başka yere istek yok
   const dis = istek.filter(x => !x.u.startsWith(ADRES.replace(/\/$/, "")) && !x.u.startsWith("data:") && !x.u.startsWith("blob:"));
   const supa = istek.filter(x => /supabase/.test(x.u));
-  kontrol(on + "sunucuya (Supabase) hiç istek yok; dışarıya yalnız Unsplash görselleri", !supa.length && dis.every(x => x.t === "image" && /^https:\/\/images\.unsplash\.com\//.test(x.u)),
-    supa.length + " supabase · dış: " + [...new Set(dis.filter(x => !/images\.unsplash/.test(x.u)).map(x => x.t + " " + x.u.slice(0, 60)))].join(", "));
+  kontrol(on + "sunucuya (Supabase) ve dışarıya hiç istek yok (fotoğraflar uygulamanın içinden)", !supa.length && !dis.length,
+    supa.length + " supabase · dış: " + [...new Set(dis.map(x => x.t + " " + x.u.slice(0, 60)))].join(", "));
   const fetchKapali = await p.evaluate(() => fetch("https://qmfyqixilkvcvidigngt.supabase.co/rest/v1/villalar").then(() => "gitti", e => String(e.message)));
   kontrol(on + "elle denense de sunucuya fetch gitmiyor", /Demo/.test(fetchKapali), fetchKapali);
   // 7) yenileyince demo baştan
@@ -115,7 +114,7 @@ async function senaryo(tarayici, ad, cihaz) {
     for (const c of ["telefon", "bilgisayar"]) await senaryo(b, ad, c);
     await b.close();
   }
-  // uygulama içinde (sahte Capacitor) ?demo=1: iPhone bildirim kartı ve izni yok
+  // uygulama içinde (sahte Capacitor) ?demo=1: bildirim izni istenmez (65.1: kart çıkarsa "Evet" → "Demo'da kullanılamaz")
   {
     const b = await webkit.launch();
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -137,7 +136,10 @@ async function senaryo(tarayici, ad, cihaz) {
         await p.click("#spRez"); await bekle(900); await p.fill("#f-guest", "Demo"); await p.click("#f-kaydet"); await bekle(1200); break; }
       await p.click("#next"); await bekle(500);
     }
-    kontrol("uygulama içinde ?demo=1: rezervasyondan sonra iPhone bildirim kartı ve izin penceresi yok", !(await p.$(".pushKart")) && (await p.evaluate(() => window.__push)) === 0);
+    if (await p.$(".pushKart")) { await p.click("#push-ac"); await bekle(900); }
+    const dy = await p.evaluate(() => { const o = document.querySelector(".overlay.demoYok:not(.kapaniyor)"); return o ? o.innerText.replace(/\s+/g, " ") : ""; });
+    kontrol("uygulama içinde ?demo=1: rezervasyondan sonra izin penceresi yok; bildirim kartında 'Evet' → 'Demo'da kullanılamaz'",
+      (await p.evaluate(() => window.__push)) === 0 && (!dy || /Demo'da kullanılamaz/.test(dy)), dy.slice(0, 80));
     await b.close();
   }
   console.log(hata ? "\n" + hata + " HATA" : "\nHepsi geçti");

@@ -111,8 +111,11 @@ async function senaryo(tarayici, ad, cihaz, zaman) {
   kontrol(on + "pencerede hazır örnek belge (Villa Lavanta, Laura Bennett) ve 'Bu belgeyi oku'; Anthropic onayı çıkmıyor",
     bs.belge && bs.oku && !bs.onay && /Villa Lavanta/.test(bs.metin) && /Laura Bennett/.test(bs.metin), bs.metin.replace(/\s+/g, " ").slice(0, 90));
   if (foto) await p.screenshot({ path: KLAS + "/d2-4-belge-" + cihaz + ".png" });
-  const etk = await p.evaluate(() => getComputedStyle(document.getElementById("demoEtiket")).visibility);
-  kontrol(on + "pencere açıkken 'Demo' etiketi gizli (Kapat düğmesinin üstüne binmiyor)", etk === "hidden", etk);
+  // 65.1: etiket yerine üst şerit; pencere şeridin altından başlar, Kapat düğmesinin üstüne binmez
+  const etk = await p.evaluate(() => { const s = document.getElementById("demoSerit").getBoundingClientRect();
+    const k = [...document.querySelectorAll(".overlay:not(.kapaniyor) button")].filter(b => /Kapat/.test(b.innerText) && b.offsetParent).pop();
+    const r = k && k.getBoundingClientRect(); return { serit: Math.round(s.bottom), kapat: r ? Math.round(r.top) : null }; });
+  kontrol(on + "pencere açıkken Demo şeridi Kapat düğmesinin üstüne binmiyor", etk.kapat !== null && etk.kapat >= etk.serit, JSON.stringify(etk));
   istek.length = 0;
   await p.click("#bd-demoOku"); await bekle(500);
   const yk = await p.evaluate(() => ({ yukle: !document.getElementById("bd-yukle").classList.contains("hide"), tara: document.getElementById("bd-demo").classList.contains("okunuyor") }));
