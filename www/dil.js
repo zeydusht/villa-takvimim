@@ -1427,7 +1427,11 @@
     "Yalnız önemli bildirimler gelecek.":"You'll only get important notifications.",
     "Tüm bildirimler gelecek.":"You'll get all notifications.",
     // Görev 65.3: kalandan fazla ödeme sorusu
-    "Evet, kaydet":"Yes, save", "Düzelt":"Fix it"
+    "Evet, kaydet":"Yes, save", "Düzelt":"Fix it",
+    // Görev 65.4: Gizlilik → belge onayını geri al
+    "Telefonda okunamayan belgeler Claude'a gönderilir":"Documents the phone can't read are sent to Claude",
+    "Onayı geri al":"Withdraw consent",
+    "Onay geri alındı. Telefonda okunamayan bir sonraki belgede yeniden sorulur.":"Consent withdrawn. You'll be asked again the next time a document can't be read on the phone."
   };
 
   // ---------- kalıplı metinler ----------

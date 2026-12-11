@@ -459,6 +459,7 @@
   .satirBtn .sag{color:#3F4843; font-size:.875rem; flex:0 1000 auto; min-width:0; max-width:55%;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right}
   .satirAlt{display:block; font-size:.8235rem; color:var(--muted); margin-top:.125rem}
+  .satirAlt.satirEylem{color:var(--ok); font-weight:600}   /* 65.4: satırın yaptığı iş (Onayı geri al) */
   .satirBtn::after{content:""; flex:none; width:.4375rem; height:.4375rem; margin:0 .25rem 0 -.125rem;
     border-top:2px solid var(--ok-isareti); border-right:2px solid var(--ok-isareti); transform:rotate(45deg)}
   .grup{display:grid; gap:.5rem; margin-top:.75rem}
@@ -2985,7 +2986,9 @@
     <div class="eyebrow" style="margin:2.25rem 0 .25rem" data-iki="hesap:kalkan">Gizlilik</div>
     <div class="grup"><div class="anahtar" id="olcumSatir" data-ikk="hesap:kalkan"><span>Kullanım istatistiklerini paylaş
       <span class="satirAlt">Hangi özelliklerin kullanıldığını sayar. Misafir, fiyat ve kişisel bilgi gönderilmez.</span></span>
-      <span class="svic on" id="hs-olcum" role="switch" aria-checked="true" aria-label="Kullanım istatistiklerini paylaş"><i></i></span></div></div>
+      <span class="svic on" id="hs-olcum" role="switch" aria-checked="true" aria-label="Kullanım istatistiklerini paylaş"><i></i></span></div>
+    <!-- 65.4: 64.1 tek seferlik belge onayı verildiyse görünür; dokununca onay geri alınır, bir sonraki zor belgede yeniden sorulur -->
+    <button class="satirBtn hide" id="belgeOnaySatir" type="button" data-ikk="hesap:kalkan"><span><span>Telefonda okunamayan belgeler Claude'a gönderilir</span><span class="satirAlt satirEylem">Onayı geri al</span></span></button></div>
     <!-- 49.3 / 63 / 64.1: "Belgeden doldur" gizlilik notu (İngilizcesi dil.js) -->
     <p class="sm muted" id="belgeGizlilik" style="margin:.75rem .25rem 0;line-height:1.5">Belgeden doldur: bilinen platform belgeleri (ör. Villasepeti formu) telefonunuzun içinde okunur, dışarı gönderilmez. Telefonda okunamayan belge okunmak için Anthropic'e (Claude, yapay zekâ hizmeti) gönderilir; ilk seferde onayınız sorulur. Belge bizde saklanmaz; Anthropic en geç 30 gün içinde siler ve yapay zekâ eğitiminde kullanmaz.</p>
     <!-- 18.21: Yardım -->
@@ -12078,6 +12081,7 @@
     document.getElementById("hsTitresimBolum").classList[app?"remove":"add"]("hide");
     document.getElementById("hs-titresim").className="svic"+(store.get(TITRESIM)==="kapali"?"":" on");
     olcumCiz();
+    belgeOnayCiz();   // 65.4
     uyelikCiz(); if(bulut) aboBaslat();   // 30.4
     // 16.3 kilit: yalnız uygulamada, girişli kullanıcıda ve eklenti varsa
     var kilitVar=!!(app && bulut && window.VTAcilis && VTAcilis.kilitDestek());
@@ -12200,6 +12204,19 @@
   document.getElementById("olcumSatir").onclick=function(){
     if(!(window.VT && VT.olcumAyarla)) return;
     VT.olcumAyarla(!VT.olcumAcik()); olcumCiz();
+  };
+  // 65.4: Gizlilik → 64.1 belge onayı verildiyse "Onayı geri al". Geri alınınca bir sonraki zor belgede belgeIzinAl yeniden sorar;
+  // yanlışlıkla basılırsa bildirimdeki "Geri al" onayı geri koyar.
+  function belgeOnayCiz(){
+    var k=null; try{ k=localStorage.getItem(BELGE_BULUT); }catch(e){}
+    document.getElementById("belgeOnaySatir").classList[k==="evet"?"remove":"add"]("hide");
+  }
+  document.getElementById("belgeOnaySatir").onclick=function(){
+    try{ localStorage.removeItem(BELGE_BULUT); }catch(e){}
+    belgeOnayCiz(); titret("secim");
+    geriAlBildir(cev("Onay geri alındı. Telefonda okunamayan bir sonraki belgede yeniden sorulur."),function(){
+      try{ localStorage.setItem(BELGE_BULUT,"evet"); }catch(e){} belgeOnayCiz();
+    });
   };
   document.getElementById("hs-titresim").onclick=function(){
     var acik=store.get(TITRESIM)!=="kapali";
