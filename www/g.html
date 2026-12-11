@@ -368,6 +368,11 @@
     padding:.875rem 0;border-radius:.75rem;font-size:1rem;margin-top:.5rem}
   .bos{text-align:center;color:var(--muted);font-size:.9375rem;padding:5rem 1.25rem;line-height:1.6}
   .yuk{text-align:center;color:var(--muted);font-size:.875rem;padding:4rem 0}
+  /* 65.1 önizleme (uygulamanın demosu): bağlantıya dokununca kısa not */
+  #onizNot{position:fixed;left:50%;bottom:calc(7rem + env(safe-area-inset-bottom));z-index:1000;width:max-content;max-width:min(24rem,calc(100vw - 2rem));
+    transform:translate(-50%,1rem);opacity:0;pointer-events:none;background:#12232B;color:#fff;border-radius:.875rem;padding:.75rem 1rem;
+    font-size:.9375rem;line-height:1.4;box-shadow:0 8px 24px rgba(18,35,43,.25);transition:opacity .2s ease,transform .2s ease}
+  #onizNot.acik{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -381,6 +386,10 @@
 (function(){
   var C=window.VILLA_CONFIG||{};
   var kok=document.getElementById("kok");
+  // 65.1 önizleme (uygulamanın demosu): g.html?onizleme=1 uygulamanın içinde çerçevede açılır; veri üst pencereden (VT_ONIZLEME) gelir.
+  // Sunucuya hiçbir istek gitmez, dil seçimi kaydedilmez, WhatsApp / harita bağlantıları açılmaz (kısa not gösterilir).
+  var ONIZ=null;
+  try{ if(/[?&]onizleme=1(&|$)/.test(location.search) && window.parent!==window && window.parent.VT_ONIZLEME) ONIZ=window.parent.VT_ONIZLEME; }catch(e){}
   var AYLAR_TR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
@@ -437,9 +446,13 @@
     "Giriş saati ":"Check-in at ", ", çıkış saati ":", check-out at ",
     "Giriş":"Check-in","Çıkış":"Check-out","Uygun":"Available","Dolu":"Booked",
     "Havaalanına":"To the airport","Merkeze":"To the centre","Plaja":"To the beach",
-    "Markete":"To a shop","Restorana":"To a restaurant","Toplu taşımaya":"To public transport"
+    "Markete":"To a shop","Restorana":"To a restaurant","Toplu taşımaya":"To public transport",
+    "WhatsApp'tan bilgi al":"Ask on WhatsApp","Takvimden tarih seçin":"Pick dates on the calendar",
+    "Önizleme: misafir bu düğmeye dokununca size WhatsApp'tan yazar.":"Preview: when the guest taps this, they message you on WhatsApp.",
+    "Önizleme: bu bağlantı misafirin sayfasında açılır.":"Preview: this link opens on the guest's page."
   };
   var EN = (function(){
+    if(ONIZ) return !!ONIZ.en;
     try{
       var k=localStorage.getItem("villa-sayfa-dil");
       if(k) return k==="en";
@@ -516,6 +529,8 @@
 
   function guvenliAdres(u){
     var t=String(u||"").trim();
+    // 65.1 önizleme: uygulamanın içindeki demo fotoğrafları (aynı köken; iPhone'da capacitor://)
+    if(ONIZ){ try{ var x=new URL(t,location.href); if(x.origin===location.origin) return x.href; }catch(e){} }
     return /^https?:\/\//i.test(t) ? t : "";
   }
   function hata(){
@@ -527,11 +542,28 @@
   var jeton=q?decodeURIComponent(q):yol;
   // 13.7 özel teklif: ?teklif=KOD (8 karakter)
   var teklifKod=((location.search.match(/[?&]teklif=([A-Za-z0-9]{4,16})/)||[])[1]||"").toUpperCase();
-  if(!jeton || !/^[a-z0-9-]+$/i.test(jeton) || !C.supabaseUrl) return hata();
-
-  fetch(C.supabaseUrl.replace(/\/+$/,"")+"/storage/v1/object/public/galeri/"+jeton+".json",{cache:"no-cache"})
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(ciz).catch(hata);
+  if(ONIZ) setTimeout(function(){ onizKur(); ciz(ONIZ.veri||{}); },0);   // 65.1: istek yok
+  else {
+    if(!jeton || !/^[a-z0-9-]+$/i.test(jeton) || !C.supabaseUrl) return hata();
+    fetch(C.supabaseUrl.replace(/\/+$/,"")+"/storage/v1/object/public/galeri/"+jeton+".json",{cache:"no-cache"})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(ciz).catch(hata);
+  }
+  // 65.1 önizleme: dışarı giden bağlantılar (WhatsApp, harita) açılmaz; yerine kısa not
+  function onizKur(){
+    document.addEventListener("click",function(e){
+      var a=e.target && e.target.closest && e.target.closest("a[href]"); if(!a || a.id==="rez-ac") return;
+      var h=a.getAttribute("href")||""; if(!h || h.charAt(0)==="#") return;
+      e.preventDefault(); e.stopPropagation();
+      onizNot(CEV(/wa\.me|whatsapp/i.test(h) ? "Önizleme: misafir bu düğmeye dokununca size WhatsApp'tan yazar." : "Önizleme: bu bağlantı misafirin sayfasında açılır."));
+    },true);
+  }
+  function onizNot(m){
+    var n=document.getElementById("onizNot");
+    if(!n){ n=document.createElement("div"); n.id="onizNot"; n.setAttribute("role","status"); document.body.appendChild(n); }
+    n.textContent=m; n.classList.add("acik");
+    clearTimeout(onizNot.t); onizNot.t=setTimeout(function(){ n.classList.remove("acik"); },3500);
+  }
 
   var D={}, imlec=new Date();
   imlec.setDate(1); imlec.setHours(0,0,0,0);
@@ -714,15 +746,17 @@
     dilIzle();
     var db=document.getElementById("dilBtn");
     if(db) db.onclick=function(){
+      if(ONIZ){ ONIZ.en=!EN; location.reload(); return; }   // 65.1: önizlemede dil kaydedilmez
       try{ localStorage.setItem("villa-sayfa-dil", EN?"tr":"en"); }catch(e){}
       location.reload();
     };
     if(D.fotolar.length) kaydirmaTakip();
     takvimCiz(); altCiz();
     belirKur();
-    if(teklifKod) teklifGetir(); else tarihParam();
+    if(ONIZ && ONIZ.teklif) teklifUygula(ONIZ.teklif);   // 65.1: önizlemede teklif üst pencereden
+    else if(teklifKod) teklifGetir(); else tarihParam();
     if(D.harita && document.getElementById("haritaMini")) haritaKur();
-    canliBasla();
+    if(!ONIZ) canliBasla();
   }
 
   // ---- 35.5 canlı doluluk ----
@@ -908,7 +942,12 @@
       headers:{ "apikey":C.supabaseKey, "Authorization":"Bearer "+C.supabaseKey, "Content-Type":"application/json" },
       body:JSON.stringify({p_kod:teklifKod})
     }).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(l){
-      var t=Array.isArray(l)?l[0]:null, bugunK=fmt(bugun);
+      teklifUygula(Array.isArray(l)?l[0]:null);
+    }).catch(function(){});
+  }
+  function teklifUygula(t){
+    {
+      var bugunK=fmt(bugun);
       if(!t || (t.paylasim_ad && t.paylasim_ad!==jeton)){ serit("gri",esc(CEV("Bu teklif artık geçerli değil. Güncel fiyatlar aşağıda."))); return; }
       if(t.durum!=="acik" || (t.son_gecerlilik && t.son_gecerlilik<bugunK)){ serit("gri",esc(CEV("Bu teklifin süresi doldu. Güncel fiyatlar aşağıda."))); return; }
       if(t.giris<bugunK || !girisUygun(t.giris) || !cikisUygun(t.cikis) || !araBos(t.giris,t.cikis)){
@@ -924,7 +963,7 @@
       serit("yesil",g3d("misafir-teklif","g3dTeklif")+'<div class="tsBas">'+esc(bas)+"</div>"+
         '<div class="tsAlt">'+esc(tarihMetni()+" · "+gc+" "+(EN?(gc===1?"night":"nights"):"gece"))+" · "+fiyatH+
         (TK.son?" · "+esc(gecerliYaz(TK.son)):"")+"</div>");
-    }).catch(function(){});
+    }
   }
 
 

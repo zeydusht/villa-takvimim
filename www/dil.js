@@ -1431,7 +1431,26 @@
     // Görev 65.4: Gizlilik → belge onayını geri al
     "Telefonda okunamayan belgeler Claude'a gönderilir":"Documents the phone can't read are sent to Claude",
     "Onayı geri al":"Withdraw consent",
-    "Onay geri alındı. Telefonda okunamayan bir sonraki belgede yeniden sorulur.":"Consent withdrawn. You'll be asked again the next time a document can't be read on the phone."
+    "Onay geri alındı. Telefonda okunamayan bir sonraki belgede yeniden sorulur.":"Consent withdrawn. You'll be asked again the next time a document can't be read on the phone.",
+    // Görev 65.1: "Demo'yu gez"
+    "Demo'yu gez":"Try the demo", "Hesap açmadan örnek villalarla deneyin":"Explore with sample villas, no account needed",
+    "Demo açılamadı.":"The demo could not be opened.",
+    "Demo · örnek veriler, kaydedilmez":"Demo · sample data, not saved", "Demodan çık":"Exit demo",
+    "Demo · örnek hesap":"Demo · sample account",
+    "Demo'da kullanılamaz.":"Not available in the demo.",
+    "Demo'da kullanılamaz. Bu özellik gerçek hesapla çalışır; demodan çıkıp giriş yapabilir ya da hesap açabilirsiniz.":
+      "Not available in the demo. This feature works with a real account; exit the demo to sign in or create an account.",
+    "Gerçek hesapta burada bilgilerinizi düzenler, verilerinizi indirir ve hesabınızı kalıcı olarak silersiniz.":
+      "With a real account, this is where you edit your details, download your data and permanently delete your account.",
+    "Demo'da gerçek bağlantı oluşturulmaz; misafirin göreceği teklif önizlemede açılır.":"No real link is created in the demo; the offer opens as a preview of what the guest sees.",
+    "Teklifi önizle":"Preview the offer",
+    "Demo'da bağlantı oluşturulmaz. Gerçek hesapta bu sayfayı gönderdiğiniz kişi şunları görür:":"No link is created in the demo. With a real account, the person you send this page to sees:",
+    "Önizleme":"Preview",
+    "Misafirin göreceği sayfa · bağlantı oluşturulmaz":"What the guest sees · no link is created",
+    "Misafirin göreceği teklif · bağlantı oluşturulmaz":"The offer the guest sees · no link is created",
+    "Misafirin göreceği sayfa":"What the guest sees", "Misafirin göreceği teklif":"The offer the guest sees",
+    "Demo'da yalnız telefonda okuma çalışır. Bu belge telefonda okunamadı, bilgileri elle girebilirsiniz.":
+      "In the demo, documents are only read on the phone. This one couldn't be read on the phone; you can enter the details yourself."
   };
 
   // ---------- kalıplı metinler ----------
@@ -1801,6 +1820,8 @@
   D.ayarla = function (yeni) {
     D.dil = yeni;
     try { localStorage.setItem(ANAHTAR, yeni); } catch (e) {}
+    // 65.1: demoda saklama bellekte; seçim yeniden yüklemeden sonra da kalsın (oturumluk, demo bitince silinir)
+    if (window.VILLA_DEMO && window.VTDemo && VTDemo.dilYaz) VTDemo.dilYaz(yeni);
     location.reload();
   };
 

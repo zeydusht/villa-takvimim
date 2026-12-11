@@ -89,6 +89,8 @@
     var bar = document.querySelector(".appBar");
     // açılış animasyonu (koyu #10180D perde) ekrandayken de beyaz yazı
     var yesil = !!document.getElementById("acilis") || !!(bar && bar.offsetParent !== null);
+    // 65.1: demoda saatin altında açık sarı demo şeridi var: her zaman koyu yazı
+    if (document.documentElement.classList.contains("demo")) yesil = false;
     var stil = yesil ? "DARK" : "LIGHT"; // DARK = beyaz yazı, LIGHT = koyu yazı
     if (stil === sonStil) return;
     sonStil = stil;

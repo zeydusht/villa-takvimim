@@ -167,8 +167,15 @@ Beklenen sonuç: **4+**.
 
 ## İnceleme notu (Review Notes)
 
+Görev 65.1 (11 Aralık 2026): giriş ekranında "Demo'yu gez" var; inceleme hesapsız yapılabilir. Demo hesap, demoda kapalı olan
+hesaplı yerler (bulut eşitleme, bakıcılar, Airbnb/Booking takvim bağlama, bildirimler) için yedek olarak notta kalır.
+
 ```
-Yeni hesaplar güvenlik için elle onaylanır. İnceleme için onaylanmış demo hesap:
+Giriş ekranında 'Demo'yu gez' (Try the demo) düğmesine dokunun; hesap gerekmez. Tüm ekranlar örnek verilerle açılır.
+Demoda hiçbir şey kaydedilmez; üstteki "Demodan çık" giriş ekranına döner.
+
+Hesapla çalışan yerler (bulut eşitleme, bakıcılar, takvim bağlama, bildirimler) için onaylanmış demo hesap
+(yeni hesaplar güvenlik için elle onaylanır):
 E-posta: (ürün yöneticisi dolduracak)
 Şifre: (ürün yöneticisi dolduracak)
 
@@ -177,7 +184,11 @@ Bu sürümde uygulama içi satın alma yoktur. Hesap silme: Hesap → Hesabım �
 ```
 
 ```
-New accounts are approved manually for security. Approved demo account for review:
+On the sign-in screen, tap 'Demo'yu gez' (Try the demo); no account is needed. All screens open with sample data.
+Nothing is saved in the demo; "Exit demo" at the top returns to the sign-in screen.
+
+For features that need an account (cloud sync, caretakers, calendar connections, notifications), an approved demo account
+(new accounts are approved manually for security):
 Email: (to be filled in by the product manager)
 Password: (to be filled in by the product manager)
 
@@ -201,7 +212,9 @@ App Store Connect → TestFlight → Test Bilgileri. Kısa tutuldu; Apple bu ala
 
 **Geri bildirim e-postası (Feedback Email):** `destek@villatakvimim.com`
 **Pazarlama / gizlilik adresi:** https://villatakvimim.com · https://villatakvimim.com/gizlilik
-**Giriş gerekli mi:** Evet → aşağıdaki "Demo inceleme hesabı" (e-posta + şifre yalnız App Store Connect'e girilir).
+**Giriş gerekli mi:** Hayır (Görev 65.1). Giriş ekranındaki "Demo'yu gez" (Try the demo) hesap açmadan tüm ekranları örnek
+verilerle açar. "Sign-in required" işareti kaldırılabilir; işaretli kalırsa aşağıdaki "Demo inceleme hesabı" girilir (e-posta +
+şifre yalnız App Store Connect'e). Uygulama dili İngilizceyse düğme "Try the demo" görünür.
 
 **Beta uygulama açıklaması (Beta App Description), TR:**
 ```

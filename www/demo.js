@@ -1,13 +1,25 @@
 /* ============================================================
-   VİLLA TAKVİMİM — demo modu (docs/GOREV_DEMO.md)
-   Yalnız adres ?demo=1 içerince yüklenir (index.html'in ilk satırı). Sayfanın bütün kodlarından ÖNCE çalışır.
-   - localStorage / sessionStorage bellekteki kopyayla değişir: bu tarayıcıdaki gerçek kayıtlara dokunulmaz.
+   VİLLA TAKVİMİM — demo modu (docs/GOREV_DEMO.md, Görev 65.1)
+   İki yoldan açılır (index.html'in ilk satırı yükler); sayfanın bütün kodlarından ÖNCE çalışır:
+   - adres ?demo=1 içerirse (web, eski bağlantılar)
+   - 65.1: giriş ekranındaki "Demo'yu gez" düğmesi oturumluk bayrak (sessionStorage "vt-demo") koyup sayfayı yeniden yükleyince.
+     Uygulamada URL parametresi yok; bayrak uygulama kapanınca kendiliğinden silinir, cihaza kalıcı hiçbir şey yazılmaz.
+   - localStorage / sessionStorage bellekteki kopyayla değişir: bu cihazdaki gerçek kayıtlara (oturum dahil) dokunulmaz.
    - Sunucu kapalı: VT.kurulu() false (veri.js), başka adrese hiçbir istek gitmez (fetch / XHR / sendBeacon).
-   - Bildirim izni istenmez. Veriler sahte ve bugüne göre üretilir; sayfa yenilenince demo baştan başlar.
+   - Hiçbir izin istenmez (bildirim, Face ID, kamera). Fotoğraflar uygulamanın içinde (img/demo): internet yokken de açılır.
+   - Üstte sabit şerit: "Demo · örnek veriler, kaydedilmez" + "Demodan çık" (bayrak silinir, giriş ekranına dönülür).
+   - Veriler sahte ve bugüne göre üretilir; sayfa yenilenince demo baştan başlar.
    ============================================================ */
 (function () {
   "use strict";
-  if (!/[?&]demo=1(&|$)/.test(location.search)) return;
+  var URL_DEMO = /[?&]demo=1(&|$)/.test(location.search);
+  var gLS = null, gSS = null, bayrak = null;
+  try { gLS = window.localStorage; gSS = window.sessionStorage; bayrak = gSS.getItem("vt-demo"); } catch (e) {}
+  if (!URL_DEMO && !bayrak) return;
+  // gerçek saklamadan yalnız okunan, kişisel olmayan tercihler: dil, yazı boyutu, yardımlı mod, açılış perdesi (bu oturumda görüldü mü)
+  var oku = function (s, k) { try { return s ? s.getItem(k) : null; } catch (e) { return null; } };
+  var tercih = { dil: oku(gSS, "vt-demo-dil") || oku(gLS, "villa-takvim-dil"), yazi: oku(gLS, "vt-yazi"), yardim: oku(gLS, "vt-yardim"),
+    acilis: oku(gSS, "vt-acilis") };
 
   // ---------- 1) bellekte saklama ----------
   function Bellek() {
@@ -29,11 +41,21 @@
   } catch (e) {}
   // Değiştirilemediyse demo AÇILMAZ (gerçek kayıtların üstüne yazılmasın): demosuz adrese gidilir
   if (window.localStorage !== LS || window.sessionStorage !== SS) {
+    try { gSS.removeItem("vt-demo"); } catch (e) {}   // 65.1: düğmeyle açıldıysa döngüye girmesin
     location.replace(location.pathname + location.hash);
     throw new Error("demo: saklama ayrılamadı");
   }
   window.VILLA_DEMO = true;
   document.documentElement.classList.add("demo");
+  // 65.1: demodan çıkış ve dil seçimi (dil değişince sayfa yenilenir; seçim demo bitene kadar oturumluk saklamada durur)
+  window.VTDemo = {
+    dugme: !URL_DEMO,
+    cik: function () {
+      try { gSS.removeItem("vt-demo"); gSS.removeItem("vt-demo-dil"); } catch (e) {}
+      location.replace(location.pathname);
+    },
+    dilYaz: function (d) { try { gSS.setItem("vt-demo-dil", d); } catch (e) {} }
+  };
 
   // ---------- 2) ağ: yalnız bu sitenin kendi dosyaları ----------
   function buSite(u) {
@@ -81,10 +103,11 @@
     return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
       t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
-  // Fotoğraflar: Unsplash (ücretsiz Unsplash lisansı), Unsplash'in görsel sunucusundan
-  var foto = function (k) {
-    var u = "https://images.unsplash.com/photo-" + k + "?auto=format&fit=crop";
-    return { id: uid(), tam: u + "&w=1400&q=72", thumb: u + "&w=360&h=360&q=60" };
+  // Fotoğraflar: Unsplash (ücretsiz Unsplash lisansı). 65.1: uygulamanın içinde (img/demo/<villa>-<n>.webp, 1000 px; -k: 320 px kare),
+  // internetsiz de açılır. Kaynak: images.unsplash.com/photo-<VILLALAR[].foto>
+  var foto = function (k, i, ad) {
+    var u = "img/demo/" + ad + "-" + (i + 1);
+    return { id: uid(), tam: u + ".webp", thumb: u + "-k.webp" };
   };
   var ADLAR = ["Ayşe Demir", "Mehmet Kaya", "Elif Şahin", "Can Yıldız", "Zeynep Arslan", "Emre Koç", "Selin Aydın", "Burak Öztürk",
     "Deniz Çelik", "Hakan Polat", "Merve Kurt", "Oğuz Erdem", "Sophie Müller", "James Carter", "Anna Petrova", "Lukas Schneider",
@@ -102,25 +125,27 @@
     return Math.round(taban * c / 250) * 250;
   }
   var VILLALAR = [
-    { ad: "Villa Zeytin", renk: "#0B5B57", taban: 7500, tohum: 11, konum: "Kızıltaş, Kalkan / Antalya", kapasite: "8", oda: "4", banyo: "3", m2: "240",
+    { ad: "Villa Zeytin", dosya: "zeytin", renk: "#0B5B57", taban: 7500, tohum: 11, konum: "Kızıltaş, Kalkan / Antalya", kapasite: "8", oda: "4", banyo: "3", m2: "240",
       cift: "3", tek: "2", aciklama: "Zeytin ağaçları arasında, Kalkan koyuna ve gün batımına bakan taş villa. Özel havuz, geniş bahçe, plaja 900 m.",
       foto: ["1613977257365-aaae5a9817ff", "1582610116397-edb318620f90", "1615722440048-da4ccf6de048"] },
-    { ad: "Villa Lavanta", renk: "#8C3A5E", taban: 6000, tohum: 23, konum: "Çukurbağ Yarımadası, Kaş / Antalya", kapasite: "6", oda: "3", banyo: "2", m2: "170",
+    { ad: "Villa Lavanta", dosya: "lavanta", renk: "#8C3A5E", taban: 6000, tohum: 23, konum: "Çukurbağ Yarımadası, Kaş / Antalya", kapasite: "6", oda: "3", banyo: "2", m2: "170",
       cift: "2", tek: "2", aciklama: "Meis manzaralı, muhafazakâr havuzlu, sakin bir yarımada villası.",
       foto: ["1596178067639-5c6e68aea6dc", "1544984243-ec57ea16fe25", "1692736933760-8a8a9b8c1b6f"] },
-    { ad: "Villa Deniz", renk: "#3C4E8C", taban: 9500, tohum: 37, konum: "Kalamar, Kalkan / Antalya", kapasite: "10", oda: "5", banyo: "4", m2: "310",
+    { ad: "Villa Deniz", dosya: "deniz", renk: "#3C4E8C", taban: 9500, tohum: 37, konum: "Kalamar, Kalkan / Antalya", kapasite: "10", oda: "5", banyo: "4", m2: "310",
       cift: "4", tek: "2", aciklama: "Koya bakan sonsuzluk havuzu, jakuzi ve denize yürüme mesafesi.",
       foto: ["1543489822-c49534f3271f", "1664876080601-acf03b40c5e3", "1599777560450-e462cffc5368"] },
-    { ad: "Villa Defne", renk: "#4F6B22", taban: 4500, tohum: 41, konum: "Limanağzı, Kaş / Antalya", kapasite: "4", oda: "2", banyo: "2", m2: "120",
+    { ad: "Villa Defne", dosya: "defne", renk: "#4F6B22", taban: 4500, tohum: 41, konum: "Limanağzı, Kaş / Antalya", kapasite: "4", oda: "2", banyo: "2", m2: "120",
       cift: "2", tek: "0", aciklama: "Kaş merkezine yürüme mesafesinde, balayı çiftleri ve küçük aileler için havuzlu villa.",
       foto: ["1594479125841-ff7800c6afcc", "1607567618395-62fc2d132c3e", "1721989518229-3e84837fc398"] }
   ];
   function villaUret(t, sira) {
     var r = rastgele(t.tohum), sec = function (l) { return l[Math.floor(r() * l.length)]; };
     var v = { id: uid(), ad: t.ad, color: t.renk, rez: [], giderler: [], gelirler: [], fiyatlar: {}, misafirNot: {},
-      fotolar: t.foto.map(foto),
+      fotolar: t.foto.map(function (k, i) { return foto(k, i, t.dosya); }),
       bilgi: { konum: t.konum, kapasite: t.kapasite, oda: t.oda, banyo: t.banyo, m2: t.m2, ciftYatak: t.cift, tekYatak: t.tek,
-        aciklama: t.aciklama, depozito: t.taban >= 7000 ? 5000 : 3000, onOdeme: 30, sahip: "Demo Villa Sahibi", kurulumGizli: true } };
+        aciklama: t.aciklama, depozito: t.taban >= 7000 ? 5000 : 3000, onOdeme: 30, sahip: "Demo Villa Sahibi", kurulumGizli: true,
+        // 65.1: misafir sayfası önizlemesinde "Rezervasyon isteği oluştur" görünsün (demoda WhatsApp bağlantıları açılmaz; numara örnek)
+        whatsapp: "+90 500 000 00 00" } };
     for (var i = -10; i <= 180; i++) { var fd = gun(i); v.fiyatlar[fmt(fd)] = gecelik(t.taban, fd); }
     // rezervasyonlar: 70 gün önceden 150 gün sonrasına; yakın tarihler daha dolu
     var g = -70 + Math.floor(r() * 4), adSira = sira * 7;
@@ -199,36 +224,45 @@
   LS.setItem("villa-takvim-v2", JSON.stringify({ villalar: villalar }));
   // tanıtım turu, yazı boyutu sorusu ve ipuçları demoda kapalı: ziyaretçi doğrudan gezer
   LS.setItem("vt-tur", "1"); LS.setItem("vt-yazi-soruldu", "1");
-  LS.setItem("vt-belge-onay", "evet");   // "Belge Anthropic'e gönderilir" onayı demoda yersiz: hiçbir şey gönderilmez
-  LS.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 }));
+  // belge bulut onayı (vt-belge-bulut) demoda hiç yok: demoda belge yalnız telefonda okunur, hiçbir yere gönderilmez
+  // yardımlı mod: ?demo=1 bağlantısında kapalı (Görev Demo); düğmeyle açılan demoda gerçek kullanıcıdaki gibi (65.1: rehber normal çalışır)
+  if (URL_DEMO) LS.setItem("vt-yardim", JSON.stringify({ acik: false, s: 22 }));
+  else if (tercih.yardim) LS.setItem("vt-yardim", tercih.yardim);
+  if (tercih.dil) LS.setItem("villa-takvim-dil", tercih.dil);
+  if (tercih.yazi) LS.setItem("vt-yazi", tercih.yazi);
+  if (tercih.acilis) SS.setItem("vt-acilis", tercih.acilis);
 
-  // ---------- 5) "Demo" etiketi ----------
-  function etiket() {
-    if (document.getElementById("demoEtiket")) return;
+  // ---------- 5) üst şerit (65.1): "Demo · örnek veriler, kaydedilmez" + "Demodan çık" ----------
+  // Ekranın en üstünde sabit (saatin / Dynamic Island'ın altından başlar). Yüksekliği --demoH ile index.html'e bildirilir:
+  // üst bar, pencereler, tam ekran paneller ve fotoğraf görüntüleyici şeridin altından başlar (CSS index.html, "65.1 demo şeridi").
+  function serit() {
+    if (document.getElementById("demoSerit")) return;
     var st = document.createElement("style");
     st.textContent =
       "html.demo #kurKart, html.demo #siraIpucu, html.demo #ipucu{display:none !important}" +   // ana ekrana ekle, sıralama ve kurulum ipuçları demoda yok
-      "#demoEtiket{position:fixed; z-index:2147483000; top:calc(env(safe-area-inset-top) + .8125rem); right:max(.75rem, env(safe-area-inset-right), calc((100vw - 28rem) / 2 + .75rem));" +
-      " display:inline-flex; align-items:center; gap:.375rem; padding:.1875rem .625rem; min-height:1.75rem; border-radius:99px;" +
-      " background:#FFF3D1; color:#7A5200; border:1px solid #E3A400; font:600 .8125rem/1.2 system-ui,-apple-system,sans-serif;" +
-      " letter-spacing:.02em; box-shadow:0 2px 8px rgba(16,22,19,.12); cursor:pointer; -webkit-tap-highlight-color:transparent}" +
-      "#demoEtiket i{width:.4375rem; height:.4375rem; border-radius:99px; background:#E3A400; display:inline-block}" +
-      "#demoBilgi{position:fixed; z-index:2147483000; top:calc(env(safe-area-inset-top) + 3.125rem); right:max(.75rem, env(safe-area-inset-right), calc((100vw - 28rem) / 2 + .75rem));" +
-      " width:min(20rem,calc(100vw - 2rem)); padding:.75rem .875rem; border-radius:.875rem; background:#fff; color:#101613;" +
-      " border:1px solid #E3A400; box-shadow:0 8px 24px rgba(16,22,19,.16); font:400 .9375rem/1.45 system-ui,-apple-system,sans-serif}" +
-      "#demoBilgi[hidden]{display:none}" +
-      // pencere (alt sayfa) açıkken etiket gizlenir: pencerenin "Kapat" düğmesinin üstüne binmesin
-      "body:has(.overlay:not(.kapaniyor)) #demoEtiket, body:has(.overlay:not(.kapaniyor)) #demoBilgi{visibility:hidden}";
+      "#demoSerit{position:fixed; z-index:2147483000; top:0; left:0; right:0; padding-top:env(safe-area-inset-top);" +
+      " background:#FFF3D1; color:#5C3D00; border-bottom:1px solid #E3A400; font:600 .75rem/1.25 system-ui,-apple-system,sans-serif;" +
+      " -webkit-text-size-adjust:100%; text-size-adjust:100%}" +
+      "#demoSerit .dsIc{max-width:28rem; margin:0 auto; display:flex; align-items:center; gap:.5rem; min-height:2.75rem;" +
+      " padding:.25rem max(.5rem, env(safe-area-inset-right)) .25rem max(.75rem, env(safe-area-inset-left))}" +
+      "#demoSerit .dsYazi{flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:.4375rem}" +
+      "#demoSerit .dsYazi i{flex:none; width:.5rem; height:.5rem; border-radius:99px; background:#E3A400}" +
+      "#demoCik{flex:none; position:relative; min-height:2.25rem; padding:.25rem .75rem; border-radius:99px; background:#fff;" +
+      " border:1px solid #D9A21B; color:#5C3D00; font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; white-space:nowrap}" +
+      "#demoCik::after{content:''; position:absolute; inset:-.25rem -.25rem}" +   // dokunma alanı 44 pt
+      "#demoCik:active{background:#FBE7B0}" +
+      "#demoCik:focus-visible{outline:2px solid #5C3D00; outline-offset:2px}";
     document.head.appendChild(st);
-    var b = document.createElement("button");
-    b.type = "button"; b.id = "demoEtiket"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "demoBilgi");
-    b.innerHTML = "<i aria-hidden=\"true\"></i>Demo";
-    var k = document.createElement("div");
-    k.id = "demoBilgi"; k.setAttribute("role", "status"); k.hidden = true;
-    k.textContent = "Örnek verilerle demo. Yaptığınız değişiklikler kaydedilmez; sayfa yenilenince baştan başlar.";
-    b.onclick = function (e) { e.stopPropagation(); k.hidden = !k.hidden; b.setAttribute("aria-expanded", String(!k.hidden)); };
-    document.addEventListener("click", function () { if (!k.hidden) { k.hidden = true; b.setAttribute("aria-expanded", "false"); } });
-    document.body.appendChild(b); document.body.appendChild(k);
+    var s = document.createElement("div");
+    s.id = "demoSerit"; s.setAttribute("role", "region"); s.setAttribute("aria-label", "Demo");
+    s.innerHTML = '<div class="dsIc"><span class="dsYazi"><i aria-hidden="true"></i><span>Demo · örnek veriler, kaydedilmez</span></span>' +
+      '<button type="button" id="demoCik">Demodan çık</button></div>';
+    s.querySelector("#demoCik").onclick = function () { window.VTDemo.cik(); };
+    document.body.insertBefore(s, document.body.firstChild);
+    var ic = s.querySelector(".dsIc");
+    var olc = function () { document.documentElement.style.setProperty("--demoH", (ic.offsetHeight + 1) + "px"); };
+    olc();
+    if (window.ResizeObserver) new ResizeObserver(olc).observe(ic); else window.addEventListener("resize", olc);
   }
-  if (document.body) etiket(); else document.addEventListener("DOMContentLoaded", etiket);
+  if (document.body) serit(); else document.addEventListener("DOMContentLoaded", serit);
 })();

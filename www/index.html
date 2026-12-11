@@ -2,8 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<!-- GÖREV DEMO: yalnız ?demo=1 ile demo.js yüklenir (bellekte örnek veri, sunucu kapalı); normal açılışta hiçbir şey indirilmez -->
-<script>if(/[?&]demo=1(&|$)/.test(location.search))document.write('<script src="demo.js"><\/script>');</script>
+<!-- GÖREV DEMO: yalnız ?demo=1 ile ya da 65.1 "Demo'yu gez" bayrağıyla (oturumluk sessionStorage "vt-demo") demo.js yüklenir
+     (bellekte örnek veri, sunucu kapalı); normal açılışta hiçbir şey yüklenmez -->
+<script>(function(){var d=/[?&]demo=1(&|$)/.test(location.search);try{d=d||!!sessionStorage.getItem("vt-demo");}catch(e){}if(d)document.write('<script src="demo.js"><\/script>');})();</script>
 <style id="vtIlkZemin">html:root,html:root body{background:#10180D!important}
 /* Demo2: geniş ekranda ilk kare de yalnız ortadaki uygulama sütununda koyu (açılış perdesi orada), iki yan beyaz */
 @media (min-width:30rem){html:root,html:root body{background:linear-gradient(90deg,#fff calc(50% - 14rem),#10180D calc(50% - 14rem),#10180D calc(50% + 14rem),#fff calc(50% + 14rem))!important}}</style>
@@ -2725,6 +2726,29 @@
   /* Ajanda ve Villalarım listelerinde ekran dışındaki kartlar da (sekme açılırken dizilmez) */
   #ajandaListe > .ajKart{content-visibility:auto; contain-intrinsic-size:auto 84px}
   #villalar > .kart{content-visibility:auto; contain-intrinsic-size:auto 220px}
+  /* 65.1 demo şeridi (demo.js, ekranın en üstünde sabit; yüksekliği --demoH): üst bar, pencereler, tam ekran paneller ve fotoğraf
+     görüntüleyici şeridin altından başlar. Şerit saatin / Dynamic Island'ın altını zaten kapladığı için üst bar güvenli alanı ayrıca eklemez. */
+  html.demo body{padding-top:calc(env(safe-area-inset-top) + var(--demoH,2.8125rem))}
+  html.demo .appBar{top:calc(env(safe-area-inset-top) + var(--demoH,2.8125rem)); padding-top:.6875rem}
+  html.demo .overlay:not(.gorucu):not(.maPerde){border-top-width:calc(env(safe-area-inset-top) + var(--demoH,2.8125rem) + 12px)}
+  html.demo .sheet.maSheet{padding-top:calc(1.25rem + env(safe-area-inset-top) + var(--demoH,2.8125rem))}
+  html.demo .gUst{padding-top:calc(.5rem + env(safe-area-inset-top) + var(--demoH,2.8125rem))}
+  /* 65.1 misafir sayfası önizlemesi (demoda villa sayfası / teklif): tam ekran, g.html?onizleme=1 çerçevede; bağlantı üretilmez */
+  .onizPerde{position:fixed; inset:0; z-index:90; background:#fff; display:flex; flex-direction:column;
+    padding-top:calc(env(safe-area-inset-top) + var(--demoH,0px)); animation:onizGel var(--hiz-ac,.32s) var(--egri-cekmece,ease) both}
+  @keyframes onizGel{from{transform:translateY(2rem); opacity:0}to{transform:none; opacity:1}}
+  @media (prefers-reduced-motion:reduce){ .onizPerde{animation:none} }
+  .onizPerde:focus{outline:none}
+  .onizUst{flex:none; background:var(--ok); color:#fff; display:flex; justify-content:center; padding:.375rem var(--sayfa-kenar,1rem);
+    border-bottom:1px solid rgba(255,255,255,.28)}
+  .onizUstIc{width:100%; max-width:40rem; display:flex; align-items:center; gap:.75rem}
+  .onizBas{flex:1 1 auto; min-width:0; font-size:.9375rem; line-height:1.3}
+  .onizBas b{display:block; font-family:var(--serif); font-weight:400; font-size:1.0625rem}
+  .onizX{flex:none; display:inline-flex; align-items:center; gap:.375rem; min-height:2.75rem; padding:0 .875rem; border-radius:99px;
+    border:1.5px solid rgba(255,255,255,.7); color:#fff; background:transparent; font:inherit; font-size:.9375rem}
+  .onizX:active{background:rgba(255,255,255,.16)}
+  .onizX:focus-visible{outline:2px solid #fff; outline-offset:2px}
+  .onizCerceve{flex:1 1 auto; width:100%; border:0; display:block; background:#fff}
 </style>
 </head>
 <body>
@@ -2794,6 +2818,9 @@
       <div class="sm warn" id="g-hata" style="min-height:1.25rem"></div>
       <button class="big" data-ik="giris" id="g-gonder">Giriş yap</button>
       <button class="big renkli is-rez" data-ik="kisi-arti" id="g-mod" style="margin-top:.5rem">Hesabım yok, oluştur</button>
+      <!-- 65.1: hesap açmadan demo (yalnız giriş / kayıt ekranında; girişli kullanıcı bu ekranı görmez) -->
+      <button class="big ghost" data-ik="goz" id="g-demo" type="button" style="margin-top:.5rem" aria-describedby="g-demoAlt">Demo'yu gez</button>
+      <div class="sm muted" id="g-demoAlt" style="text-align:center;margin-top:.375rem">Hesap açmadan örnek villalarla deneyin</div>
       <button id="g-girisLink" class="sm hide" style="width:100%;margin-top:1.25rem;text-align:center;text-decoration:underline;font-weight:400;border:0;background:none;min-height:3rem;color:inherit">Zaten hesabınız var mı? Giriş yapın</button>
       <button id="g-unuttum" class="sm muted" style="width:100%;margin-top:1.25rem;text-align:center;text-decoration:underline">Şifremi unuttum</button>
       <div class="seg" id="g-dil" style="margin-top:1.5rem">
@@ -4225,6 +4252,7 @@
 
   // ---- 32.3 Takvim bağlantıları ekranı ----
   function dtEkran(v){
+    if(window.VILLA_DEMO) return demoYok("Airbnb, Booking ve diğer siteler");   // 65.1: iCal bağlama sunucu ister
     var o=perde('<div class="head"><h2>'+esc(cev("Airbnb, Booking ve diğer siteler"))+"</h2>"+kapatBtn()+"</div>"+
       '<div class="sm muted" style="margin:.5rem 0 0">'+esc(cev("Villanız başka sitelerde de satılıyorsa takvimleri burada bağlayın. Böylece aynı günler iki kez satılmaz."))+"</div>"+
       '<div id="dtIc">'+iskelet()+"</div>");
@@ -4873,6 +4901,7 @@
   // "Çevrimdışı · değişiklikler bağlanınca kaydedilecek". Bağlantı gelince bekleyen değişiklik kendiliğinden kaydedilir.
   var CEVRIM={bekliyor:false, el:null, z:0};
   function cevrimSerit(){
+    if(window.VILLA_DEMO) return;   // 65.1: demo internetsiz de tam çalışır; "bağlanınca kaydedilecek" demek yanlış olur
     var yok=!navigator.onLine, goster=yok || CEVRIM.bekliyor;
     if(!CEVRIM.el){
       if(!goster) return;
@@ -6421,7 +6450,7 @@
     var b=p.filter(function(x){ return x.tur==="bos"; }).map(function(x){ return g(x.bas)+"–"+g(x.bit); });
     return EN ? "Free "+b.join(" and ") : b.join(" ve ")+" boş";
   }
-  var maTeklifOlur=function(v){ return !!(S.bulut && kurulu() && maSahip(v) && maParaGor(v) && window.VT && VT.teklifKaydet); };
+  var maTeklifOlur=function(v){ return !!((window.VILLA_DEMO || (S.bulut && kurulu() && window.VT && VT.teklifKaydet)) && maSahip(v) && maParaGor(v)); };
   function maKartHTML(x,i){
     var v=x.v, sec=MA.secMod && x.para, on=!!MA.secili[v.id];
     var foto=(v.fotolar&&v.fotolar.length)?kucukResim(v.fotolar[0]):"";
@@ -7756,14 +7785,15 @@
         ? cev(gl0.length+" kayıt")+" · "+para(gl0.reduce(function(a,x){return a+(x.tutar||0)},0)) : cev("Gider ekle");
     }
     document.getElementById("fiyatBtn").classList[(sahip&&duz)?"remove":"add"]("hide");
-    document.getElementById("bakiciBtn").classList[(S.bulut&&sahip&&!S.destek)?"remove":"add"]("hide");
-    document.getElementById("dtBtn").classList[(S.bulut&&sahip&&!S.destek&&DT.hazir!==false)?"remove":"add"]("hide");
+    // 65.1: demoda Bakıcılar ve takvim bağlantıları da görünür (dokununca "Demo'da kullanılamaz")
+    document.getElementById("bakiciBtn").classList[((S.bulut||window.VILLA_DEMO)&&sahip&&!S.destek)?"remove":"add"]("hide");
+    document.getElementById("dtBtn").classList[(((S.bulut&&DT.hazir!==false)||window.VILLA_DEMO)&&sahip&&!S.destek)?"remove":"add"]("hide");
     dtOzetYaz(v); dtTazelikCiz(v);
     document.getElementById("kanalBtn").classList[(sahip&&duz&&!S.destek)?"remove":"add"]("hide");
     document.getElementById("kanalOzet").textContent=komisyonOzet(v);
     // 16.6: villa ekranında Teklifler bölümü görünüyorsa "Teklifler" satırı tekrarlanmaz
     var tkVar=!!(S.tkOn && S.tkOn[v.id] && S.tkOn[v.id].l && S.tkOn[v.id].l.length && teklifVerebilir());
-    document.getElementById("teklifBtn").classList[(S.bulut&&sahip&&kurulu()&&!S.destek&&!tkVar)?"remove":"add"]("hide");
+    document.getElementById("teklifBtn").classList[(((S.bulut&&kurulu())||window.VILLA_DEMO)&&sahip&&!S.destek&&!tkVar)?"remove":"add"]("hide");
     var fl=v.fotolar||[], fh="", fe=document.getElementById("fotolar");
     var YOL=["Dış görünüş","Havuz","Salon","Yatak odası"];
     if(fl.length<4){
@@ -7808,7 +7838,7 @@
         skd.className="skDurum hata";
       }
     } else { skd.textContent=cev("Henüz yayında değil"); skd.className="skDurum"; }
-    document.getElementById("paylasBolum").classList[kurulu()?"remove":"add"]("hide");
+    document.getElementById("paylasBolum").classList[(kurulu()||window.VILLA_DEMO)?"remove":"add"]("hide");
     document.getElementById("sayfaAcBtn").classList[yayinda?"remove":"add"]("hide");
     var pb=document.getElementById("paylasBtnAd"), pn=document.getElementById("paylasNot");
     pb.textContent = yayinda ? "Linki paylaş" : "Villa sayfası oluştur";
@@ -8744,7 +8774,7 @@
   // Villa sahibi seçtiği tarihler için özel fiyatlı bağlantı gönderir: <site>/<paylaşım adı>?teklif=KOD
   // Kayıt "teklifler" tablosuna gönder/kopyala anında yazılır; misafir sayfası teklif_getir ile okur.
   var teklifVerebilir=function(){
-    return !!(S.bulut && kurulu() && sahipMi() && paraGorur() && duzenlenebilir() && window.VT && VT.teklifKaydet);
+    return !!((window.VILLA_DEMO || (S.bulut && kurulu() && window.VT && VT.teklifKaydet)) && sahipMi() && paraGorur() && duzenlenebilir());
   };
   var TEKLIF_HARF="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // karışan harfler yok: O 0 I 1
   function teklifKodu(){
@@ -8805,8 +8835,13 @@
         '<textarea id="tk-mesaj" rows="8"></textarea></div>'+
       '<button class="linkBtn hide" id="tk-yenile" style="margin-top:-.5rem">'+esc(cev("Mesajı yeniden oluştur"))+"</button>"+
       '<div class="sm" id="tk-durum" style="margin:.5rem 0 0;min-height:1.25rem"></div>'+
-      '<button class="big" data-ik="mesaj" id="tk-wa">'+esc(cev("WhatsApp'ta gönder"))+"</button>"+
-      '<button class="big renkli is-paylas" data-ik="kopyala" id="tk-kopya" style="margin-top:.5rem">'+esc(cev("Teklifi kopyala"))+"</button>");
+      (window.VILLA_DEMO
+        // 65.1: demoda bağlantı üretilmez; misafirin göreceği teklif önizlemede açılır
+        ? '<div class="sm muted" style="margin:0 0 .25rem;line-height:1.5">'+esc(cev("Demo'da gerçek bağlantı oluşturulmaz; misafirin göreceği teklif önizlemede açılır."))+"</div>"+
+          '<button class="big" data-ik="goz" id="tk-wa">'+esc(cev("Teklifi önizle"))+"</button>"+
+          '<button class="big renkli is-paylas hide" data-ik="kopyala" id="tk-kopya" style="margin-top:.5rem">'+esc(cev("Teklifi kopyala"))+"</button>"
+        : '<button class="big" data-ik="mesaj" id="tk-wa">'+esc(cev("WhatsApp'ta gönder"))+"</button>"+
+          '<button class="big renkli is-paylas" data-ik="kopyala" id="tk-kopya" style="margin-top:.5rem">'+esc(cev("Teklifi kopyala"))+"</button>"));
     formTakip();   // 40.6: gri alana dokununca kaydedilmemiş değişiklik sorulur
     var fi=$("tk-fiyat"); sayiBicimle(fi);
     function sonTarih(){ return T.gec==="tarih" ? ($("tk-son").value||"") : fmt(addDays(today,+T.gec)); }
@@ -8854,7 +8889,7 @@
         ((!N.eksik && N.konaklama && N.konaklama!==T.fiyat)?" (normal "+trPara(N.konaklama)+")":"")+".\n";
       if(N.dep) m+="Girişte "+trPara(N.dep)+" hasar depozitosu alınır, çıkışta iade edilir.\n";
       if(son) m+="Teklif "+trKadar(son)+" geçerlidir.\n";
-      m+="Fotoğraflar ve rezervasyon isteği için: "+(l||"(bağlantı villa sayfası yayınlanınca eklenir)");
+      m+="Fotoğraflar ve rezervasyon isteği için: "+(l||(window.VILLA_DEMO?"(demoda bağlantı oluşturulmaz)":"(bağlantı villa sayfası yayınlanınca eklenir)"));
       return m;
     }
     function guncelle(){
@@ -8888,6 +8923,11 @@
         fi.addEventListener("input",function(){ fh.classList.add("hide"); },{once:true}); return; }
       if(T.gec==="tarih" && !$("tk-son").value){ durum(cev("Teklifin geçerli olacağı son günü seçin."),"hata"); return; }
       if(!teklifVerebilir()) return uyari(cev("Teklif göndermek için giriş yapmış olmanız gerekiyor."));
+      if(window.VILLA_DEMO){   // 65.1: kayıt yok, bağlantı yok: misafirin göreceği teklif önizlemede
+        olc("teklif_onizle");
+        return misafirOnizle(v,{kod:T.kod, giris:T.giris, cikis:T.cikis, konaklama:Math.round(T.fiyat), normal:(T.N && !T.N.eksik)?T.N.konaklama:null,
+          depozito:(T.N&&T.N.dep)||0, misafir_ad:String(T.ad||"").trim()||null, son_gecerlilik:sonTarih()||null, durum:"acik"});
+      }
       if(!(v.paylasim && v.paylasim.yayin)) return yayinGerekli(v);
       var link=teklifLink(v,T.kod), metin=$("tk-mesaj").value.trim();
       if(metin.indexOf(link)<0) metin+="\n"+link;
@@ -9012,7 +9052,11 @@
     };
     rhSoru(REHBER.teklifDetay);   // 26.6
   }
-  document.getElementById("teklifBtn").onclick=function(){ if(aktif() && teklifVerebilir()) teklifListeSheet(aktif()); };
+  document.getElementById("teklifBtn").onclick=function(){
+    if(!aktif() || !teklifVerebilir()) return;
+    if(window.VILLA_DEMO) return ozelTeklifSheet(aktif(),{});   // 65.1: demoda kayıtlı teklif yok; doğrudan yeni teklif
+    teklifListeSheet(aktif());
+  };
 
   // ================= FİYATLAR EKRANI =================
   // Veri yapısı aynı: v.fiyatlar["YYYY-AA-GG"] = gecelik tutar. Bakıcı bu ekranı açamaz.
@@ -9830,7 +9874,7 @@
     sec.addEventListener("click",function(e){
       var b=e.target.closest("[data-bd]"); if(!b || b.disabled || BELGE.is) return;
       var tur=b.dataset.bd;
-      if(window.VILLA_DEMO){ demoBelgeOku(A); return; }   // Demo2: hangi seçenek seçilirse seçilsin örnek belge
+      // 65.1: demoda da seçenekler gerçek belgeyi telefonda okur (Villasepeti şablonu, PDF, fotoğraf); örnek belge ayrı düğmede
       belgeOnay(function(){
         rhBildir("belge:acildi");
         if(tur==="metin"){ belgeIzinKapat(); mA.classList.remove("hide"); try{ mt.focus({preventScroll:true}); }catch(x){ mt.focus(); } return; }
@@ -10063,6 +10107,7 @@
   function belgeHata(A,m){
     var s=document.getElementById("bd-sonuc"); if(!s) return;
     s.innerHTML='<div class="bdHata" role="alert"></div>'; s.firstChild.textContent=m;
+    try{ s.scrollIntoView({block:"nearest"}); }catch(e){}   // 65.1: uzun belgede (demo örneği) mesaj ekranın altında kalmasın
     titret("belge_hata");
   }
   // okuma işi: hazirla() gövdeyi verir (resim küçültme dahil); İptal, süre aşımı ya da form kapanınca sonuç yok sayılır
@@ -10093,10 +10138,12 @@
     };
     Promise.resolve().then(hazirla).then(function(g){
       if(is.bitti) return null;
-      if(window.VILLA_DEMO) return sunucu(g);   // Demo2: zaten hiçbir yere gitmez
+      if(window.VILLA_DEMO && g && g.veri==="demo") return sunucu(g);   // Demo2: örnek belge, zaten hiçbir yere gitmez
       return belgeYerel(g).then(function(y){
         if(is.bitti) return null;
         if(y && y.durum==="emin"){ y.alanlar.okuyan="telefon"; return {alanlar:y.alanlar}; }
+        // 65.1: demoda bulut (Claude) yok: telefonda okunamayan belge gönderilmez, onay da sorulmaz
+        if(window.VILLA_DEMO) throw belgeHataNesne(cev("Demo'da yalnız telefonda okuma çalışır. Bu belge telefonda okunamadı, bilgileri elle girebilirsiniz."));
         if(navigator.onLine===false) return sunucu(g);   // 64.1: çevrimdışı: önce onay sorup sonra "internet yok" demeyelim
         clearTimeout(is.zaman);
         return belgeIzinAl().then(function(izin){
@@ -11668,6 +11715,14 @@
   window.girisEkraniModu=function(){ girisModAyarla(window.VT && VT.dahaOnceGiris && VT.dahaOnceGiris() ? "giris" : "kayit"); };
   document.getElementById("g-mod").onclick=function(){ girisModAyarla(girisMod==="giris"?"kayit":"giris"); };
   document.getElementById("g-girisLink").onclick=function(){ girisModAyarla("giris"); };
+  // 65.1: "Demo'yu gez": oturumluk bayrak + yeniden yükleme. demo.js bütün kayıtları bellekte tutar; bu cihazdaki gerçek kayıtlar ve
+  // oturum olduğu gibi kalır. Bayrak "Demodan çık"ta (ya da uygulama kapanınca) silinir.
+  document.getElementById("g-demo").onclick=function(){
+    try{ sessionStorage.setItem("vt-demo","1"); if(window.DIL && DIL.dil) sessionStorage.setItem("vt-demo-dil",DIL.dil); }
+    catch(e){ return uyari(cev("Demo açılamadı.")); }
+    titret("secim");
+    location.replace(location.pathname);
+  };
 
   document.getElementById("g-gonder").onclick=function(){
     var e=document.getElementById("g-eposta").value.trim();
@@ -11839,6 +11894,7 @@
     return { n:+o.n||0, t:+o.t||0, r:+o.r||0 };
   }
   function pushSor(){
+    if(window.VILLA_DEMO) return demoPushSor();   // 65.1
     if(!pushHazir()) return;
     var o=pushSoruDurum();
     if(o.n>=2) return;
@@ -11992,6 +12048,7 @@
   function sahipVillalari(){ return S.villalar.filter(function(v){ return !S.bulut || v.rol==="sahip"; }); }
   // Hesap'tan bakıcı daveti: önce villa seçilir (tek villada atlanır), sonra villanın bakıcı ekranı açılır
   document.getElementById("bakiciEkleBtn").onclick=function(){
+    if(window.VILLA_DEMO) return demoYok("Villama bakıcı ekle");   // 65.1
     var l=sahipVillalari(); if(!l.length) return;
     var git=function(v){ S.aktif=v.id; MAP=harita(v.rez); S.salt=false; S.ustDetay=true; bakiciSheet(); };
     if(l.length===1) return git(l[0]);
@@ -12063,19 +12120,22 @@
     if(typeof fpsUygula==="function") fpsUygula();   // 48.1
     if(bulut && VT.yonetici && VT.yonetici() && document.getElementById("talepBtn")) talepSayiYaz();   // 33.8: rozet her açılışta güncel
     document.getElementById("cikisBtn").classList[bulut?"remove":"add"]("hide");
+    // 65.1: demoda "Hesabım" (hesap silme yolu görünsün) ve Bildirimler görünür; dokununca "Demo'da kullanılamaz"
+    if(window.VILLA_DEMO){ document.getElementById("hesapBtn").classList.remove("hide"); document.getElementById("hesapAd").textContent=cev("Demo · örnek hesap"); }
     // IOS_YAYIN_DERSLERI §4: uygulamada Web Push yok; native bildirim gelene kadar bildirim ayarı app'te hiç görünmez
     var appIci=document.documentElement.classList.contains("native");
     // 55.1: uygulamada iPhone bildirimi hazırsa (APNS_ACIK) ayar görünür; değilse app'te hiç görünmez (IOS_YAYIN_DERSLERI §4)
-    document.getElementById("hsBildirimBolum").classList[(bulut && (!appIci || pushHazir()))?"remove":"add"]("hide");
+    document.getElementById("hsBildirimBolum").classList[((bulut && (!appIci || pushHazir())) || window.VILLA_DEMO)?"remove":"add"]("hide");
     var no=String(DESTEK_WHATSAPP||"").replace(/\D/g,"");
     // 18.21: "Bize ulaşın" her zaman görünür; numara girilmemişse açıklama gösterir
     document.getElementById("destekSag").textContent=no?"WhatsApp":"";
     // 18.20: sahibi olduğu villa varsa "Villama bakıcı ekle"
-    document.getElementById("bakiciEkleBtn").classList[(bulut && !S.destek && sahipVillalari().length)?"remove":"add"]("hide");
+    document.getElementById("bakiciEkleBtn").classList[((bulut || window.VILLA_DEMO) && !S.destek && sahipVillalari().length)?"remove":"add"]("hide");
     Array.prototype.forEach.call(document.querySelectorAll("#hs-dil button"),function(b){
       b.classList[((window.DIL&&DIL.dil)||"tr")===b.dataset.d?"add":"remove"]("on"); });
     if(bulut && !appIci) bildirimAnahtari();
     else if(bulut && pushHazir()) pushAnahtari();   // 55.1
+    else if(window.VILLA_DEMO) demoBildirimAnahtari();   // 65.1
     duzeyCiz(bulut);   // 60.4
     var app=appIci;
     document.getElementById("hsTitresimBolum").classList[app?"remove":"add"]("hide");
@@ -12338,6 +12398,7 @@
   };
 
   document.getElementById("hesapBtn").onclick=function(){
+    if(window.VILLA_DEMO) return demoHesap();   // 65.1
     var k=VT.kullanici();
     perde('<div class="head"><h2>Hesabım</h2>'+kapatBtn()+"</div>"+
       '<div class="sm muted" style="margin:.5rem 0 1.25rem">'+esc((k&&k.email)||"")+"</div>"+
@@ -12384,6 +12445,7 @@
   };
 
   function davetGirSheet(){
+    if(window.VILLA_DEMO) return demoYok("Bakıcı olarak villaya katıl");   // 65.1
     perde('<div class="head"><h2>Davet kodu</h2>'+kapatBtn()+"</div>"+
       '<div class="sm muted" style="margin:.5rem 0 1.25rem">Villa sahibinin verdiği 6 haneli kodu yazın.</div>'+
       '<div class="field"><input id="dv-kod" placeholder="ÖRN. K7M2XQ" autocapitalize="characters" style="font-size:1.5rem;letter-spacing:.15em;text-align:center"></div>'+
@@ -13416,6 +13478,7 @@
   };
 
   function bakiciSheet(){
+    if(window.VILLA_DEMO) return demoYok("Bakıcılar");   // 65.1
     var v=aktif();
     perde('<div class="head headRozet"><h2>Bakıcılar</h2>'+villaRozet(v)+kapatBtn()+"</div>"+
       '<div class="sm muted" style="margin:.5rem 0 1.25rem">Bakıcılar rezervasyonları görüp ekleyebilir, gider girebilir ve girişte alınacak kalan ödemeyi görür. Fiyatlar, ödemeler ve kazanç bilgileri onlara kapalıdır.</div>'+
@@ -16553,6 +16616,7 @@
   document.getElementById("paylasBtn").onclick=function(){
     if(!aktif()) return;
     var v=aktif();
+    if(window.VILLA_DEMO) return yayinOnizleme(v);   // 65.1: demoda yayın / bağlantı yok; özet + önizleme
     if(!kurulu()) return;
     var pb=document.getElementById("paylasBtnAd");
     var yayinda=!!(v.paylasim && v.paylasim.yayin);
@@ -16590,7 +16654,8 @@
     if(!String(b.belgeNo||"").trim()) uyarilar.push("İzin belge numaranızı girmeniz önerilir.");
     var kapak=fotoSay ? '<div style="height:9rem;border-radius:.75rem;background:center/cover url('+v.fotolar[0].tam+')"></div>' : "";
     perde('<div class="head"><h2>Villa sayfası</h2>'+kapatBtn()+"</div>"+
-      '<div class="sm muted" style="margin:.5rem 0 1rem">Yayınlayınca bir bağlantı oluşur. Bu bağlantıyı gönderdiğiniz kişi şunları görür:</div>'+
+      (window.VILLA_DEMO ? '<div class="sm muted" style="margin:.5rem 0 1rem">'+esc(cev("Demo'da bağlantı oluşturulmaz. Gerçek hesapta bu sayfayı gönderdiğiniz kişi şunları görür:"))+"</div>"
+        : '<div class="sm muted" style="margin:.5rem 0 1rem">Yayınlayınca bir bağlantı oluşur. Bu bağlantıyı gönderdiğiniz kişi şunları görür:</div>')+
       kapak+
       '<div style="background:var(--soft);border-radius:.75rem;padding:1rem;margin-top:.75rem">'+
         '<div style="font-weight:500">'+esc(v.ad||"Villa")+"</div>"+
@@ -16598,12 +16663,14 @@
           esc(cev("Boş günler ve fiyatlar"))+(b.konum?" · "+esc(b.konum):"")+"</div></div>"+
       (uyarilar.length ? '<div class="sm warn" style="margin-top:1rem;line-height:1.5">'+
         uyarilar.map(function(u){ return "• "+esc(cev(u)); }).join("<br>")+"</div>" : "")+
-      '<button class="big" data-ik="dunya" id="yo-yayinla">Yayınla</button>'+
+      (window.VILLA_DEMO ? '<button class="big" data-ik="goz" id="yo-yayinla">'+esc(cev("Sayfayı önizle"))+"</button>"
+        : '<button class="big" data-ik="dunya" id="yo-yayinla">Yayınla</button>')+
       (bilgiYarim?'<button class="big renkli is-rez" data-ik="ev" id="yo-bilgi" style="margin-top:.5rem">Villa bilgilerini doldur</button>':"")+
       (!fotoSay?'<button class="big renkli is-foto" data-ik="resim-arti" id="yo-foto" style="margin-top:.5rem">Fotoğraf ekle</button>':"")+
       '<button class="big renkli is-paylas" data-ik="takvim" id="yo-bos" style="margin-top:.5rem">'+esc(cev("Boş günleri paylaş"))+"</button>", false);
     document.getElementById("yo-bos").onclick=function(){ bosGunPaylas(v); };
     document.getElementById("yo-yayinla").onclick=function(){
+      if(window.VILLA_DEMO) return misafirOnizle(v);   // 65.1
       kapat(); var pb=document.getElementById("paylasBtn"); pb.onayli=true; pb.click(); };
     var yb=document.getElementById("yo-bilgi");
     if(yb) yb.onclick=function(){ kapat(); bilgiSheet(false); };
@@ -17233,6 +17300,84 @@
     o.addEventListener("click",function(e){ if(e.target===o) duzelt(); });
     document.body.appendChild(o);
     panelKademe(o,null);
+  }
+
+  // ================= 65.1 DEMO =================
+  // Demoda sunucu / gerçek hesap gerektiren yer: kibar açıklama, işlem yok. [Tamam] · [Demodan çık]
+  function demoYok(baslik){
+    var o=perde('<div class="head"><h2></h2>'+kapatBtn()+"</div>"+
+      '<p class="sm muted" style="margin:.5rem 0 1.25rem;line-height:1.5"></p>'+
+      '<button class="big" type="button" data-ik="tik" id="dy-tamam"></button>'+
+      '<button class="big ghost" type="button" id="dy-cik" style="margin-top:.5rem"></button>',false,{katman:true});
+    o.classList.add("demoYok");
+    o.querySelector("h2").textContent=cev(baslik);
+    o.querySelector("p").textContent=cev("Demo'da kullanılamaz. Bu özellik gerçek hesapla çalışır; demodan çıkıp giriş yapabilir ya da hesap açabilirsiniz.");
+    o.querySelector("#dy-tamam").textContent=cev("Anladım");
+    o.querySelector("#dy-cik").textContent=cev("Demodan çık");
+    o.querySelector("#dy-tamam").onclick=function(){ kapatOverlay(o); };
+    o.querySelector("#dy-cik").onclick=function(){ if(window.VTDemo) VTDemo.cik(); };
+    return o;
+  }
+  // Hesabım (demo): gerçek hesapta neler olduğu görünür; bilgiler, veri indirme ve hesap silme "Demo'da kullanılamaz"
+  function demoHesap(){
+    perde('<div class="head"><h2>Hesabım</h2>'+kapatBtn()+"</div>"+
+      '<div class="sm muted" style="margin:.5rem 0 1rem">'+esc(cev("Demo · örnek hesap"))+"</div>"+
+      '<p class="sm" style="margin:0 0 1.25rem;line-height:1.5">'+esc(cev("Gerçek hesapta burada bilgilerinizi düzenler, verilerinizi indirir ve hesabınızı kalıcı olarak silersiniz."))+"</p>"+
+      '<button class="big renkli is-gri" data-ik="indir" id="h-veri">Verilerimi indir</button>'+
+      '<button id="h-sil" class="big tehlike" data-ik="cop">Hesabımı kalıcı olarak sil</button>');
+    document.getElementById("h-veri").onclick=function(){ demoYok("Verilerimi indir"); };
+    document.getElementById("h-sil").onclick=function(){ demoYok("Hesabımı kalıcı olarak sil"); };
+  }
+  // Hesap → Bildirimler (demo): anahtar kapalı, dokununca açıklama; izin istenmez
+  function demoBildirimAnahtari(){
+    var sw=document.getElementById("hs-bildirim");
+    sw.className="svic"; sw.setAttribute("role","switch"); sw.setAttribute("aria-checked","false");
+    document.getElementById("hs-bildirimNot").textContent=cev("Demo'da kullanılamaz.");
+    sw.onclick=function(){ demoYok("Bildirimler"); };
+    duzeyCiz(false);
+  }
+  // 58.2 bildirim kartı (demo, yalnız uygulamada): ilk kayıtta bir kez; "Evet, haber ver" izin istemez, "Demo'da kullanılamaz" der
+  function demoPushSor(){
+    if(!APNS_ACIK || !document.documentElement.classList.contains("native") || S.demoPushSoruldu) return;
+    if(window.Rehber && Rehber.aktif && Rehber.aktif()) return;
+    S.demoPushSoruldu=true;
+    var ov=perde('<div class="pushKart" id="pushKart"><div class="pushIk">'+ikon("zil",{boy:28})+"</div>"+
+      '<h2 class="pushBas">'+esc(cev("Rezervasyon yaklaşınca haber verelim mi?"))+"</h2>"+
+      '<p class="sm muted pushAlt">'+esc(cev("Misafir gelmeden önce ve çıkış günü telefonunuza bildirim gelir."))+"</p>"+
+      '<button class="big" data-ik="zil" id="push-ac">'+esc(cev("Evet, haber ver"))+"</button>"+
+      '<button class="big ghost" id="push-sonra" style="margin-top:.5rem">'+esc(cev("Şimdi değil"))+"</button></div>",false,{katman:true});
+    ov.querySelector("#push-sonra").onclick=function(){ kapatOverlay(ov); };
+    ov.querySelector("#push-ac").onclick=function(){ kapatOverlay(ov); demoYok("Bildirimler"); };
+  }
+  // Misafir sayfası önizlemesi (demoda villa sayfası ve teklif): g.html?onizleme=1 tam ekran çerçevede, bu cihazdaki örnek verilerle.
+  // Paylaşılabilir bağlantı üretilmez; çerçevedeki sayfa hiçbir yere istek göndermez, WhatsApp / harita bağlantıları açılmaz.
+  function misafirOnizle(v,tk){
+    if(!v) return;
+    var veri={}; try{ veri=JSON.parse(galeriVeri(v)); }catch(e){}
+    var mutlak=function(u){ try{ return u ? new URL(u,location.href).href : ""; }catch(e){ return ""; } };
+    veri.fotolar=(v.fotolar||[]).map(function(f){ return mutlak(f.url||f.tam); }).filter(Boolean);
+    window.VT_ONIZLEME={ veri:veri, teklif:tk||null, en:!!(window.DIL && DIL.ingilizce && DIL.ingilizce()) };
+    var eski=document.querySelector(".onizPerde"); if(eski) eski.remove();
+    var o=document.createElement("div");
+    o.className="onizPerde"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true");
+    o.innerHTML='<div class="onizUst"><div class="onizUstIc"><span class="onizBas"><b></b><span></span></span>'+
+      '<button type="button" class="onizX">'+ikon("x",{boy:18})+"<span></span></button></div></div>"+
+      '<iframe class="onizCerceve" src="g.html?onizleme=1"></iframe>';
+    o.querySelector(".onizBas b").textContent=cev("Önizleme");
+    o.querySelector(".onizBas > span").textContent=cev(tk?"Misafirin göreceği teklif · bağlantı oluşturulmaz":"Misafirin göreceği sayfa · bağlantı oluşturulmaz");
+    o.querySelector(".onizX span").textContent=cev("Kapat");
+    o.setAttribute("aria-label",cev("Önizleme"));
+    o.querySelector("iframe").title=cev(tk?"Misafirin göreceği teklif":"Misafirin göreceği sayfa");
+    var once=document.activeElement;
+    var kapa=function(){ o.remove(); document.removeEventListener("keydown",tus); try{ if(once && once.focus) once.focus({preventScroll:true}); }catch(e){} };
+    var tus=function(e){ if(e.key==="Escape") kapa(); };
+    o.querySelector(".onizX").onclick=kapa;
+    document.addEventListener("keydown",tus);
+    document.body.appendChild(o);
+    titret("pencere");
+    o.tabIndex=-1;
+    try{ o.focus({preventScroll:true}); }catch(e){}
+    return o;
   }
 
   document.getElementById("yedek").onclick=function(){
