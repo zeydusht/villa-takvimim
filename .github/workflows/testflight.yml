@@ -1,0 +1,32 @@
+name: TestFlight yönetimi
+
+# PM (11 Aralık 2026): durum / hazirla / gonder. Yalnız elle çalışır (Actions → Run workflow).
+# Günlüğe kişisel bilgi yazılmaz (repo herkese açık). İletişim bilgileri yalnız boşsa doldurulur.
+on:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "durum | hazirla | gonder"
+        required: true
+        default: "durum"
+      build:
+        description: "Build numarası (boş = en yeni geçerli build)"
+        required: false
+        default: ""
+
+jobs:
+  testflight:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      MOD: ${{ inputs.mod }}
+      BUILD: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: TestFlight
+        run: node ios/ci/testflight.mjs
