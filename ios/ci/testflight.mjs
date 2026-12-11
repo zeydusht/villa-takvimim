@@ -101,7 +101,7 @@ async function locYaz(appId) {
 async function incelemeYaz(appId) {
   const rd = (await asc("/v1/apps/" + appId + "/betaAppReviewDetail")).data;
   const at = { demoAccountRequired: false, notes: NOT };
-  const ad = (process.env.ILETISIM_AD || "").trim(), soyad = (process.env.ILETISIM_SOYAD || "").trim(), tel = (process.env.ILETISIM_TEL || "").trim();
+  const ad = (process.env.ILETISIM_AD || "Zeyd").trim(), soyad = (process.env.ILETISIM_SOYAD || "Tekin").trim(), tel = (process.env.ILETISIM_TEL || "").trim();
   if (!rd.attributes.contactEmail) at.contactEmail = EPOSTA;
   if (ad && !rd.attributes.contactFirstName) at.contactFirstName = ad;
   if (soyad && !rd.attributes.contactLastName) at.contactLastName = soyad;
