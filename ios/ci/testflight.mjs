@@ -106,8 +106,12 @@ async function incelemeYaz(appId) {
   if (ad && !rd.attributes.contactFirstName) at.contactFirstName = ad;
   if (soyad && !rd.attributes.contactLastName) at.contactLastName = soyad;
   if (tel && !rd.attributes.contactPhone) at.contactPhone = tel;
-  await asc("/v1/betaAppReviewDetails/" + rd.id, { method: "PATCH", govde: { data: { type: "betaAppReviewDetails", id: rd.id, attributes: at } } });
-  console.log("İnceleme notu yazıldı (giriş gerekmez).");
+  try {
+    await asc("/v1/betaAppReviewDetails/" + rd.id, { method: "PATCH", govde: { data: { type: "betaAppReviewDetails", id: rd.id, attributes: at } } });
+    console.log("İnceleme notu yazıldı (giriş gerekmez).");
+  } catch (e) {
+    console.log("::warning::İnceleme bilgisi yazılamadı: iletişim adı / soyadı / telefonu eksik. App Store Connect → TestFlight → Test Bilgileri'nden girilmeli.");
+  }
 }
 
 async function buildNotu(b) {
