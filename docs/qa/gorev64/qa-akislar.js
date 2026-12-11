@@ -193,7 +193,12 @@ async function rezFormAc(p) {
     const kalan = mali.tutar + mali.ek_ucret + mali.depozito_tutar - once;   // kalan depozito dahil (41.1)
     kontrol("D Ödemeler: kalan doğru, depozito dahil (" + kalan + ")", ozet.replace(/\./g, "").includes(String(kalan)), ozet.slice(0, 200));
     await yaz(p, "#o-tutar", "1.234.567"); await bekle(200);
-    await p.evaluate(() => { const b = document.getElementById("o-ekle") || [...document.querySelectorAll(".overlay:not(.kapaniyor) button")].find(x => /Ödemeyi ekle|Ekle|Kaydet/.test(x.textContent)); b && b.click(); }); await bekle(2500);
+    await p.evaluate(() => { const b = document.getElementById("o-ekle") || [...document.querySelectorAll(".overlay:not(.kapaniyor) button")].find(x => /Ödemeyi ekle|Ekle|Kaydet/.test(x.textContent)); b && b.click(); }); await bekle(700);
+    // Görev 65.3: kalandan fazla tutar → "Kalan …, siz … yazdınız. Doğru mu?" sorusu; [Evet, kaydet]
+    const fz = await p.evaluate(() => { const o = document.querySelector(".overlay.fazlaSoru"); return o ? o.innerText.replace(/\s+/g, " ").trim() : null; });
+    kontrol("D kalandan fazla → 'Kalan " + kalan.toLocaleString("tr-TR") + " ₺, siz 1.234.567 ₺ yazdınız. Doğru mu?'", new RegExp("^Kalan " + kalan.toLocaleString("tr-TR").replace(/\./g, "\\.") + " ₺, siz 1\\.234\\.567 ₺ yazdınız\\. Doğru mu\\?").test(fz || ""), fz);
+    await resim(p, "akis-D1b-fazla-odeme-sorusu-390");
+    await p.evaluate(() => { const b = document.querySelector(".fazlaSoru #fz-evet"); b && b.click(); }); await bekle(2500);
     const sonra = V.tablolar.odemeler.filter(o => o.rezervasyon_id === hedef.id).reduce((t, o) => t + o.tutar, 0);
     kontrol("D 1.234.567 ₺ ödeme → sunucuya tam tutar yazıldı", sonra - once === 1234567, (sonra - once) + "");
     await resim(p, "akis-D2-odeme-eklendi-390");

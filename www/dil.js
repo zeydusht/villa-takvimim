@@ -1425,7 +1425,9 @@
     "Misafir yerleşti, misafir çıktı ve aylık rapor":"Guest checked in, guest checked out and monthly report",
     "Bakıcısı olduğunuz villalarda iş bildirimleri (giriş, çıkış) her zaman gelir.":"For villas you look after, work notifications (check-in, check-out) always arrive.",
     "Yalnız önemli bildirimler gelecek.":"You'll only get important notifications.",
-    "Tüm bildirimler gelecek.":"You'll get all notifications."
+    "Tüm bildirimler gelecek.":"You'll get all notifications.",
+    // Görev 65.3: kalandan fazla ödeme sorusu
+    "Evet, kaydet":"Yes, save", "Düzelt":"Fix it"
   };
 
   // ---------- kalıplı metinler ----------
@@ -1438,6 +1440,8 @@
   var GORELI = "(bugün|yarın|\\d+ gün sonra)";
 
   var K = [
+    // Görev 65.3: "Kalan 10.200 ₺, siz 1.234.567 ₺ yazdınız. Doğru mu?"
+    [/^Kalan (.+), siz (.+) yazdınız\. Doğru mu\?$/, "The balance is $1 and you entered $2. Is that right?"],
     // Görev 49.2 "Belgeden doldur" (özelden genele)
     [/^Belgeden (\d+) bilgi alındı\. Kontrol edip Kaydet'e basın\.$/, "$1 details taken from the document. Check them and tap Save."],
     [/^Belgeden (\d+) bilgi dolduruldu$/, "$1 details filled from the document"],   // 59.4

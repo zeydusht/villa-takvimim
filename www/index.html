@@ -6691,7 +6691,7 @@
     el("hz-baskaTamam").onclick=function(){
       var x=sayi(inp.value);
       if(!x){ uyari(cev("Alınan tutarı girin.")); alanHata(inp); return; }
-      ikinci(x);
+      fazlaOdemeSor(kl,x,function(){ ikinci(x); },inp);   // 65.3: kalandan fazlaysa önce sorulur
     };
     inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); el("hz-baskaTamam").click(); } });
     el("hz-gelmedi").onclick=function(){ kapatOverlay(o); };
@@ -11181,6 +11181,9 @@
       t=sayi(inp.value);
       if(!t){ hata.textContent=cev("Alınan tutarı girin."); alanHata(inp); return; }
       hata.textContent="";
+      fazlaOdemeSor(kl,t,kaydetAk,inp);   // 65.3: kalandan fazlaysa önce sorulur
+    };
+    var kaydetAk=function(){
       kaydetIs(btn,function(){ return odemeKaydet(v,r,t).then(function(){
         ciz(); if(!document.getElementById("kasa").classList.contains("hide")) cizKasa();
         if(!sor){ kapat(); rhBildir("kaydedildi:odeme"); tamam(cev(para(t)+" ödeme kaydedildi")); return; }
@@ -11529,6 +11532,11 @@
     document.getElementById("o-ekle").onclick=function(){
       var t=sayi(document.getElementById("o-tutar").value);
       if(!t) return uyari("Alınan tutarı girin.");
+      // 65.3: toplam tutar girilmemişse (kalan bilinmiyor) sorulmaz
+      fazlaOdemeSor(kTop>0?kKal:Infinity,t,function(){ odemeEkle(t); },document.getElementById("o-tutar"));
+    };
+    var odemeEkle=function(t){
+      if(!document.getElementById("o-tutar")) return;   // bu arada pencere kapandı
       r.odemeler=r.odemeler||[];
       var yo={ id:uid(), tutar:t,
         tarih:document.getElementById("o-tarih").value||fmt(today),
@@ -17182,6 +17190,30 @@
     function kapa(){ o.remove(); }
     o.querySelector("button").onclick=kapa;
     o.addEventListener("click",function(e){ if(e.target===o) kapa(); });
+    document.body.appendChild(o);
+    panelKademe(o,null);
+  }
+  // 65.3: kalanı aşan ödeme kaydedilmeden önce sorulur (yanlışlıkla fazladan sıfır, yapıştırılan sayı). Kalan depozito dahil
+  // (kalemler / kalanTutar, şimdiki hesap). Alttaki form kapanmaz (uyari gibi ayrı katman).
+  //   [Evet, kaydet] → evet() · [Düzelt] (ya da gri alan) → soru kapanır, tutar alanı seçili olur
+  function fazlaOdemeSor(kalan,tutar,evet,alan){
+    kalan=Math.max(0,Math.round(+kalan||0));
+    if(!(tutar>kalan)) return evet();
+    titret("hata");
+    var o=document.createElement("div");
+    o.className="overlay fazlaSoru";
+    o.innerHTML='<div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="fz-metin">'+
+      '<p id="fz-metin" style="margin:0 0 1.25rem;font-size:1.0625rem;line-height:1.5"></p>'+
+      '<button class="big" data-ik="tik" type="button" id="fz-evet"></button>'+
+      '<button class="big ghost" type="button" id="fz-duzelt" style="margin-top:.5rem"></button></div>';
+    o.querySelector("p").textContent=cev("Kalan "+para(kalan)+", siz "+para(tutar)+" yazdınız. Doğru mu?");
+    o.querySelector("#fz-evet").textContent=cev("Evet, kaydet");
+    o.querySelector("#fz-duzelt").textContent=cev("Düzelt");
+    var kapa=function(){ o.remove(); kilitDenetle(); };
+    var duzelt=function(){ kapa(); if(alan) try{ alan.focus(); alan.select(); }catch(e){} };
+    o.querySelector("#fz-evet").onclick=function(){ kapa(); evet(); };
+    o.querySelector("#fz-duzelt").onclick=duzelt;
+    o.addEventListener("click",function(e){ if(e.target===o) duzelt(); });
     document.body.appendChild(o);
     panelKademe(o,null);
   }
