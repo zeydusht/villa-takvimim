@@ -10943,7 +10943,8 @@
       '<div class="grup" style="margin-top:1.5rem">'+
         (paraGorur()?'<button class="satirBtn" id="d-form" data-ikk="rez:dosya"><span>'+esc(cev("Rezervasyon formu (PDF)"))+"</span></button>":"")+
         (S.ustDetay?'<button class="satirBtn" id="d-villa" data-ikk="rez:ev"><span>'+esc(cev("Villaya git"))+"</span></button>":"")+
-        '<button class="satirBtn satirTehlike" id="d-iptal" data-ikk="sil:cop"><span id="d-iptalYazi">'+esc(cev("Rezervasyonu iptal et"))+"</span></button>"+
+        // 65.2: iptal / silme yalnız villa sahibinde; bakıcı hesabında düğme hiç yok (sunucu kuralı: docs/VERITABANI_GOREV65.sql)
+        (rezIptalEdebilir(aktif())?'<button class="satirBtn satirTehlike" id="d-iptal" data-ikk="sil:cop"><span id="d-iptalYazi">'+esc(cev("Rezervasyonu iptal et"))+"</span></button>":"")+
       "</div>");
 
     var dVl=document.getElementById("d-villa");
@@ -10958,7 +10959,8 @@
     if(dOd) dOd.onclick=function(){ odemeSheet(r,{donus:"detay"}); };
     if(dFr) dFr.onclick=function(){ formSheet(r); };
     var btn=document.getElementById("d-iptal"), emin=false;
-    btn.onclick=function(){
+    if(btn) btn.onclick=function(){
+      if(!rezIptalEdebilir(aktif())) return;
       if(!emin){ emin=true; document.getElementById("d-iptalYazi").textContent=cev("Evet, rezervasyonu iptal et");
         btn.classList.add("emin"); return; }
       titret("iptal");
@@ -10981,6 +10983,8 @@
   // cikis_onay (+ _onaylayan) sütunlarına yazılır (bakıcı da yazabilir).
   function bulutta(){ return !!(S.bulut && window.VT && VT.girisli && VT.girisli()); }
   function bakiciV(v){ return !!(S.bulut && v && v.rol==="bakici"); }
+  // 65.2: rezervasyonu iptal etmek (silmek) yalnız villa sahibinin işi; bakıcı edemez (destek modunda yönetici sahip gibi)
+  function rezIptalEdebilir(v){ return !!v && !bakiciV(v); }
   function kalanDepozito(v,r){ return bakiciV(v) ? (r.depozitoSunucu||0) : kalemler(v,r).kalanDep; }
   function simdiSaat(){ return trSaat(new Date().toISOString()); }
   // detayın en üstündeki blok
