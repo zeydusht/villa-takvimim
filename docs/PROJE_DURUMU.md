@@ -1,8 +1,8 @@
 # Villa Takvim — Proje Durumu
 
-_Son güncelleme: 6 Aralık 2026_
+_Son güncelleme: 11 Aralık 2026_
 
-**Şu an: Görev 61 + 62 + 63 main'de → TestFlight build 297 (Face ID kilidi; gerçek paylaşım uzantısı; telefonda belge okuma). Actions üçü de yeşil. Canlıya gönderilmedi.**
+**Şu an: Görev 65 main'de → TestFlight build 299 (giriş ekranında "Demo'yu gez"; bakıcı iptal edemez; fazla ödeme sorusu; belge onayını geri alma). Actions iOS yeşil. Canlıya gönderilmedi. Sunucu kuralı docs/VERITABANI_GOREV65.sql uygulanmayı bekliyor.**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -1488,3 +1488,26 @@ PM kararı gereken maddeler:
 
 Gönderim: Görev 64'ün commit'leri `git pull --rebase` sonrası main'e TEK push ile gitti. GitHub Actions iOS (TestFlight): yeşil → TestFlight build 298 (işlenmesi 10–30 dk). Test sitesi sw `vt-2026-12-07-g64b`.
   Regresyon: A–L akışları (106 kontrol), 64.1 belge onayı (24), Görev 48 / 58 / 60 / 61 / 62 / 63 testleri — hepsi geçti.
+
+## 11 Aralık 2026 — Görev 65 özeti (Claude Code)
+- 65.1: Giriş / kayıt ekranında "Demo'yu gez" (EN "Try the demo") + "Hesap açmadan örnek villalarla deneyin". Hesap, oturum,
+  sunucu isteği yok; her şey bellekte, hiçbir şey kaydedilmez. 4 örnek villanın fotoğrafları uygulamaya gömülü (www/img/demo,
+  24 webp, ~2,2 MB; önceki demonun Unsplash fotoğrafları) → internetsiz açılır. Üstte ince şerit "Demo · örnek veriler,
+  kaydedilmez" + "Demodan çık" (giriş ekranına döner; gerçek oturum bozulmaz). Açılışta izin istenmez, rehber çalışır.
+  Teklif ve villa sayfası önizleme olarak açılır (bağlantı oluşmaz). Belge telefonda okunur; bulut gerekirse "Demo'da yalnız
+  telefonda okuma çalışır". Bildirim, hesap silme, bakıcılar, Airbnb/Booking takvim bağlama: "Demo'da kullanılamaz".
+  APPSTORE.md inceleme notları (TR/EN) ve "Giriş gerekli mi: Hayır" güncellendi.
+- 65.2: Bakıcı rezervasyonu iptal edemez (düğme yalnız sahipte). Sunucu kuralı docs/VERITABANI_GOREV65.sql — UYGULANMADI.
+- 65.3: Kalandan fazla ödeme girilince kaydetmeden önce "Kalan X ₺, siz Y ₺ yazdınız. Doğru mu?" [Evet, kaydet] [Düzelt].
+- 65.4: Hesap → Gizlilik: belge onayı verildiyse "Telefonda okunamayan belgeler Claude'a gönderilir · Onayı geri al";
+  geri alınınca bir sonraki zor belgede yeniden sorulur.
+- Ek düzeltme: misafir sayfası İngilizcede "WhatsApp'tan bilgi al" Türkçe kalıyordu.
+- Test: docs/qa/gorev65/ (83 kontrol, TR + EN ekranlar) ve Görev 60 / 64 / Demo regresyonları geçti.
+- Canlıya (canli) gönderilmedi. Veritabanına dokunulmadı. Deploy edilmedi.
+
+PM kararı / işi:
+1. docs/VERITABANI_GOREV65.sql Supabase'de uygulanmalı (bakıcının iptali sunucuda da engellensin).
+2. App Store Connect → TestFlight → "Sign-in required" işareti kaldırılabilir (demo hesapsız çalışıyor).
+
+Gönderim: Görev 65 commit'leri `git pull --rebase` sonrası main'e TEK push ile gitti. GitHub Actions iOS (TestFlight): yeşil →
+TestFlight build 299. Test sitesi sw `vt-2026-12-11-g65`.
