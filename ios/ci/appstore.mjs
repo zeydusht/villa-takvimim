@@ -121,6 +121,10 @@ const YAS_SECIM = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingS
 const YAS_EVETHAYIR = ["advertising", "ageAssurance", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat", "parentalControls",
   "socialMedia", "unrestrictedWebAccess", "userGeneratedContent"];
 
+// soru olmayan alanlar (çocuk yaş bandı, geçersiz kılmalar, Kore sınıflandırma numarası, geliştirici bilgi adresi)
+const YAS_ATLA = ["kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "seventeenPlus", "developerAgeRatingInfoUrl",
+  "gracRatingClassificationNumber"];
+
 // ---------- durum ----------
 async function durum() {
   const engel = [];
@@ -152,7 +156,7 @@ async function durum() {
 
   const yas = await iliski("/v1/appInfos/" + info.id + "/ageRatingDeclaration");
   const ya = (yas && yas.attributes) || {};
-  const yasBos = Object.keys(ya).filter(k => !["kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "seventeenPlus", "developerAgeRatingInfoUrl"].includes(k) && (ya[k] === null || ya[k] === undefined));
+  const yasBos = Object.keys(ya).filter(k => !YAS_ATLA.includes(k) && (ya[k] === null || ya[k] === undefined));
   console.log(`Yaş derecelendirmesi: ${yas ? (yasBos.length ? "eksik (" + yasBos.length + " soru boş)" : "dolu") : "BOŞ"} · mağaza yaşı ${info.attributes.appStoreAgeRating || "?"}`);
   if (!yas || yasBos.length) engel.push("yaş derecelendirmesi eksik");
 
@@ -274,7 +278,7 @@ async function bilgiYaz(app, M) {
     const var2 = yas.attributes || {};
     // Sorular API sürümüyle değişiyor: kayıtta görünen her soru cevaplanır. Bilinen seçmeli sorular "NONE", geri kalan sorular
     // evet/hayır (false). Yaş geçersiz kılma alanlarından yalnız yenisi (V2) yazılır; ikisi birlikte yazılamaz.
-    const ATLA = new Set(["kidsAgeBand", "ageRatingOverride", "seventeenPlus", "developerAgeRatingInfoUrl"]);
+    const ATLA = new Set(YAS_ATLA.filter(k => k !== "ageRatingOverrideV2" && k !== "koreaAgeRatingOverride"));
     const SECMELI = new Set([...YAS_SECIM, "ageRatingOverrideV2", "koreaAgeRatingOverride"]);
     const at = {};
     const anahtarlar = Object.keys(var2).length ? Object.keys(var2) : [...YAS_SECIM, ...YAS_EVETHAYIR];
