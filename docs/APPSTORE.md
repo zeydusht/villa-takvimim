@@ -268,7 +268,7 @@ Yerel deneme (Claude Code, 28 Kasım): girişsiz yerel kopyada Geri yükle → 3
 
 ## Ekran görüntüleri (6,9" iPhone, 1320 × 2868)
 
-Dosyalar: `docs/appstore-ekranlar/` (Türkçe `tr-1…6.png`, İngilizce `en-1…6.png`). Sahte veriyle Playwright'ta üretildi: 440 × 956 ekran, 3 kat çözünürlük. Üstte başlık, altta uygulamanın gerçek ekranı.
+Dosyalar: `docs/appstore-ekranlar/` (Türkçe `tr-1…6.png`, İngilizce `en-1…6.png`). Görev 66.1 (12 Aralık 2026): giriş ekranındaki "Demo'yu gez" demosuyla (uygulamaya gömülü villa fotoğrafları, uydurma kişiler) yeniden üretildi; demo şeridi görüntüde gizli. Üretici: `docs/appstore/ekran-uret.js` (Playwright Chromium, uygulama 390 × 844 × 3, sayfa 440 × 956 × 3 = 1320 × 2868, saydamlıksız PNG). Üstte başlık, altta uygulamanın gerçek ekranı.
 
 | # | Ekran | Başlık (TR) | Başlık (EN) |
 |---|---|---|---|
@@ -280,6 +280,7 @@ Dosyalar: `docs/appstore-ekranlar/` (Türkçe `tr-1…6.png`, İngilizce `en-1�
 | 6 | Gelir ve gider | Gelir ve giderleriniz her ay önünüzde | Your income and expenses, month by month |
 
 Notlar:
-- Gerçek villa fotoğrafları eklenirse 1. ve 5. ekran daha iyi görünür (şimdi harf rozetli). Fotoğraflar verilirse Claude Code ekranları aynı düzenle yeniden üretebilir.
+- Harf rozeti yok: villalar demonun fotoğraflarıyla görünür. Rezervasyondaki telefon görüntüde "+90 500 000 00 00" yapılır (demo rastgele numara üretir).
+- 3. ekran: önümüzdeki 60 günde en az 2 villanın boş olduğu ilk 3 gecelik aralık; 4. ekran: yalnız kaporası alınmış, depozitolu yaklaşan bir rezervasyon.
 - (Görev 64.3 kontrolü, 7 Aralık 2026) Ad her yerde aynı: uygulamanın üst çubuğu, giriş ekranı, iPhone ana ekranı (CFBundleDisplayName) ve mağaza "Villa Takvimim". Eski "Villa Takvim" notu artık geçerli değil.
 - Görüntülerdeki isimler, tutarlar ve villalar sahtedir.
