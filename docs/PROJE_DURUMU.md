@@ -1,8 +1,8 @@
 # Villa Takvim — Proje Durumu
 
-_Son güncelleme: 11 Aralık 2026_
+_Son güncelleme: 12 Aralık 2026_
 
-**Şu an (12 Aralık): build 299 dış teste gönderildi → Apple TestFlight incelemesi bekleniyor (WAITING_FOR_BETA_REVIEW). Herkese açık link: https://testflight.apple.com/join/cMbPZ65k (onaydan sonra çalışır). Canlı site 11 Aralık'ta yayınlandı (main → canli, gizlilik güncel). Görev 65 sunucu kuralı (bakıcı silemez) veritabanında uygulandı. TestFlight işleri: Actions → "TestFlight yönetimi" (mod durum / hazirla / gonder, ios/ci/testflight.mjs); inceleme telefonu gizli anahtar ILETISIM_TEL.**
+**Şu an (12 Aralık, Görev 66): App Store sayfası 1.0.0 API ile dolduruldu (build 299 bağlı, incelemeye GÖNDERİLMEDİ); elle kalan: Uygulama Gizliliği etiketleri + AB tacir beyanı. App Store işleri: Actions → "App Store yönetimi" (durum / hazirla, ios/ci/appstore.mjs). 66.3 + 66.4 "toplu-build" dalında, Görev 67'de main'e. Build 299 dış teste gönderildi → Apple TestFlight incelemesi bekleniyor (WAITING_FOR_BETA_REVIEW). Herkese açık link: https://testflight.apple.com/join/cMbPZ65k (onaydan sonra çalışır). Canlı site 11 Aralık'ta yayınlandı (main → canli, gizlilik güncel). Görev 65 sunucu kuralı (bakıcı silemez) veritabanında uygulandı. TestFlight işleri: Actions → "TestFlight yönetimi" (mod durum / hazirla / gonder, ios/ci/testflight.mjs); inceleme telefonu gizli anahtar ILETISIM_TEL.**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
@@ -1511,3 +1511,34 @@ PM kararı / işi:
 
 Gönderim: Görev 65 commit'leri `git pull --rebase` sonrası main'e TEK push ile gitti. GitHub Actions iOS (TestFlight): yeşil →
 TestFlight build 299. Test sitesi sw `vt-2026-12-11-g65`.
+
+## 12 Aralık 2026 — Görev 66 özeti (Claude Code)
+- 66.0: TestFlight durumu (Actions "TestFlight yönetimi", durum): build 299 · işlem VALID · iç test IN_BETA_TESTING ·
+  dış test WAITING_FOR_BETA_REVIEW (Apple incelemesi bekleniyor). "Dış Test" grubunda 299, herkese açık link açık.
+- 66.1: docs/appstore-ekranlar/ 12 görüntü (tr-1…6, en-1…6, 1320 × 2868, saydamlıksız PNG) "Demo'yu gez" verisiyle yeniden:
+  villa fotoğrafları, harf rozeti yok, demo şeridi gizli, telefon "+90 500 000 00 00". Üretici: docs/appstore/ekran-uret.js.
+- 66.2: .github/workflows/appstore.yml + ios/ci/appstore.mjs (yalnız elle; durum / hazirla; incelemeye göndermez).
+  durum → hazirla → durum çalıştırıldı. App Store Connect'te yazılanlar: sürüm 1.0 → 1.0.0, telif "2026 Zeyd Tekin";
+  TR + en-US ad, alt başlık, gizlilik (villatakvimim.com/gizlilik), açıklama, anahtar kelimeler, tanıtım metni, destek
+  (/kosullar), pazarlama (APPSTORE.md'den aynen; "Yenilikler" yazılmadı); kategori Business / Productivity; yaş
+  derecelendirmesi hepsi yok / hayır → 4+; içerik hakları: üçüncü taraf içerik yok; ücretsiz; 175 / 175 ülke ve bölge,
+  yeni bölgeler otomatik; inceleme bilgileri (Zeyd Tekin, destek@, telefon ILETISIM_TEL'den, not testflight.mjs NOT,
+  giriş gerekmez — INCELEME_EPOSTA / INCELEME_SIFRE yok); 6,9" ekran görüntüleri TR + EN 6'şar (Apple işledi); build 299 bağlı.
+- 66.3 (toplu-build dalı): www/ical-deneme/ paketten ve _routes.json'dan çıkarıldı; hiçbir test kullanmıyordu.
+  Not: canlıya gidince gerçek hesaptaki "Deneme Villa (iCal testi)" takvim bağlantıları 404 verir (test verisi zaten silinecek).
+- 66.4 (toplu-build dalı): uzun villa / misafir adları kartlarda ve listelerde en çok 2 satır, sonu "…"; rezervasyon
+  ayrıntısında ve villa sayfası başlığında tam ad. Çok büyük yazıda 320 px'te Gelir & gider "Gider ekle / Gelir ekle"
+  taşması da giderildi. Test docs/qa/gorev66/ (10 kontrol, 390 + 320 çok büyük) ve Görev 64 / 65 regresyonları geçti.
+  sw vt-2026-12-12-g66 (toplu-build dalında).
+- Veritabanına dokunulmadı, deploy / canlı yok, incelemeye gönderilmedi.
+
+App Store durum çıktısı (son): incelemeye göndermeye engel (API'nin gördüğü) YOK. Elle kalanlar:
+1. App Store Connect → Uygulama Gizliliği: docs/APPSTORE.md "App Privacy" tablosu doldurulup Yayınla (API okuyamıyor).
+2. AB Dijital Hizmetler Yasası tacir beyanı: "tacir değil" (Zeyd verir; API okuyamıyor, verildi / verilmedi bilinmiyor).
+3. Gönderim ayrı görev (Zeyd'in onayıyla).
+
+Not: EN demo görüntüsünde (en-4) ödeme notu "(kapora)" Türkçe görünüyor; demo verisindeki not metni çevrilmiyor (küçük, 1.1).
+Ekran görüntüleri: https://github.com/zeydusht/villa-takvimim/tree/main/docs/appstore-ekranlar
+
+Gönderim: 66.0–66.2 commit'leri main'e [skip ci] ile gitti (iş akışının Actions'ta görünmesi ve düzeltmeler için birkaç push;
+hiçbiri build tetiklemedi). 66.3 + 66.4 yerel ve GitHub'daki "toplu-build" dalında, main'e birleştirilmedi (Görev 67).
