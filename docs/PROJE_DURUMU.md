@@ -2,7 +2,7 @@
 
 _Son güncelleme: 11 Aralık 2026_
 
-**Şu an: Görev 65 main'de → TestFlight build 299 (giriş ekranında "Demo'yu gez"; bakıcı iptal edemez; fazla ödeme sorusu; belge onayını geri alma). Actions iOS yeşil. Canlıya gönderilmedi. Sunucu kuralı docs/VERITABANI_GOREV65.sql uygulanmayı bekliyor.**
+**Şu an (12 Aralık): build 299 dış teste gönderildi → Apple TestFlight incelemesi bekleniyor (WAITING_FOR_BETA_REVIEW). Herkese açık link: https://testflight.apple.com/join/cMbPZ65k (onaydan sonra çalışır). Canlı site 11 Aralık'ta yayınlandı (main → canli, gizlilik güncel). Görev 65 sunucu kuralı (bakıcı silemez) veritabanında uygulandı. TestFlight işleri: Actions → "TestFlight yönetimi" (mod durum / hazirla / gonder, ios/ci/testflight.mjs); inceleme telefonu gizli anahtar ILETISIM_TEL.**
 
 ## Ne bu?
 Villa Takvim'in (villatakvim.netlify.app) iPhone/Android uygulaması. App adı: **Villa Takvimim**.
