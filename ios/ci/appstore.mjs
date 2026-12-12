@@ -119,10 +119,7 @@ const YAS_SECIM = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingS
   "matureOrSuggestiveThemes", "medicalOrTreatmentInformation", "profanityOrCrudeHumor", "sexualContentGraphicAndNudity", "sexualContentOrNudity",
   "violenceCartoonOrFantasy", "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic"];
 const YAS_EVETHAYIR = ["advertising", "ageAssurance", "gambling", "healthOrWellnessTopics", "lootBox", "messagingAndChat", "parentalControls",
-  "unrestrictedWebAccess", "userGeneratedContent"];
-const YAS_ESKI = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated", "horrorOrFearThemes", "matureOrSuggestiveThemes",
-  "medicalOrTreatmentInformation", "profanityOrCrudeHumor", "sexualContentGraphicAndNudity", "sexualContentOrNudity", "violenceCartoonOrFantasy",
-  "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic", "gambling", "unrestrictedWebAccess"];
+  "socialMedia", "unrestrictedWebAccess", "userGeneratedContent"];
 
 // ---------- durum ----------
 async function durum() {
@@ -155,7 +152,7 @@ async function durum() {
 
   const yas = await iliski("/v1/appInfos/" + info.id + "/ageRatingDeclaration");
   const ya = (yas && yas.attributes) || {};
-  const yasBos = [...YAS_SECIM, ...YAS_EVETHAYIR].filter(k => k in ya && (ya[k] === null || ya[k] === undefined));
+  const yasBos = Object.keys(ya).filter(k => !["kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "seventeenPlus", "developerAgeRatingInfoUrl"].includes(k) && (ya[k] === null || ya[k] === undefined));
   console.log(`Yaş derecelendirmesi: ${yas ? (yasBos.length ? "eksik (" + yasBos.length + " soru boş)" : "dolu") : "BOŞ"} · mağaza yaşı ${info.attributes.appStoreAgeRating || "?"}`);
   if (!yas || yasBos.length) engel.push("yaş derecelendirmesi eksik");
 
@@ -275,18 +272,16 @@ async function bilgiYaz(app, M) {
     const yas = await iliski("/v1/appInfos/" + info.id + "/ageRatingDeclaration");
     if (!yas) throw new Error("yaş beyanı kaydı yok");
     const var2 = yas.attributes || {};
-    const varMi = k => !Object.keys(var2).length || k in var2;
+    // Sorular API sürümüyle değişiyor: kayıtta görünen her soru cevaplanır. Bilinen seçmeli sorular "NONE", geri kalan sorular
+    // evet/hayır (false). Yaş geçersiz kılma alanlarından yalnız yenisi (V2) yazılır; ikisi birlikte yazılamaz.
+    const ATLA = new Set(["kidsAgeBand", "ageRatingOverride", "seventeenPlus", "developerAgeRatingInfoUrl"]);
+    const SECMELI = new Set([...YAS_SECIM, "ageRatingOverrideV2", "koreaAgeRatingOverride"]);
     const at = {};
-    for (const k of YAS_SECIM) if (varMi(k)) at[k] = "NONE";
-    for (const k of YAS_EVETHAYIR) if (varMi(k)) at[k] = false;
-    for (const k of ["ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride"]) if (k in var2) at[k] = "NONE";
+    const anahtarlar = Object.keys(var2).length ? Object.keys(var2) : [...YAS_SECIM, ...YAS_EVETHAYIR];
+    for (const k of anahtarlar) if (!ATLA.has(k)) at[k] = SECMELI.has(k) ? "NONE" : false;
     const yaz = a => asc("/v1/ageRatingDeclarations/" + yas.id, { method: "PATCH", govde: { data: { type: "ageRatingDeclarations", id: yas.id, attributes: a } } });
     try { await yaz(at); }
-    catch (e) {   // API sürümü bazı yeni soruları tanımıyorsa eski soru setiyle yaz
-      const eski = {}; for (const k of YAS_ESKI) eski[k] = YAS_EVETHAYIR.includes(k) ? false : "NONE";
-      console.log("  (yeni soru setiyle yazılamadı, eski setle deneniyor: " + e.message.slice(0, 160) + ")");
-      await yaz(eski);
-    }
+    catch (e) { console.log("  (sorular: " + anahtarlar.join(", ") + ")"); throw e; }
     console.log("Yaş derecelendirmesi: hepsi yok / hayır.");
   });
 }
