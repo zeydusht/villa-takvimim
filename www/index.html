@@ -2749,6 +2749,16 @@
   .onizX:active{background:rgba(255,255,255,.16)}
   .onizX:focus-visible{outline:2px solid #fff; outline-offset:2px}
   .onizCerceve{flex:1 1 auto; width:100%; border:0; display:block; background:#fff}
+  /* ===== Görev 66.4: uzun villa ve misafir adları =====
+     Kartlarda ve listelerde ad en çok 2 satır, sonu "…" (kelime ortasından bölünmez; 42.1). Rezervasyon ayrıntısında ve villa
+     sayfasının başlığında ad tam görünür. Bu kurallar 42.2'deki "kesilmez, alt satıra iner" kurallarından sonra gelir. */
+  .kart .kad, .kart .kalt, .durumEt.dolu > span, .rezKart .rkAd, .ajKart .ajVilla, .ajAlt .ajMisafir, .crmSatir .crmAd,
+  .crmSatir > .crmMetin > .satirAlt, .misSatir .ad2, #kasaAlt, .ad2s, .sirAd > span:last-child,
+  .tkSatir > span:not(.ikKutu) > span:first-child, .maKart .maAd{
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; text-overflow:ellipsis;
+    white-space:normal; min-width:0}
+  /* 66.4 testinde bulundu: çok büyük yazıda "Giderler · Gider ekle" satırı 320 px ekrandan taşıyordu; düğme sığmazsa alt satıra iner */
+  html[data-yazi] .bolumSatir.kBas{flex-wrap:wrap; row-gap:.5rem}
 </style>
 </head>
 <body>
@@ -3463,6 +3473,9 @@
     return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"};
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  // 66.4: cümle içindeki uzun ad n harften uzunsa kelime sınırında kısaltılır, sonu "…"
+  var adKisalt=function(s,n){ s=String(s||""); if(s.length<=n) return s;
+    var k=s.slice(0,n), b=k.lastIndexOf(" "); return (b>n/2?k.slice(0,b):k).replace(/[\s·,:;-]+$/,"")+"…"; };
   // Sunucu UUID bekliyor; kimlikler her zaman UUID biçiminde üretilir
   var uid=function(){
     try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
@@ -5490,7 +5503,7 @@
     if(S.destek || S.yukleniyor || !S.villalar.length || (kk && !kk.classList.contains("hide"))) return gizle();
     var sahipV=S.villalar.filter(function(v){ return !S.bulut || (v.rol!=="bakici" && v.rol!=="destek"); });
     if(!sahipV.length) return gizle();
-    var adli=function(v,t){ return (S.villalar.length>1?(v.ad||cev("Villa"))+": ":"")+t; };
+    var adli=function(v,t){ return (S.villalar.length>1?adKisalt(v.ad||cev("Villa"),32)+": ":"")+t; };
     var gelecekAy=new Date(today.getFullYear(),today.getMonth()+1,1);
     var ayBas=fmt(gelecekAy), aySon=fmt(new Date(gelecekAy.getFullYear(),gelecekAy.getMonth()+1,0));
     var adaylar=[
@@ -14092,7 +14105,7 @@
       else if(al>0) et=dEt("Kısmen")+" "+nf.format(al)+" / "+para(t);
       else et=dEt("Ödenmedi")+" "+para(t);
       th+='<button class="row'+yeniCls(r.id)+'" data-id="'+r.id+'"'+(!(r.tutar>0)?' data-tutarsiz="1"':"")+'>'+harfDaire(r)+
-        '<span class="name">'+esc(r.guest)+' <span class="muted nw" style="font-size:.8235rem">· '+aralikMetni(r)+"</span></span>"+
+        '<span class="name"><span class="ad2s">'+esc(r.guest)+'</span><span class="muted nw" style="font-size:.8235rem">'+aralikMetni(r)+"</span></span>"+
         '<span class="meta nw" style="display:flex;align-items:center;gap:.375rem;color:var(--ink)">'+et+"</span></button>";
     });
     document.getElementById("tahsilat").innerHTML=th;
@@ -14209,7 +14222,7 @@
       ? '<div class="sm muted">'+esc(cev("Bu dönemde alınacak ödeme yok."))+"</div>"
       : '<div class="grup">'+kisaListe("alinacakListe",al).map(function(r){
           var k=kalemler(v,r), kd=Math.max(0,k.kalan-k.kalanDep);
-          return '<button class="satirBtn" data-ar="'+esc(r.id)+'">'+harfDaire(r)+"<span>"+esc(r.guest)+
+          return '<button class="satirBtn" data-ar="'+esc(r.id)+'">'+harfDaire(r)+"<span>"+'<span class="ad2s">'+esc(r.guest)+"</span>"+
             '<span class="satirAlt">'+tarihIk(r)+"</span>"+
             (k.kalanDep>0?'<span class="satirAlt kDepAlt">'+esc(cev("+ "+para(k.kalanDep)+" depozito"))+"</span>":"")+"</span>"+
             '<span class="sag kSag">'+kalanEt(kd)+"</span></button>";
@@ -14220,7 +14233,7 @@
     document.getElementById("alinanListe").innerHTML = !od.length
       ? '<div class="sm muted">'+esc(cev("Bu dönemde alınan ödeme yok."))+"</div>"
       : '<div class="grup">'+kisaListe("alinanListe",od).map(function(x){
-          return '<button class="satirBtn" data-ar="'+esc(x.r.id)+'">'+harfDaire(x.r)+"<span>"+esc(x.r.guest)+
+          return '<button class="satirBtn" data-ar="'+esc(x.r.id)+'">'+harfDaire(x.r)+"<span>"+'<span class="ad2s">'+esc(x.r.guest)+"</span>"+
             '<span class="satirAlt">'+esc(kisa(x.t))+(x.o.not?" · "+esc(x.o.not):"")+"</span></span>"+
             '<span class="sag alinanTut">+'+para(x.o.tutar)+"</span></button>";
         }).join("")+"</div>";
