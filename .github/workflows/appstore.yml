@@ -1,0 +1,35 @@
+name: App Store yönetimi
+
+# Görev 66.2 (12 Aralık 2026): durum / hazirla. Yalnız elle çalışır (Actions → Run workflow). İncelemeye GÖNDERMEZ.
+# Günlüğe kişisel bilgi yazılmaz (repo herkese açık): alanlar için yalnız "dolu / BOŞ".
+on:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "durum | hazirla"
+        required: true
+        default: "durum"
+      build:
+        description: "Build numarası (boş = 1.0.0'ın en yeni geçerli build'i)"
+        required: false
+        default: ""
+
+jobs:
+  appstore:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      MOD: ${{ inputs.mod }}
+      BUILD: ${{ inputs.build }}
+      ILETISIM_TEL: ${{ secrets.ILETISIM_TEL }}
+      INCELEME_EPOSTA: ${{ secrets.INCELEME_EPOSTA }}
+      INCELEME_SIFRE: ${{ secrets.INCELEME_SIFRE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App Store
+        run: node ios/ci/appstore.mjs
