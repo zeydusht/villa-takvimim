@@ -97,6 +97,21 @@ async function buildBul(appId) {
   const l = (await asc("/v1/builds?" + q(f))).data || [];
   return ISTENEN ? l[0] : l.find(b => b.attributes.processingState === "VALID" && !b.attributes.expired);
 }
+// fiyat: "BOŞ" (hiç seçilmemiş) | "ücretsiz" | "ücretli". Fiyat tablosu yoksa Apple 404 verir.
+async function fiyatDurumu(appId) {
+  try {
+    const mp = await asc("/v1/appPriceSchedules/" + appId + "/manualPrices?" + q({ include: "appPricePoint", limit: 50 }));
+    const nokta = (mp.included || []).filter(x => x.type === "appPricePoints");
+    if (!nokta.length) return "BOŞ";
+    return nokta.every(x => +x.attributes.customerPrice === 0) ? "ücretsiz" : "ücretli";
+  } catch (e) { if (e.durum === 404) return "BOŞ"; throw e; }
+}
+async function bolgeler(appId) {
+  const av = await iliski("/v1/apps/" + appId + "/appAvailabilityV2");
+  if (!av) return null;
+  try { return { av, ta: (await hepsi("/v2/appAvailabilities/" + av.id + "/territoryAvailabilities?limit=200")).data }; }
+  catch (e) { if (e.durum === 404) return null; throw e; }
+}
 async function iliski(yol) { try { return (await asc(yol)).data; } catch (e) { if (e.durum === 404) return null; throw e; } }
 
 // yaş derecelendirmesi: hepsi yok / hayır (docs/APPSTORE.md)
@@ -148,20 +163,14 @@ async function durum() {
   if (!app.attributes.contentRightsDeclaration) engel.push("içerik hakları beyanı boş");
 
   // fiyat
-  let fiyat = "BOŞ";
-  const ps = await iliski("/v1/apps/" + app.id + "/appPriceSchedule");
-  if (ps) {
-    const mp = await asc("/v1/appPriceSchedules/" + ps.id + "/manualPrices?" + q({ include: "appPricePoint", limit: 50 }));
-    const nokta = (mp.included || []).filter(x => x.type === "appPricePoints");
-    if (nokta.length) fiyat = nokta.every(x => +x.attributes.customerPrice === 0) ? "ücretsiz" : "ücretli";
-  }
+  const fiyat = await fiyatDurumu(app.id);
   console.log("Fiyat:", fiyat);
   if (fiyat === "BOŞ") engel.push("fiyat seçilmemiş");
 
   // satış bölgeleri
-  const av = await iliski("/v1/apps/" + app.id + "/appAvailabilityV2");
-  if (av) {
-    const ta = (await hepsi("/v2/appAvailabilities/" + av.id + "/territoryAvailabilities?limit=200")).data;
+  const bl = await bolgeler(app.id);
+  if (bl) {
+    const { av, ta } = bl;
     const acik = ta.filter(t => t.attributes.available).length;
     console.log(`Satış bölgeleri: ${acik} / ${ta.length} açık · yeni bölgeler otomatik ${eh(av.attributes.availableInNewTerritories)}`);
     if (!acik) engel.push("hiçbir ülkede satışa açık değil");
@@ -302,8 +311,8 @@ async function fiyatYaz(app) {
 }
 
 async function bolgeYaz(app) {
-  const av = await iliski("/v1/apps/" + app.id + "/appAvailabilityV2");
-  if (!av) {
+  const bl = await bolgeler(app.id);
+  if (!bl) {
     const ulkeler = (await hepsi("/v1/territories?limit=200")).data;
     await asc("/v2/appAvailabilities", { method: "POST", govde: {
       data: { type: "appAvailabilities", attributes: { availableInNewTerritories: true }, relationships: {
@@ -314,7 +323,7 @@ async function bolgeYaz(app) {
     console.log(`Satış bölgeleri: ${ulkeler.length} ülke ve bölge açık, yeni bölgeler otomatik.`);
     return;
   }
-  const ta = (await hepsi("/v2/appAvailabilities/" + av.id + "/territoryAvailabilities?limit=200")).data;
+  const { av, ta } = bl;
   let n = 0;
   for (const t of ta.filter(t => !t.attributes.available)) {
     await asc("/v1/territoryAvailabilities/" + t.id, { method: "PATCH", govde: { data: { type: "territoryAvailabilities", id: t.id, attributes: { available: true } } } });
@@ -412,12 +421,7 @@ async function hazirla() {
   await bilgiYaz(app, M);
   await adim("İçerik hakları", () => icerikHaklari(app));
   await adim("Fiyat", async () => {
-    const ps = await iliski("/v1/apps/" + app.id + "/appPriceSchedule");
-    if (ps) {
-      const mp = await asc("/v1/appPriceSchedules/" + ps.id + "/manualPrices?" + q({ include: "appPricePoint", limit: 50 }));
-      const nokta = (mp.included || []).filter(x => x.type === "appPricePoints");
-      if (nokta.length && nokta.every(x => +x.attributes.customerPrice === 0)) { console.log("Fiyat: zaten ücretsiz."); return; }
-    }
+    if (await fiyatDurumu(app.id) === "ücretsiz") { console.log("Fiyat: zaten ücretsiz."); return; }
     await fiyatYaz(app);
   });
   await adim("Satış bölgeleri", () => bolgeYaz(app));
