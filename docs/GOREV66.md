@@ -40,7 +40,7 @@ Kartlarda ve listelerde en çok 2 satır, sonu "…". Rezervasyon ve villa ayrı
 
 ## Push kuralı (yeni build tetiklenmesin)
 - 66.0, 66.1, 66.2 ve PROJE_DURUMU güncellemesi main'de, her commit [skip ci] ile; tek push (önce git pull --rebase).
-- 66.3 ve 66.4'ü main'den açtığın yerel "toplu-build" dalında yap ve commit et. Bu dalı PUSH ETME; bir sonraki toplu build'de (Görev 67) gidecek.
+- 66.3 ve 66.4'ü main'den açtığın yerel "toplu-build" dalında yap ve commit et. Bu dalı GitHub'a "toplu-build" adıyla push et (yalnız main build tetikler, bu dal tetiklemez; bulut oturumunda iş kaybolmasın). main'e birleştirme; bir sonraki toplu build'de (Görev 67) gidecek.
 
 ## Bitince
 PROJE_DURUMU'yu güncelle. En altta çok kısa özet: build 299'un durumu, App Store durum çıktısında kalan eksikler, ekran görüntülerinin linki: https://github.com/zeydusht/villa-takvimim/tree/main/docs/appstore-ekranlar
